@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>ChargeShare India - Community EV Energy Network</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              bg: '#080B0D',
+              surface: '#172124',
+              tealDark: '#123A39',
+              primary: '#00D6C5',
+              gold: '#D7A45B',
+              border: '#78878A',
+              text: '#F0F3F1',
+              muted: '#A1AAA9'
+            }
+          },
+          fontFamily: {
+            headline: ['Space Grotesk', 'sans-serif'],
+            body: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #080B0D;
+      color: #F0F3F1;
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-brand-primary/20 selection:text-brand-primary">
+
+  <header class="w-full border-b border-brand-border/20 bg-brand-bg/90 backdrop-blur-md px-6 py-4 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-brand-surface border border-brand-primary/40 flex items-center justify-center text-brand-primary shadow-[0_0_12px_rgba(0,214,197,0.2)]">
+          <i data-lucide="zap" class="w-5 h-5 text-brand-primary"></i>
+        </div>
+        <div>
+          <span class="font-headline font-bold text-lg text-brand-text tracking-tight flex items-center gap-1.5">
+            ChargeShare <span class="text-brand-primary text-xs font-mono px-1.5 py-0.5 rounded bg-brand-tealDark border border-brand-primary/30 uppercase">India</span>
+          </span>
+          <span class="text-[10px] text-brand-muted block uppercase tracking-wider font-mono">Decentralized EV Energy Network</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="CHARGING POINT PROVIDER/chargeshare_india_public_home_marketplace/code.html" class="hidden sm:inline-flex px-3.5 py-2 rounded-lg text-brand-muted hover:text-brand-text hover:bg-brand-surface text-xs font-medium transition-colors items-center gap-1.5">
+          <i data-lucide="compass" class="w-4 h-4 text-brand-primary"></i>
+          <span>Public Marketplace</span>
+        </a>
+        <a href="login.html" class="px-4 py-2 rounded-lg border border-brand-border/40 text-brand-text hover:border-brand-primary text-xs font-semibold transition-colors">
+          Sign In
+        </a>
+        <a href="register.html" class="px-4 py-2 rounded-lg bg-brand-primary text-brand-bg font-headline font-semibold text-xs hover:bg-brand-primary/90 transition-all shadow-[0_0_16px_rgba(0,214,197,0.2)]">
+          Register Account
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl mx-auto px-6 py-16 flex flex-col items-center justify-center text-center">
+    
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded bg-brand-tealDark/50 border border-brand-primary/40 text-brand-primary text-xs font-mono mb-6">
+      <span class="w-2 h-2 rounded-full bg-brand-primary animate-pulse"></span>
+      <span>Sovereign Indian EV Peer-to-Peer Charging Network</span>
+    </div>
+
+    <h1 class="text-4xl sm:text-5xl font-headline font-bold text-brand-text tracking-tight max-w-3xl leading-tight mb-4">
+      Decentralized Home EV Charging for Indian Corridors
+    </h1>
+    
+    <p class="text-sm text-brand-muted max-w-2xl leading-relaxed mb-6">
+      Connecting EV drivers with verified residential hosts, solar prosumers, and agricultural highway charging points across Maharashtra and transit corridors.
+    </p>
+
+    <!-- Quick Action Launch Strip -->
+    <div class="flex flex-wrap items-center justify-center gap-3 mb-10">
+      <a href="CHARGING POINT PROVIDER/chargeshare_india_public_home_marketplace/code.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-brand-surface border border-brand-primary/50 text-brand-primary hover:bg-brand-tealDark/30 text-xs font-headline font-semibold transition-all shadow-[0_0_14px_rgba(0,214,197,0.15)]">
+        <i data-lucide="map-pin" class="w-4 h-4 text-brand-primary"></i>
+        <span>Explore Public Marketplace &amp; Stations</span>
+      </a>
+      <a href="login.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-brand-primary text-brand-bg hover:bg-brand-primary/90 text-xs font-headline font-semibold transition-all shadow-[0_0_16px_rgba(0,214,197,0.25)]">
+        <i data-lucide="log-in" class="w-4 h-4"></i>
+        <span>Sign In to Dashboard</span>
+      </a>
+    </div>
+
+    <!-- Portal Selection Bento Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full text-left my-4">
+      
+      <!-- EV Owner Portal Card -->
+      <a href="login.html" class="p-6 rounded-xl bg-brand-surface border border-brand-border/30 hover:border-brand-primary transition-all group shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+          <div class="w-10 h-10 rounded-lg bg-brand-tealDark/40 border border-brand-primary/40 flex items-center justify-center text-brand-primary group-hover:scale-105 transition-transform">
+            <i data-lucide="car" class="w-5 h-5 text-brand-primary"></i>
+          </div>
+          <span class="text-xs text-brand-primary font-mono flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+            <span>Enter Portal</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </span>
+        </div>
+        <h3 class="font-headline font-bold text-lg text-brand-text mb-1">EV Drivers & Commuters</h3>
+        <p class="text-xs text-brand-muted leading-relaxed">
+          Book atomic charging slots, check compatibility with Tata Nexon / MG ZS / Mahindra XUV400, and save money vs commercial DC fast chargers.
+        </p>
+      </a>
+
+      <!-- Homeowner Portal Card -->
+      <a href="register.html" class="p-6 rounded-xl bg-brand-surface border border-brand-border/30 hover:border-brand-gold transition-all group shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+          <div class="w-10 h-10 rounded-lg bg-brand-surface border border-brand-gold/40 flex items-center justify-center text-brand-gold group-hover:scale-105 transition-transform">
+            <i data-lucide="home" class="w-5 h-5 text-brand-gold"></i>
+          </div>
+          <span class="text-xs text-brand-gold font-mono flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+            <span>Become a Host</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </span>
+        </div>
+        <h3 class="font-headline font-bold text-lg text-brand-text mb-1">Homeowners & Hosts</h3>
+        <p class="text-xs text-brand-muted leading-relaxed">
+          List your driveway charger or 15A socket. Multi-step CEA/DISCOM safety onboarding with automated bank payouts and GST compliance.
+        </p>
+      </a>
+
+    </div>
+
+    <div class="mt-8 flex items-center gap-4 text-xs font-mono text-brand-muted">
+      <span>CEA Schedule IV & BIS IS 17017 Compliant</span>
+      <span>•</span>
+      <span>MSEDCL Split-Meter Tariff Protocol</span>
+    </div>
+
+  </main>
+
+  <footer class="py-4 border-t border-brand-border/20 text-center text-xs text-brand-muted">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>ChargeShare India Sovereign Network</span>
+      <div class="flex items-center gap-4">
+        <a href="CHARGING POINT PROVIDER/chargeshare_india_public_home_marketplace/code.html" class="hover:text-brand-text transition-colors">Public Marketplace Prototype</a>
+        <span>•</span>
+        <a href="#privacy" class="hover:text-brand-text transition-colors">Privacy Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { authService } from './js/auth-service.js';
+
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+
+    // Auto-redirect if already logged in
+    await authService.initPromise;
+    const profile = authService.getCurrentProfile();
+    if (profile) {
+      if (profile.role === 'ev_owner') {
+        window.location.href = '/ev-owner/dashboard.html';
+      } else if (profile.role === 'homeowner') {
+        window.location.href = '/homeowner/dashboard.html';
+      } else if (profile.role === 'super_admin' || profile.role === 'staff_admin') {
+        window.location.href = '/admin/dashboard.html';
+      }
+    }
+  </script>
+  <script>
+    (function fixFileProtocolLinks() {
+      if (window.location.protocol === 'file:') {
+        document.querySelectorAll('a[href^="/"]').forEach(a => {
+          const raw = a.getAttribute('href');
+          a.setAttribute('href', raw === '/' ? 'index.html' : raw.replace(/^\//, ''));
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
+

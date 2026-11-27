@@ -1,0 +1,110 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Admin authorization: checks custom claims or the /admins document
+    function isSuperAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.role == 'super_admin' ||
+        (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'super_admin')
+      );
+    }
+
+    function isStaffAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.role == 'staff_admin' ||
+        (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'staff_admin')
+      );
+    }
+
+    function isAdmin() {
+      return isSuperAdmin() || isStaffAdmin();
+    }
+
+    // ==========================================
+    // 1. User Profiles Collection (/users/{userId})
+    // ==========================================
+    match /users/{userId} {
+      // Allow read if user is the owner OR if an admin is inspecting
+      allow read: if isOwner(userId) || isAdmin();
+
+      // Allow registration: user can ONLY create EV Owner or Homeowner role
+      // NEVER permit self-assigning 'admin', 'super_admin', or 'staff_admin'
+      allow create: if isOwner(userId)
+                    && request.resource.data.role in ['ev_owner', 'homeowner']
+                    && (
+                      (request.resource.data.role == 'ev_owner' && request.resource.data.status == 'active') ||
+                      (request.resource.data.role == 'homeowner' && request.resource.data.status == 'pending')
+                    );
+
+      // Allow updates to personal info, but STRICTLY PREVENT role escalation and self-approval
+      allow update: if (isOwner(userId)
+                        // Role cannot be changed by the user
+                        && request.resource.data.role == resource.data.role
+                        // Status (pending, active, suspended) cannot be changed by the user
+                        && request.resource.data.status == resource.data.status)
+                    // Admins are allowed to update user status (e.g., approve verification or suspend)
+                    || isAdmin();
+
+      // Deletion is restricted to Super Admin or backend
+      allow delete: if isSuperAdmin();
+    }
+
+    // ==========================================
+    // 2. Dedicated Administrator Registry (/admins/{adminId})
+    // ==========================================
+    match /admins/{adminId} {
+      // Only authenticated admins can read admin documents
+      allow read: if isAdmin() || (isAuthenticated() && request.auth.uid == adminId);
+
+      // Writes are strictly restricted: only Super Admin can write or update admin roles
+      // Public users can NEVER create an admin document
+      allow create, update, delete: if isSuperAdmin();
+    }
+
+    // ==========================================
+    // 3. Charger Verification Dossiers (/verifications/{dossierId})
+    // ==========================================
+    match /verifications/{dossierId} {
+      allow read: if isAuthenticated() && (
+        resource.data.hostUid == request.auth.uid || isAdmin()
+      );
+
+      allow create: if isAuthenticated() && request.resource.data.hostUid == request.auth.uid;
+
+      // Only admins can approve, reject, or request documents on dossiers
+      allow update: if isAdmin() || (
+        isAuthenticated() && resource.data.hostUid == request.auth.uid && resource.data.status == 'draft'
+      );
+
+      allow delete: if isSuperAdmin();
+    }
+
+    // ==========================================
+    // 4. Audit & Activity Logs (/audit_logs/{logId})
+    // ==========================================
+    match /audit_logs/{logId} {
+      // Audit logs are read-only for admins and cannot be modified or deleted by anyone
+      allow read: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if false; // Immutable ledger
+    }
+
+    // Deny all other unmatched paths by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+

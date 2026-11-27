@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>ChargeShare India - Access Denied</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              bg: '#080B0D',
+              surface: '#172124',
+              tealDark: '#123A39',
+              primary: '#00D6C5',
+              gold: '#D7A45B',
+              border: '#78878A',
+              text: '#F0F3F1',
+              muted: '#A1AAA9',
+              danger: '#FF6B6B'
+            }
+          },
+          fontFamily: {
+            headline: ['Space Grotesk', 'sans-serif'],
+            body: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #080B0D;
+      color: #F0F3F1;
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-brand-primary/20 selection:text-brand-primary">
+
+  <header class="w-full border-b border-brand-border/20 bg-brand-bg/90 backdrop-blur-md px-6 py-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-brand-surface border border-brand-primary/40 flex items-center justify-center text-brand-primary">
+          <i data-lucide="zap" class="w-4 h-4 text-brand-primary"></i>
+        </div>
+        <span class="font-headline font-bold text-base text-brand-text">ChargeShare India</span>
+      </div>
+      <button id="logout-btn" class="text-xs text-brand-muted hover:text-brand-danger transition-colors flex items-center gap-1.5 font-medium">
+        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+        <span>Sign Out Session</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 flex items-center justify-center p-4 sm:p-6 my-8">
+    <div class="w-full max-w-lg bg-brand-surface border border-brand-border/40 rounded-xl p-8 shadow-2xl text-center relative overflow-hidden">
+      
+      <div class="w-16 h-16 rounded-2xl bg-brand-bg border border-brand-danger/40 flex items-center justify-center text-brand-danger mx-auto mb-5 shadow-[0_0_24px_rgba(255,107,107,0.15)]">
+        <i data-lucide="shield-alert" class="w-8 h-8 text-brand-danger"></i>
+      </div>
+
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded bg-brand-bg border border-brand-danger/40 text-brand-danger text-xs font-mono mb-3 uppercase tracking-wider">
+        <span>SECURITY BOUNDARY ENFORCED</span>
+      </div>
+
+      <h1 class="text-2xl font-headline font-bold text-brand-text tracking-tight mb-2">Access Denied: 403 Forbidden</h1>
+      
+      <p class="text-xs text-brand-muted leading-relaxed max-w-md mx-auto mb-6">
+        Your authenticated account does not possess the required administrative clearance or role credentials to access this area. 
+        Administrative routes and cross-role dashboards are strictly sequestered under sovereign RBAC security rules.
+      </p>
+
+      <!-- Telemetry breakdown box -->
+      <div class="p-4 rounded-lg bg-brand-bg border border-brand-border/30 text-left text-xs space-y-2 mb-6 font-mono">
+        <div class="flex justify-between">
+          <span class="text-brand-muted">Detected User Role:</span>
+          <span id="detected-role" class="text-brand-gold font-bold uppercase">Unknown</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-brand-muted">Required Authority:</span>
+          <span id="required-role" class="text-brand-primary font-bold uppercase">Restricted</span>
+        </div>
+        <div class="flex justify-between border-t border-brand-border/20 pt-2">
+          <span class="text-brand-muted">Security Audit Status:</span>
+          <span class="text-brand-danger font-semibold">Incident Logged</span>
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="return-btn" class="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-brand-primary text-brand-bg font-headline font-semibold text-xs uppercase tracking-wider hover:bg-brand-primary/90 transition-all flex items-center justify-center gap-2">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Return to Authorized Dashboard</span>
+        </button>
+        <button id="portal-btn" class="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-brand-surface border border-brand-border/50 text-brand-muted hover:text-brand-text text-xs transition-colors">
+          <span>Go to User Sign In</span>
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="py-4 border-t border-brand-border/20 text-center text-xs text-brand-muted">
+    <span>ChargeShare India Sovereign Network • Access Control Daemon</span>
+  </footer>
+
+  <script type="module">
+    import { authService } from './js/auth-service.js';
+
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const roleParam = params.get('role');
+    const requiredParam = params.get('required');
+
+    const profile = authService.getCurrentProfile();
+    const currentRole = profile?.role || roleParam || 'Guest';
+
+    document.getElementById('detected-role').textContent = currentRole;
+    document.getElementById('required-role').textContent = requiredParam || 'Administrative Permission';
+
+    // Route back to appropriate dashboard based on actual role
+    document.getElementById('return-btn').addEventListener('click', () => {
+      if (currentRole === 'ev_owner') {
+        window.location.href = '/ev-owner/dashboard.html';
+      } else if (currentRole === 'homeowner') {
+        window.location.href = '/homeowner/dashboard.html';
+      } else if (currentRole === 'super_admin' || currentRole === 'staff_admin') {
+        window.location.href = '/admin/dashboard.html';
+      } else {
+        window.location.href = '/login.html';
+      }
+    });
+
+    document.getElementById('portal-btn').addEventListener('click', () => {
+      window.location.href = '/login.html';
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      await authService.logout(true, '/login.html');
+    });
+  </script>
+</body>
+</html>
+

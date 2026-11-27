@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>ChargeShare India - User Portal Login</title>
+
+  <!-- Google Fonts: Space Grotesk & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              bg: '#080B0D',
+              surface: '#172124',
+              tealDark: '#123A39',
+              primary: '#00D6C5',
+              gold: '#D7A45B',
+              border: '#78878A',
+              text: '#F0F3F1',
+              muted: '#A1AAA9',
+              danger: '#FF6B6B'
+            }
+          },
+          fontFamily: {
+            headline: ['Space Grotesk', 'sans-serif'],
+            body: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #080B0D;
+      color: #F0F3F1;
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col justify-between selection:bg-brand-primary/20 selection:text-brand-primary">
+
+  <!-- Header Navigation -->
+  <header class="w-full border-b border-brand-border/20 bg-brand-bg/90 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3 group">
+        <div
+          class="w-9 h-9 rounded-lg bg-brand-surface border border-brand-primary/40 flex items-center justify-center text-brand-primary group-hover:border-brand-primary transition-colors">
+          <i data-lucide="zap" class="w-5 h-5 text-brand-primary"></i>
+        </div>
+        <div>
+          <span class="font-headline font-bold text-lg text-brand-text tracking-tight flex items-center gap-1.5">
+            ChargeShare <span
+              class="text-brand-primary text-xs font-mono px-1.5 py-0.5 rounded bg-brand-tealDark border border-brand-primary/30 uppercase">India</span>
+          </span>
+          <span class="text-[10px] text-brand-muted block uppercase tracking-wider font-mono">Community Energy
+            Network</span>
+        </div>
+      </a>
+      <div class="text-xs text-brand-muted flex items-center gap-2">
+        <span>Need an account?</span>
+        <a href="register.html" class="text-brand-primary hover:underline font-medium">Register here</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Login Card Canvas -->
+  <main class="flex-1 flex items-center justify-center p-4 sm:p-6 my-8">
+    <div
+      class="w-full max-w-md bg-brand-surface border border-brand-border/30 rounded-xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+
+      <!-- Ambient subtle background glow -->
+      <div class="absolute -top-20 -right-20 w-44 h-44 bg-brand-primary/5 rounded-full blur-3xl pointer-events-none">
+      </div>
+
+      <!-- Portal Header -->
+      <div class="mb-6">
+        <div
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-brand-tealDark/50 border border-brand-primary/30 text-brand-primary text-xs font-mono mb-3">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span>AUTHENTICATED USER PORTAL</span>
+        </div>
+        <h1 class="text-2xl font-headline font-bold text-brand-text tracking-tight">Sign In to ChargeShare</h1>
+        <p class="text-xs text-brand-muted mt-1 leading-relaxed">
+          Access your personal charging reservations, vehicle telemetry, or residential charging point console.
+        </p>
+      </div>
+
+      <!-- Inline Error Container -->
+      <div id="error-container"
+        class="hidden mb-4 p-3 rounded-lg bg-brand-bg border border-brand-danger/50 text-brand-danger text-xs flex items-start gap-2.5">
+        <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 text-brand-danger"></i>
+        <div id="error-message" class="flex-1 leading-snug"></div>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="space-y-4" onsubmit="return false;" novalidate>
+
+        <!-- Email Input -->
+        <div>
+          <label for="email" class="block text-xs font-medium text-brand-text mb-1.5">Email Address</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted pointer-events-none">
+              <i data-lucide="mail" class="w-4 h-4"></i>
+            </span>
+            <input id="email" name="email" type="email" autocomplete="email" required placeholder="name@example.com"
+              class="w-full bg-brand-bg border border-brand-border/40 rounded-lg pl-9 pr-3 py-2.5 text-sm text-brand-text placeholder-brand-muted/50 focus:outline-none focus:border-brand-primary transition-colors" />
+          </div>
+          <span id="email-error" class="hidden text-[11px] text-brand-danger mt-1">Please enter a valid email
+            address.</span>
+        </div>
+
+        <!-- Password Input with Show/Hide -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="password" class="block text-xs font-medium text-brand-text">Password</label>
+            <a href="forgot-password.html" class="text-xs text-brand-primary hover:underline">Forgot password?</a>
+          </div>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted pointer-events-none">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+            </span>
+            <input id="password" name="password" type="password" autocomplete="current-password" required
+              placeholder="••••••••"
+              class="w-full bg-brand-bg border border-brand-border/40 rounded-lg pl-9 pr-10 py-2.5 text-sm text-brand-text placeholder-brand-muted/50 focus:outline-none focus:border-brand-primary transition-colors" />
+            <button type="button" id="toggle-password"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-brand-muted hover:text-brand-text p-1 transition-colors"
+              title="Show / hide password">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <span id="password-error" class="hidden text-[11px] text-brand-danger mt-1">Password is required.</span>
+        </div>
+
+        <!-- Remember Me Checkbox -->
+        <div class="flex items-center justify-between pt-1">
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="remember-me" checked
+              class="w-4 h-4 rounded border-brand-border/50 bg-brand-bg text-brand-primary focus:ring-0 focus:ring-offset-0" />
+            <span class="text-xs text-brand-muted">Remember this browser</span>
+          </label>
+          <span class="text-[11px] text-brand-muted font-mono">BIS IS 17017 Compliant</span>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="submit-btn"
+          class="w-full py-2.5 px-4 rounded-lg bg-brand-primary text-brand-bg font-headline font-semibold text-sm hover:bg-brand-primary/90 transition-all flex items-center justify-center gap-2 shadow-[0_0_16px_rgba(0,214,197,0.2)] active:scale-[0.99] mt-2">
+          <span>Sign In to Account</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+
+      </form>
+
+      <!-- Account Switcher / Registration Prompt -->
+      <div class="mt-6 pt-5 border-t border-brand-border/20 text-center">
+        <p class="text-xs text-brand-muted">
+          New to ChargeShare India? 
+          <a href="register.html" class="text-brand-primary font-semibold hover:underline">Create a ChargeShare Account</a>
+        </p>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="py-4 border-t border-brand-border/20 text-center text-xs text-brand-muted">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>ChargeShare India Sovereign Network • Secure SSL 256-Bit</span>
+      <div class="flex items-center gap-4">
+        <a href="#privacy" class="hover:text-brand-text transition-colors">Privacy Policy</a>
+        <span>•</span>
+        <a href="#terms" class="hover:text-brand-text transition-colors">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Dual-Mode Auth (Supports both http:// and file:/// double-click execution) -->
+  <script type="module">
+    import { authService } from './js/auth-service.js';
+    import { showToast, setupPasswordToggle, setButtonLoading, validateEmail } from './js/ui-helpers.js';
+
+    window._authService = authService;
+    window._showToast = showToast;
+    window._setButtonLoading = setButtonLoading;
+    window._validateEmail = validateEmail;
+    window._setupPasswordToggle = setupPasswordToggle;
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Initialize Lucide Icons
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+
+      // Password Toggle
+      const toggleBtn = document.getElementById('toggle-password');
+      const passInput = document.getElementById('password');
+      if (toggleBtn && passInput) {
+        toggleBtn.addEventListener('click', () => {
+          const isPass = passInput.type === 'password';
+          passInput.type = isPass ? 'text' : 'password';
+          toggleBtn.innerHTML = isPass ? '<i data-lucide="eye-off" class="w-4 h-4"></i>' : '<i data-lucide="eye" class="w-4 h-4"></i>';
+          if (window.lucide) window.lucide.createIcons({ root: toggleBtn });
+        });
+      }
+
+
+      const form = document.getElementById('login-form');
+      const submitBtn = document.getElementById('submit-btn');
+      const emailInput = document.getElementById('email');
+      const passwordInput = document.getElementById('password');
+      const rememberMeCheckbox = document.getElementById('remember-me');
+      const errorContainer = document.getElementById('error-container');
+      const errorMessage = document.getElementById('error-message');
+
+      const notify = (msg, type = 'info') => {
+        if (window._showToast) window._showToast(msg, type);
+        else alert(msg);
+      };
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorContainer.classList.add('hidden');
+
+        const email = emailInput.value.trim().toLowerCase();
+        const password = passwordInput.value;
+        const rememberMe = rememberMeCheckbox.checked;
+
+        // Validation
+        if (!email || !email.includes('@')) {
+          document.getElementById('email-error').classList.remove('hidden');
+          emailInput.focus();
+          return;
+        } else {
+          document.getElementById('email-error').classList.add('hidden');
+        }
+
+        if (!password) {
+          document.getElementById('password-error').classList.remove('hidden');
+          passwordInput.focus();
+          return;
+        } else {
+          document.getElementById('password-error').classList.add('hidden');
+        }
+
+        // Execute login
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="inline-block animate-spin mr-2">⟳</span> Authenticating...';
+
+        try {
+          const SEED_ACCOUNTS = {
+            'demo-driver@example.invalid': { uid: 'cs-usr-1029', fullName: 'Demo EV Driver', role: 'ev_owner', password: 'DemoDriverOnly!' },
+            'demo-host@example.invalid': { uid: 'cs-host-4091', fullName: 'Demo Host', role: 'homeowner', password: 'DemoHostOnly!' },
+            'demo-pending-host@example.invalid': { uid: 'cs-host-8812', fullName: 'Demo Pending Host', role: 'homeowner', password: 'DemoHostOnly!' },
+            'demo-admin@example.invalid': { uid: 'cs-adm-001', fullName: 'Demo Administrator', role: 'super_admin', password: 'DemoAdminOnly!' },
+            'demo-staff-admin@example.invalid': { uid: 'cs-adm-004', fullName: 'Demo Staff Admin', role: 'staff_admin', password: 'DemoStaffOnly!' }
+          };
+
+          const isFile = window.location.protocol === 'file:';
+          let profile = null;
+
+          // Check if admin credentials entered on main user login - strictly reject
+          if (email === 'demo-admin@example.invalid' || email === 'demo-staff-admin@example.invalid') {
+            throw new Error('Administrator credentials must use the separate Admin Portal. Please visit /admin/login.html.');
+          } else if (window._authService) {
+            try {
+              const res = await window._authService.login(email, password, rememberMe);
+              profile = res.profile;
+            } catch (authErr) {
+              // Check local registered or seed fallback if service throws
+              let user = SEED_ACCOUNTS[email];
+              if (!user) {
+                try {
+                  const raw = localStorage.getItem('cs_registered_users');
+                  if (raw) user = JSON.parse(raw)[email];
+                } catch (e) { }
+              }
+              if (user && user.password === password) {
+                profile = { ...user };
+                delete profile.password;
+              } else {
+                throw authErr;
+              }
+            }
+          } else {
+            // Direct file:/// execution
+            let user = SEED_ACCOUNTS[email];
+            if (!user) {
+              try {
+                const raw = localStorage.getItem('cs_registered_users');
+                if (raw) user = JSON.parse(raw)[email];
+              } catch (e) { }
+            }
+            if (!user || user.password !== password) {
+              throw new Error('Invalid email or password. Please verify credentials.');
+            }
+            profile = { ...user };
+            delete profile.password;
+          }
+
+          if (!profile) throw new Error('Authentication failed.');
+
+          // Synchronize session to BOTH storage layers and BOTH key names
+          const payload = JSON.stringify({ user: { uid: profile.uid, email }, profile, timestamp: Date.now() });
+          try {
+            localStorage.setItem('cs_auth_session', payload);
+            localStorage.setItem('cs_active_session', payload);
+          } catch (e) { }
+          try {
+            sessionStorage.setItem('cs_auth_session', payload);
+            sessionStorage.setItem('cs_active_session', payload);
+          } catch (e) { }
+
+          notify(`Welcome back, ${profile.fullName}! Redirecting...`, 'success');
+
+          // Dashboard landing behavior: Open the EV Owner dashboard first for all regular users
+          const dest = isFile ? './CAR OWNERS DASHBOARD/chargeshare_india_ev_owner_dashboard_overview/code.html' : '/ev-owner';
+
+          submitBtn.innerHTML = '<span class="text-brand-bg font-bold">✓ Signed in! Loading...</span>';
+          setTimeout(() => {
+            window.location.href = dest;
+          }, 600);
+
+        } catch (err) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<span>Sign In to Account</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+          errorMessage.textContent = err.message || 'Authentication failed. Please verify credentials.';
+          errorContainer.classList.remove('hidden');
+          notify(err.message, 'error');
+          if (window.lucide) window.lucide.createIcons({ root: errorContainer });
+        }
+      });
+    });
+  </script>
+  <script>
+    (function fixFileProtocolLinks() {
+      if (window.location.protocol === 'file:') {
+        document.querySelectorAll('a[href^="/"]').forEach(a => {
+          const raw = a.getAttribute('href');
+          a.setAttribute('href', raw === '/' ? 'index.html' : raw.replace(/^\//, ''));
+        });
+      }
+    })();
+  </script>
+</body>
+
+</html>

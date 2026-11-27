@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>ChargeShare India - EV Car Owners Portal</title>
+  
+  <!-- Google Fonts: Space Grotesk & Inter -->
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+  
+  <!-- Material Symbols Outlined -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  
+  <!-- Leaflet CSS & JS with Dual CDN Fallback (Ensures 100% reliability on file:/// and http://) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    if (typeof L === 'undefined') {
+      document.write('<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"/>');
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"><\/script>');
+    }
+  </script>
+
+    <!-- ChargeShare India Map & Route Navigation Services -->
+  <script src="/js/map-service.js"></script>
+  <script src="/js/navigation-service.js"></script>
+  <script>
+    if (typeof window.ChargeShareMapService === 'undefined') {
+      document.write('<script src="../js/map-service.js"><\/script>');
+      document.write('<script src="../../js/map-service.js"><\/script>');
+    }
+    if (typeof window.ChargeShareNavigation === 'undefined') {
+      document.write('<script src="../js/navigation-service.js"><\/script>');
+      document.write('<script src="../../js/navigation-service.js"><\/script>');
+    }
+  </script>
+
+  <!-- Tailwind CSS v3 -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            background: "#111416",
+            error: "#ffb4ab",
+            "secondary-fixed-dim": "#f3bd71",
+            "primary-fixed": "#52fae8",
+            "error-container": "#93000a",
+            "on-error": "#690005",
+            "tertiary-container": "#9fc7c5",
+            "primary-fixed-dim": "#20decc",
+            "surface-bright": "#373a3c",
+            "on-primary-container": "#005850",
+            "tertiary-fixed": "#c2eae8",
+            "surface-container": "#1d2022",
+            "inverse-surface": "#e1e2e5",
+            "outline-variant": "#3b4a47",
+            "on-primary-fixed": "#00201d",
+            outline: "#849491",
+            tertiary: "#bbe3e1",
+            "on-primary-fixed-variant": "#005049",
+            "on-secondary": "#452b00",
+            "on-surface-variant": "#bacac6",
+            "secondary-container": "#694400",
+            "on-tertiary": "#0d3635",
+            "inverse-on-surface": "#2e3133",
+            primary: "#47f3e1",
+            "on-background": "#e1e2e5",
+            "on-tertiary-fixed": "#00201f",
+            "surface-dim": "#111416",
+            "on-secondary-fixed-variant": "#624000",
+            "surface-container-low": "#191c1e",
+            "on-tertiary-fixed-variant": "#274d4c",
+            "on-primary": "#003732",
+            "surface-tint": "#20decc",
+            "surface-container-lowest": "#0b0f11",
+            "tertiary-fixed-dim": "#a6cecc",
+            "surface-variant": "#323537",
+            "surface-container-highest": "#323537",
+            "surface-container-high": "#272a2d",
+            "on-secondary-fixed": "#291800",
+            "secondary-fixed": "#ffddb3",
+            secondary: "#f3bd71",
+            "inverse-primary": "#006a61",
+            "on-tertiary-container": "#2e5453",
+            "on-error-container": "#ffdad6",
+            "primary-container": "#00d6c5",
+            "on-secondary-container": "#e7b268",
+            surface: "#111416",
+            "on-surface": "#e1e2e5"
+          },
+          fontFamily: {
+            headline: ["Space Grotesk", "sans-serif"],
+            body: ["Inter", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .glow-teal {
+      box-shadow: 0 0 24px rgba(0, 214, 197, 0.15);
+    }
+    /* Robust Visible Dark Mode Styling for Leaflet OpenStreetMap Tiles */
+    .leaflet-tile {
+      filter: brightness(0.7) invert(1) contrast(2) hue-rotate(200deg) saturate(0.35) brightness(0.85);
+    }
+    .leaflet-container {
+      background: #080B0D !important;
+      font-family: 'Inter', sans-serif;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 480px !important;
+    }
+    .leaflet-popup-content-wrapper {
+      background: #172124 !important;
+      color: #F0F3F1 !important;
+      border: 1px solid #2a3d42;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    }
+    .leaflet-popup-tip {
+      background: #172124 !important;
+    }
+    /* Fixed Map Container dimensions to prevent flexbox 0-height collapse */
+    #ev-find-map {
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 480px !important;
+      z-index: 1 !important;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #0b0f11; }
+    ::-webkit-scrollbar-thumb { background: #3b4a47; border-radius: 2px; }
+  </style>
+
+  <!-- Load Shared Reusable EV Owner Navbar Component (Resilient relative pathing) -->
+  <script src="/js/ev-owner-navbar.js"></script>
+  <script>
+    if (typeof window.initEVOwnerNavbar !== 'function') {
+      document.write('<script src="../../js/ev-owner-navbar.js"><\/script>');
+      document.write('<script src="../js/ev-owner-navbar.js"><\/script>');
+    }
+  </script>
+</head>
+<body class="bg-surface-container-lowest text-on-surface antialiased selection:bg-primary selection:text-on-primary min-h-screen flex flex-col font-body">
+
+  <!-- ========================================================================= -->
+  <!-- 1. PERSISTENT REUSABLE TOP NAVBAR CONTAINER (NEVER RELOADS OR JUMPS)      -->
+  <!-- ========================================================================= -->
+  <header id="persistent-navbar-root" class="sticky top-0 z-50 w-full bg-surface-container-low/95 backdrop-blur-md border-b border-outline-variant/30 h-16 shrink-0">
+    <!-- Rendered dynamically by js/ev-owner-navbar.js -->
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- 2. MAIN CONTENT OUTLET (DISPLAYS ONE ACTIVE VIEW AT A TIME)               -->
+  <!-- ========================================================================= -->
+  <main id="main-content-outlet" class="flex-1 flex flex-col w-full relative">
+
+    <!-- ======================================================================= -->
+    <!-- VIEW 1: HOME / OVERVIEW                                                 -->
+    <!-- ======================================================================= -->
+    <section id="view-home" class="page-view max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+      
+      <!-- Top Driver Header (No Fake Banner) -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-outline-variant/20">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+            <span class="text-xs font-mono uppercase tracking-wider text-outline">EV Driver Console</span>
+            <span class="text-outline">•</span>
+            <span id="home-date-display" class="text-xs font-mono text-outline">Today</span>
+          </div>
+          <h1 class="font-headline font-bold text-2xl text-on-surface tracking-tight">
+            Hello, <span id="home-user-name" class="text-primary">EV Driver</span>
+          </h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="window.navigateEVOwner('find-chargers')" class="px-4 py-2 rounded-lg bg-primary text-on-primary font-headline font-semibold text-xs hover:bg-primary-fixed-dim transition-all shadow-sm flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-sm">search</span>
+            <span>Find Nearby Chargers</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Real KPI Statistics (4 Cards) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-4 rounded-xl bg-surface-container border border-outline-variant/30 hover:border-primary/40 transition-colors flex flex-col justify-between">
+          <div class="flex items-center justify-between text-outline">
+            <span class="text-[11px] font-headline font-semibold uppercase tracking-wider">Completed Sessions</span>
+            <div class="w-8 h-8 rounded bg-surface-container-high border border-outline-variant/30 flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-base">ev_station</span>
+            </div>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="stat-sessions" class="text-2xl sm:text-3xl font-headline font-bold text-on-surface">0</span>
+            <span class="text-xs text-outline">sessions</span>
+          </div>
+          <div class="mt-2 pt-2 border-t border-outline-variant/20 text-[11px] text-outline">Real completed charges</div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-surface-container border border-outline-variant/30 hover:border-primary/40 transition-colors flex flex-col justify-between">
+          <div class="flex items-center justify-between text-outline">
+            <span class="text-[11px] font-headline font-semibold uppercase tracking-wider">Energy Consumed</span>
+            <div class="w-8 h-8 rounded bg-surface-container-high border border-outline-variant/30 flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-base">bolt</span>
+            </div>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="stat-energy" class="text-2xl sm:text-3xl font-headline font-bold text-primary font-mono">0.0</span>
+            <span class="text-xs text-outline font-mono">kWh</span>
+          </div>
+          <div class="mt-2 pt-2 border-t border-outline-variant/20 text-[11px] text-outline">From verified sessions</div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-surface-container border border-outline-variant/30 hover:border-primary/40 transition-colors flex flex-col justify-between">
+          <div class="flex items-center justify-between text-outline">
+            <span class="text-[11px] font-headline font-semibold uppercase tracking-wider">Total Expenses</span>
+            <div class="w-8 h-8 rounded bg-surface-container-high border border-outline-variant/30 flex items-center justify-center text-secondary">
+              <span class="material-symbols-outlined text-base">currency_rupee</span>
+            </div>
+          </div>
+          <div class="mt-3 flex items-baseline gap-1">
+            <span class="text-lg font-headline font-bold text-secondary">₹</span>
+            <span id="stat-spend" class="text-2xl sm:text-3xl font-headline font-bold text-on-surface font-mono">0.00</span>
+          </div>
+          <div class="mt-2 pt-2 border-t border-outline-variant/20 text-[11px] text-outline">Paid to community hosts</div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-surface-container border border-outline-variant/30 hover:border-primary/40 transition-colors flex flex-col justify-between">
+          <div class="flex items-center justify-between text-outline">
+            <span class="text-[11px] font-headline font-semibold uppercase tracking-wider">Active Bookings</span>
+            <div class="w-8 h-8 rounded bg-surface-container-high border border-outline-variant/30 flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-base">schedule</span>
+            </div>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="stat-active" class="text-2xl sm:text-3xl font-headline font-bold text-on-surface">0</span>
+            <span class="text-xs text-outline">scheduled</span>
+          </div>
+          <div class="mt-2 pt-2 border-t border-outline-variant/20 text-[11px] text-outline">Pending / Confirmed slots</div>
+        </div>
+      </div>
+
+      <!-- Active / Upcoming Booking Card -->
+      <div id="home-upcoming-card" class="space-y-4"></div>
+
+      <!-- Recommended Community Charging (Real Homeowners Only, Max 3) -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="font-headline font-bold text-lg text-on-surface tracking-tight flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary text-xl">solar_power</span>
+              <span>Recommended Community Charging</span>
+            </h2>
+            <p class="text-xs text-outline">Approved homeowner stations ranked by completed charging sessions.</p>
+          </div>
+          <button onclick="window.navigateEVOwner('find-chargers')" class="text-xs text-primary hover:underline font-headline font-semibold flex items-center gap-1">
+            <span>View All On Map</span>
+            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          </button>
+        </div>
+        <div id="home-recommended-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Real Community Impact Section -->
+      <div class="rounded-xl bg-gradient-to-br from-[#123A39]/40 via-surface-container to-surface-container border border-primary/40 p-5 sm:p-6 relative overflow-hidden glow-teal">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-outline-variant/30">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-[#123A39] border border-primary/50 flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-xl">eco</span>
+            </div>
+            <div>
+              <h2 class="font-headline font-bold text-lg text-on-surface">ChargeShare Community Impact</h2>
+              <p class="text-xs text-outline">Actual measurable energy shift generated through the decentralized charging network</p>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#123A39] text-primary border border-primary/40 text-[11px] font-mono uppercase font-semibold">
+            <span class="material-symbols-outlined text-xs">verified</span> Real Database Metrics
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5 my-5">
+          <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/30 text-center">
+            <span class="text-[10px] font-mono text-outline uppercase block">Completed Sessions</span>
+            <span id="impact-total-sessions" class="font-headline font-bold text-xl text-on-surface block mt-1">0</span>
+          </div>
+          <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/30 text-center">
+            <span class="text-[10px] font-mono text-outline uppercase block">Energy Dispensed</span>
+            <span id="impact-total-kwh" class="font-headline font-bold text-xl text-primary font-mono block mt-1">0.0 <span class="text-xs text-outline font-normal">kWh</span></span>
+          </div>
+          <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/30 text-center">
+            <span class="text-[10px] font-mono text-outline uppercase block">Approved Hosts</span>
+            <span id="impact-active-hosts" class="font-headline font-bold text-xl text-on-surface block mt-1">0</span>
+          </div>
+          <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/30 text-center">
+            <span class="text-[10px] font-mono text-outline uppercase block">Charging Locations</span>
+            <span id="impact-approved-chargers" class="font-headline font-bold text-xl text-secondary block mt-1">0</span>
+          </div>
+          <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/30 text-center">
+            <span class="text-[10px] font-mono text-outline uppercase block">Participating Drivers</span>
+            <span id="impact-active-drivers" class="font-headline font-bold text-xl text-on-surface block mt-1">0</span>
+          </div>
+          <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/30 text-center">
+            <span class="text-[10px] font-mono text-outline uppercase block">Est. CO₂ Avoided</span>
+            <span id="impact-co2-saved" class="font-headline font-bold text-xl text-emerald-400 font-mono block mt-1">0.0 <span class="text-xs text-outline font-normal">kg</span></span>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-outline-variant/20 text-[11px] text-outline leading-relaxed">
+          <strong class="text-on-surface">Methodology Note:</strong> CO₂ emissions avoided is estimated based on the Central Electricity Authority (CEA) India baseline grid emission factor of <span class="text-primary font-mono">0.82 kg CO₂/kWh</span> displaced via decentralized solar-tied residential charging bays.
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- VIEW 2: FIND CHARGERS (REAL LEAFLET OPENSTREETMAP INTERACTIVE DISCOVERY)-->
+    <!-- ======================================================================= -->
+    <section id="view-find-chargers" class="page-view hidden flex-1 flex flex-col w-full overflow-hidden" style="height: calc(100vh - 64px); min-height: 600px;">
+      
+      <!-- Search & Filters Control Bar -->
+      <div class="bg-surface-container-lowest border-b border-outline-variant/30 px-4 sm:px-6 py-2.5 shrink-0 z-30">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+          
+          <!-- Search Box + GPS Button -->
+          <div class="flex-1 flex items-center gap-2">
+            <div class="relative flex-1">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-lg pointer-events-none">search</span>
+              <input 
+                id="search-input" 
+                type="text" 
+                placeholder="Search by area, town, city, district, PIN code, or registered host name..." 
+                class="w-full pl-10 pr-10 py-1.5 bg-surface-container-low border border-outline-variant/50 rounded-lg text-xs font-body text-on-surface placeholder:text-outline focus:outline-none focus:border-primary transition-all"
+              />
+              <button id="btn-clear-search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface p-0.5">
+                <span class="material-symbols-outlined text-base">close</span>
+              </button>
+            </div>
+
+            <!-- Automatic Current GPS Location Button -->
+            <button id="btn-detect-gps" class="px-3 py-1.5 bg-surface-container-high hover:bg-surface-container-highest border border-primary/50 text-primary rounded-lg text-xs font-headline font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap active:scale-[0.98]">
+              <span class="material-symbols-outlined text-base">my_location</span>
+              <span id="gps-btn-label">Use My Location</span>
+            </button>
+          </div>
+
+          <!-- Multi-Param Filters Row -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 text-xs">
+            <select id="filter-radius" class="bg-surface-container border border-outline-variant/40 rounded-lg px-2.5 py-1 text-on-surface text-xs focus:outline-none focus:border-primary">
+              <option value="10">Radius: 10 km</option>
+              <option value="25" selected>Radius: 25 km</option>
+              <option value="50">Radius: 50 km</option>
+              <option value="all">Radius: All India</option>
+            </select>
+
+            <select id="filter-type" class="bg-surface-container border border-outline-variant/40 rounded-lg px-2.5 py-1 text-on-surface text-xs focus:outline-none focus:border-primary">
+              <option value="all">Type: All Charging</option>
+              <option value="ac">Type: AC Charging</option>
+              <option value="dc">Type: DC Fast Charging</option>
+            </select>
+
+            <select id="filter-power" class="bg-surface-container border border-outline-variant/40 rounded-lg px-2.5 py-1 text-on-surface text-xs focus:outline-none focus:border-primary">
+              <option value="0">Capacity: Any kW</option>
+              <option value="3.3">≥ 3.3 kW</option>
+              <option value="7.2">≥ 7.2 kW Fast</option>
+              <option value="11">≥ 11 kW</option>
+              <option value="22">≥ 22 kW Rapid</option>
+            </select>
+
+            <select id="filter-sort" class="bg-surface-container border border-outline-variant/40 rounded-lg px-2.5 py-1 text-on-surface text-xs focus:outline-none focus:border-primary">
+              <option value="nearest">Sort: Nearest First</option>
+              <option value="price_asc">Sort: Price (Low → High)</option>
+              <option value="power_desc">Sort: Power (High → Low)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Split Layout: 40% Left List + 60% Right Leaflet OSM Canvas with explicit non-zero height -->
+      <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative" style="height: calc(100% - 53px); min-height: 520px;">
+        
+        <!-- Left 40% Cards List -->
+        <div class="w-full md:w-[42%] lg:w-[38%] border-r border-outline-variant/30 flex flex-col h-full bg-surface-container-lowest shrink-0 z-10 overflow-hidden" style="min-height: 300px;">
+          <div class="p-3 px-4 bg-surface-container-low border-b border-outline-variant/30 flex items-center justify-between shrink-0 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></span>
+              <span id="verified-stations-count" class="font-headline font-semibold text-on-surface">0 Verified Charging Stations</span>
+            </div>
+            <span id="current-location-pill" class="text-[11px] font-mono text-outline truncate max-w-[140px]">Pan-India View</span>
+          </div>
+
+          <div id="chargers-feed-container" class="flex-1 overflow-y-auto p-3.5 space-y-3"></div>
+        </div>
+
+        <!-- Right 60% Leaflet OSM Canvas: Positioned absolutely to guarantee non-zero height -->
+        <div class="flex-1 h-full relative overflow-hidden bg-[#080B0D]" style="min-height: 480px; height: 100%;">
+          <div id="ev-find-map" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; min-height: 480px; z-index: 1;"></div>
+
+          <!-- GOOGLE MAPS STYLE LIVE ROUTE NAVIGATION PANEL (COMPACT & MINIMIZABLE) -->
+          <div id="nav-hud-panel" class="hidden absolute top-3 left-3 z-30 w-[calc(100%-1.5rem)] max-w-[340px] sm:max-w-[360px] bg-[#101e20]/95 backdrop-blur-md border border-primary/50 rounded-xl shadow-2xl transition-all duration-300 overflow-hidden">
+            <!-- Header Bar (Always visible) -->
+            <div class="px-3 py-2 border-b border-outline-variant/30 flex items-center justify-between gap-1.5 bg-surface-container-lowest/60">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <button onclick="window.exitNavigationMode()" title="Exit Navigation" class="p-1 rounded bg-surface-container-high border border-outline-variant/40 hover:border-primary text-on-surface hover:text-primary transition-all flex items-center">
+                  <span class="material-symbols-outlined text-sm">arrow_back</span>
+                </button>
+                <div class="flex items-center gap-1 min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-primary animate-ping shrink-0"></span>
+                  <span class="text-[11px] text-primary font-mono font-bold truncate">Live Route</span>
+                </div>
+              </div>
+
+              <!-- Minimized Compact Summary (visible only when minimized) -->
+              <div id="nav-minimized-summary" class="hidden flex items-center gap-1.5 min-w-0 flex-1 justify-center px-1">
+                <span id="nav-min-duration" class="text-xs font-bold font-mono text-primary truncate">-- mins</span>
+                <span class="text-[10px] text-outline font-mono">&bull;</span>
+                <span id="nav-min-distance" class="text-[11px] font-mono text-on-surface truncate">-- km</span>
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <!-- Minimize / Expand Toggle Button -->
+                <button id="btn-toggle-hud" onclick="window.toggleNavHudMinimize()" title="Minimize / Expand Navigation" class="py-0.5 px-2 rounded bg-surface-container hover:bg-primary/20 text-on-surface-variant hover:text-primary border border-outline-variant/30 hover:border-primary/40 transition-all flex items-center gap-1 text-[10px] font-mono">
+                  <span id="btn-toggle-hud-icon" class="material-symbols-outlined text-sm">collapse_content</span>
+                  <span id="btn-toggle-hud-label">Minimize</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Full Navigation Details Body (Collapses on Minimize) -->
+            <div id="nav-hud-body" class="p-3 transition-all duration-300">
+              <!-- Route Origin & Destination Selector -->
+              <div class="space-y-1.5 mb-2.5">
+                <!-- Origin -->
+                <div class="p-2 rounded-lg bg-surface-container-low border border-outline-variant/30 flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-emerald-400 text-sm shrink-0">trip_origin</span>
+                  <div class="flex-1 min-w-0">
+                    <label class="text-[9px] text-outline uppercase block font-mono">Start</label>
+                    <input id="nav-start-input" type="text" placeholder="e.g. My Location, Gadag, Hubli..." class="w-full bg-transparent text-[11px] text-on-surface font-medium focus:outline-none placeholder:text-outline/60 truncate" onkeydown="if(event.key==='Enter') window.updateRouteStartingPoint(this.value)"/>
+                  </div>
+                  <button onclick="window.useCurrentGpsForRoute()" title="Use GPS" class="p-1 rounded bg-surface-container hover:bg-primary/20 text-on-surface-variant hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined text-xs">my_location</span>
+                  </button>
+                  <button onclick="window.updateRouteStartingPoint(document.getElementById('nav-start-input').value)" title="Search Location" class="p-1 rounded bg-primary/20 hover:bg-primary/30 text-primary transition-colors">
+                    <span class="material-symbols-outlined text-xs">search</span>
+                  </button>
+                </div>
+
+                <!-- Destination Homeowner Info -->
+                <div class="p-2 rounded-lg bg-surface-container-low border border-primary/30 flex items-start gap-1.5">
+                  <span class="material-symbols-outlined text-primary text-base mt-0.5 shrink-0">ev_station</span>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[9px] text-primary uppercase font-mono font-bold">Destination</span>
+                      <span id="nav-dest-tariff" class="text-[10px] font-mono text-secondary font-bold">₹12.00/kWh</span>
+                    </div>
+                    <h4 id="nav-dest-title" class="font-headline font-bold text-xs text-on-surface truncate">Homeowner Charging Bay</h4>
+                    <p id="nav-dest-host" class="text-[10px] text-outline truncate">Host: Certified Host &bull; 7.4 kW Type 2 AC</p>
+                    <div id="nav-dest-address" class="text-[10px] text-emerald-300 font-medium mt-1 p-1 rounded bg-emerald-950/40 border border-emerald-500/30 line-clamp-2" title="Exact Location">
+                      Exact Location: Verified Bay
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Route Metrics (Estimated Duration & Distance - Google Maps Style) -->
+              <div class="p-2.5 rounded-lg bg-gradient-to-r from-[#123A39]/80 to-surface-container border border-primary/40 mb-2.5 flex items-center justify-between">
+                <div>
+                  <div class="text-[9px] uppercase font-mono text-outline">Estimated Travel Time</div>
+                  <div id="nav-hud-duration" class="font-headline font-bold text-xl sm:text-2xl text-primary font-mono leading-tight">-- mins</div>
+                  <div id="nav-hud-summary" class="text-[10px] text-outline mt-0.5 truncate max-w-[170px]">Computing fastest route...</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[9px] uppercase font-mono text-outline">Distance</div>
+                  <div id="nav-hud-distance" class="font-headline font-bold text-lg sm:text-xl text-on-surface font-mono">-- km</div>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Fastest Route</span>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex items-center gap-1.5 mb-1">
+                <a id="nav-hud-gmaps-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-1.5 px-2 rounded-lg bg-primary text-on-primary font-headline font-semibold text-[11px] hover:bg-primary-fixed-dim transition-all shadow-md flex items-center justify-center gap-1">
+                  <span class="material-symbols-outlined text-xs">navigation</span>
+                  <span>Open in Google Maps</span>
+                </a>
+                <button onclick="window.toggleNavStepsDrawer()" class="px-2 py-1.5 rounded-lg bg-surface-container-high border border-outline-variant/40 hover:border-primary text-[11px] font-semibold text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1">
+                  <span class="material-symbols-outlined text-xs">list</span>
+                  <span id="nav-steps-btn-label">Steps</span>
+                </button>
+              </div>
+
+              <!-- Turn by Turn Steps Collapsible Drawer -->
+              <div id="nav-steps-drawer" class="hidden mt-2 pt-2 border-t border-outline-variant/30 max-h-40 overflow-y-auto space-y-1 text-xs pr-1"></div>
+            </div>
+          </div>
+
+          <!-- Floating Map Controls -->
+          <div class="absolute top-4 right-4 z-20 flex flex-col gap-2">
+            <button id="btn-recenter-user" title="Re-center to my location" class="p-2.5 rounded-lg bg-surface-container-high/90 backdrop-blur border border-outline-variant/50 hover:border-primary text-on-surface hover:text-primary shadow-lg transition-all active:scale-95">
+              <span class="material-symbols-outlined text-lg">my_location</span>
+            </button>
+            <button id="btn-fit-all-markers" title="Fit all visible stations" class="p-2.5 rounded-lg bg-surface-container-high/90 backdrop-blur border border-outline-variant/50 hover:border-primary text-on-surface hover:text-primary shadow-lg transition-all active:scale-95">
+              <span class="material-symbols-outlined text-lg">zoom_out_map</span>
+            </button>
+          </div>
+
+          <!-- Address Privacy Banner -->
+          <div class="absolute bottom-4 left-4 z-20 pointer-events-none">
+            <div class="bg-surface-container-lowest/90 backdrop-blur border border-outline-variant/40 rounded-lg px-3 py-1.5 flex items-center gap-2 shadow-lg text-[11px] text-outline">
+              <span class="material-symbols-outlined text-primary text-sm">shield</span>
+              <span>Homeowner privacy protected: Approximate markers shown. Exact address unlocked upon reservation.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- VIEW 3: MY BOOKINGS                                                     -->
+    <!-- ======================================================================= -->
+    <section id="view-bookings" class="page-view hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-outline-variant/20">
+        <div>
+          <h2 class="font-headline font-bold text-xl text-on-surface tracking-tight flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-2xl">calendar_month</span>
+            <span>My Bookings Queue</span>
+          </h2>
+          <p class="text-xs text-outline mt-0.5">Comprehensive history of active charging requests, confirmed slots, and settled sessions.</p>
+        </div>
+        <button onclick="window.navigateEVOwner('find-chargers')" class="px-3.5 py-1.5 rounded-lg bg-primary text-on-primary font-headline font-semibold text-xs hover:bg-primary-fixed-dim transition-colors flex items-center gap-1.5 self-start sm:self-auto">
+          <span class="material-symbols-outlined text-sm">add</span>
+          <span>New Reservation</span>
+        </button>
+      </div>
+
+      <!-- 7 Filter Tabs -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs border-b border-outline-variant/20">
+        <button data-booking-tab="all" class="booking-tab active px-3 py-1.5 rounded-lg bg-primary text-on-primary font-semibold transition-colors whitespace-nowrap">
+          All Bookings (<span id="count-tab-all">0</span>)
+        </button>
+        <button data-booking-tab="pending" class="booking-tab px-3 py-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container font-medium transition-colors whitespace-nowrap">
+          Pending (<span id="count-tab-pending">0</span>)
+        </button>
+        <button data-booking-tab="confirmed" class="booking-tab px-3 py-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container font-medium transition-colors whitespace-nowrap">
+          Confirmed (<span id="count-tab-confirmed">0</span>)
+        </button>
+        <button data-booking-tab="active" class="booking-tab px-3 py-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container font-medium transition-colors whitespace-nowrap">
+          Active (<span id="count-tab-active">0</span>)
+        </button>
+        <button data-booking-tab="completed" class="booking-tab px-3 py-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container font-medium transition-colors whitespace-nowrap">
+          Completed (<span id="count-tab-completed">0</span>)
+        </button>
+        <button data-booking-tab="cancelled" class="booking-tab px-3 py-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container font-medium transition-colors whitespace-nowrap">
+          Cancelled (<span id="count-tab-cancelled">0</span>)
+        </button>
+        <button data-booking-tab="rejected" class="booking-tab px-3 py-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container font-medium transition-colors whitespace-nowrap">
+          Rejected / Expired (<span id="count-tab-rejected">0</span>)
+        </button>
+      </div>
+
+      <!-- Bookings Cards Feed -->
+      <div id="bookings-feed-container" class="space-y-3"></div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- VIEW 4: PROFILE & VEHICLE TELEMETRY                                     -->
+    <!-- ======================================================================= -->
+    <section id="view-profile" class="page-view hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <div class="pb-2 border-b border-outline-variant/20">
+        <h2 class="font-headline font-bold text-xl text-on-surface tracking-tight flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-2xl">person</span>
+          <span>Profile &amp; Account Settings</span>
+        </h2>
+        <p class="text-xs text-outline mt-0.5">Manage your driver profile, vehicle specifications, and security credentials.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- Driver Profile Details Form -->
+        <div class="p-5 rounded-xl bg-surface-container border border-outline-variant/30 space-y-4">
+          <h3 class="font-headline font-semibold text-sm text-on-surface flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-lg">badge</span>
+            <span>Driver Personal Information</span>
+          </h3>
+
+          <form id="profile-info-form" class="space-y-3 text-xs">
+            <div>
+              <label class="block font-medium text-on-surface mb-1">Full Legal Name</label>
+              <input id="profile-full-name" type="text" required class="w-full bg-surface-container-low border border-outline-variant/40 rounded-lg p-2.5 text-on-surface focus:outline-none focus:border-primary">
+            </div>
+            <div>
+              <label class="block font-medium text-on-surface mb-1">Email Address (Verified)</label>
+              <input id="profile-email" type="email" readonly class="w-full bg-surface-container-low/60 border border-outline-variant/30 rounded-lg p-2.5 text-outline cursor-not-allowed">
+            </div>
+            <div>
+              <label class="block font-medium text-on-surface mb-1">Mobile Contact Number</label>
+              <input id="profile-phone" type="tel" class="w-full bg-surface-container-low border border-outline-variant/40 rounded-lg p-2.5 text-on-surface focus:outline-none focus:border-primary">
+            </div>
+
+            <div class="pt-2 flex items-center justify-between border-t border-outline-variant/20">
+              <span id="profile-save-msg" class="text-primary hidden">Profile updated successfully!</span>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-primary text-on-primary font-headline font-semibold text-xs hover:bg-primary-fixed-dim transition-colors ml-auto">
+                Save Personal Info
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Vehicle Telemetry & Plug Specifications Form -->
+        <div class="p-5 rounded-xl bg-surface-container border border-outline-variant/30 space-y-4">
+          <h3 class="font-headline font-semibold text-sm text-on-surface flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-lg">directions_car</span>
+            <span>Registered Vehicle Telemetry</span>
+          </h3>
+
+          <form id="profile-vehicle-form" class="space-y-3 text-xs">
+            <div>
+              <label class="block font-medium text-on-surface mb-1">Vehicle Make &amp; Model</label>
+              <input id="vehicle-make-model" type="text" placeholder="e.g., Tata Nexon EV Max" required class="w-full bg-surface-container-low border border-outline-variant/40 rounded-lg p-2.5 text-on-surface focus:outline-none focus:border-primary">
+            </div>
+            <div>
+              <label class="block font-medium text-on-surface mb-1">Registration Plate Number</label>
+              <input id="vehicle-license-plate" type="text" placeholder="e.g., MH-15-EX-4029" class="w-full bg-surface-container-low border border-outline-variant/40 rounded-lg p-2.5 text-on-surface font-mono uppercase focus:outline-none focus:border-primary">
+            </div>
+            <div>
+              <label class="block font-medium text-on-surface mb-1">Primary Port Standard</label>
+              <select id="vehicle-port-standard" class="w-full bg-surface-container-low border border-outline-variant/40 rounded-lg p-2.5 text-on-surface focus:outline-none focus:border-primary">
+                <option value="Type 2 AC">Type 2 AC (Mennekes / Standard)</option>
+                <option value="CCS2">CCS2 (Combined Fast DC + AC)</option>
+                <option value="16A 3-Pin Socket">16A 3-Pin Industrial Socket</option>
+                <option value="CHAdeMO">CHAdeMO</option>
+              </select>
+            </div>
+
+            <div class="pt-2 flex items-center justify-between border-t border-outline-variant/20">
+              <span id="vehicle-save-feedback" class="text-primary hidden">Vehicle saved successfully!</span>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-primary text-on-primary font-headline font-semibold text-xs hover:bg-primary-fixed-dim transition-colors ml-auto">
+                Update Vehicle Specs
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Account Data Download & Session Security -->
+        <div class="lg:col-span-2 p-5 rounded-xl bg-surface-container border border-outline-variant/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <h4 class="font-headline font-bold text-sm text-on-surface">Data Privacy &amp; Portability</h4>
+            <p class="text-xs text-outline mt-0.5">Download a complete JSON export of your personal reservations, energy sessions, and account telemetry.</p>
+          </div>
+          <button id="btn-export-driver-data" class="px-4 py-2 rounded-lg bg-surface-container-high border border-outline-variant/50 hover:border-primary text-on-surface hover:text-primary text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap">
+            <span class="material-symbols-outlined text-base">download</span>
+            <span>Export Account Data (JSON)</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- 3. SHARED BOOKING INTENT MODAL                                            -->
+  <!-- ========================================================================= -->
+  <div id="booking-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-surface-container-low border border-primary/50 rounded-xl max-w-lg w-full p-6 space-y-5 shadow-2xl relative">
+      <div class="flex items-start justify-between border-b border-outline-variant/30 pb-3">
+        <div>
+          <span class="text-[11px] font-mono text-primary uppercase tracking-wider block">Reserve EV Charging Slot</span>
+          <h3 id="modal-station-title" class="font-headline font-bold text-lg text-on-surface mt-0.5">Station Name</h3>
+          <p id="modal-station-location" class="text-xs text-outline flex items-center gap-1 mt-0.5">
+            <span class="material-symbols-outlined text-xs text-primary">location_on</span>
+            <span id="modal-station-address">Full Address</span>
+          </p>
+        </div>
+        <button id="modal-close-btn" class="p-1 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container">
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 p-3 rounded-lg bg-surface-container border border-outline-variant/30 text-center text-xs">
+        <div>
+          <span class="text-outline block text-[10px] uppercase font-mono">Verified Host</span>
+          <span id="modal-station-host" class="text-on-surface font-semibold truncate block mt-0.5">Host Name</span>
+        </div>
+        <div>
+          <span class="text-outline block text-[10px] uppercase font-mono">Power &amp; Standard</span>
+          <span id="modal-station-power" class="text-primary font-semibold block mt-0.5">7.4 kW AC</span>
+        </div>
+        <div>
+          <span class="text-outline block text-[10px] uppercase font-mono">Tariff Rate</span>
+          <span id="modal-station-tariff" class="text-secondary font-bold block mt-0.5 font-mono">₹12.50/kWh</span>
+        </div>
+      </div>
+
+      <form id="slot-booking-form" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="font-medium text-on-surface block mb-1">Charging Date</label>
+            <input id="booking-date" required type="date" class="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-2 text-on-surface focus:outline-none focus:border-primary">
+          </div>
+          <div>
+            <label class="font-medium text-on-surface block mb-1">Time Slot Window</label>
+            <select id="booking-slot" class="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-2 text-on-surface focus:outline-none focus:border-primary">
+              <option value="08:00 AM - 10:00 AM">08:00 AM - 10:00 AM (Morning)</option>
+              <option value="10:00 AM - 12:00 PM">10:00 AM - 12:00 PM</option>
+              <option value="12:00 PM - 02:00 PM">12:00 PM - 02:00 PM (Solar Peak)</option>
+              <option value="02:00 PM - 04:00 PM" selected>02:00 PM - 04:00 PM</option>
+              <option value="04:00 PM - 06:00 PM">04:00 PM - 06:00 PM</option>
+              <option value="06:00 PM - 08:00 PM">06:00 PM - 08:00 PM (Evening)</option>
+              <option value="08:00 PM - 10:00 PM">08:00 PM - 10:00 PM</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="space-y-1 text-xs">
+          <label class="font-medium text-on-surface block">Estimated Energy Needed (kWh)</label>
+          <div class="flex items-center gap-3">
+            <input id="booking-units" type="number" min="5" max="100" step="1" value="25" class="w-24 bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-2 text-on-surface text-center font-bold font-mono focus:outline-none focus:border-primary">
+            <div class="text-xs text-outline flex-1">
+              Estimated Total: <strong id="modal-calculated-total" class="text-secondary font-bold text-sm font-mono">₹312.50</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-2.5 rounded bg-surface-container-high/60 border border-outline-variant/30 text-[11px] text-outline flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-base">verified</span>
+          <span>Direct Homeowner Sync: Host has 15 minutes to accept your reservation request.</span>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-3">
+          <button id="modal-cancel-btn" type="button" class="px-4 py-2 rounded-lg border border-outline-variant/40 text-on-surface text-xs hover:bg-surface-container">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-primary text-on-primary font-headline font-semibold text-xs hover:bg-primary-fixed-dim transition-all shadow-sm flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-sm">check</span>
+            <span>Send Reservation Request</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Global Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ========================================================================= -->
+  <!-- 4. UNIFIED CONTROLLER & CLIENT ROUTER IMPLEMENTATION                      -->
+  <!-- ========================================================================= -->
+  <script>
+    (function() {
+      const STORAGE_KEYS = {
+        CHARGERS: 'cs_chargers_registry_v2',
+        BOOKINGS: 'cs_bookings_registry_v2',
+        AUTH_SESSION: 'cs_auth_session'
+      };
+
+      const getRaw = (k) => {
+        try { const d = localStorage.getItem(k); return d ? JSON.parse(d) : []; } catch(e) { return []; }
+      };
+      const saveRaw = (k, v) => {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {}
+      };
+
+      // Toast Notification Helper
+      window.showToast = (msg, type = 'info') => {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = `p-3 rounded-lg text-xs font-semibold shadow-2xl flex items-center gap-2 pointer-events-auto transition-all transform translate-y-2 opacity-0 ${
+          type === 'success' ? 'bg-[#123A39] text-primary border border-primary/50' : 
+          type === 'error' ? 'bg-error-container text-on-error border border-error/50' : 
+          'bg-surface-container-high text-on-surface border border-outline-variant/50'
+        }`;
+        toast.innerHTML = `<span class="material-symbols-outlined text-sm">${type === 'success' ? 'check_circle' : type === 'error' ? 'error' : 'info'}</span><span>${msg}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 3500);
+      };
+
+      // Haversine Distance Formula
+      const haversineKm = (lat1, lon1, lat2, lon2) => {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                  Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                  Math.sin(dLon/2) * Math.sin(dLon/2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
+      };
+
+      // Active User Profile
+      let profile = {
+        uid: 'cs-usr-1029',
+        fullName: 'Demo EV Driver',
+        email: 'demo-driver@example.invalid',
+        phone: '+91 00000 00000',
+        role: 'ev_owner',
+        vehicle: 'Tata Nexon EV Max (MH-15-EX-4029)'
+      };
+
+      try {
+        const stored = localStorage.getItem(STORAGE_KEYS.AUTH_SESSION) || sessionStorage.getItem(STORAGE_KEYS.AUTH_SESSION) ||
+                       localStorage.getItem('cs_active_session') || sessionStorage.getItem('cs_active_session');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (parsed.profile) profile = parsed.profile;
+        }
+      } catch (e) {}
+
+      // -------------------------------------------------------------
+      // SHARED ROUTER: Home, Find Chargers, My Bookings, Profile
+      // -------------------------------------------------------------
+      let currentActiveRoute = 'home';
+      const VALID_ROUTES = ['home', 'find-chargers', 'bookings', 'profile'];
+
+      window.navigateEVOwner = (route, updateHistory = true) => {
+        if (!VALID_ROUTES.includes(route)) route = 'home';
+        currentActiveRoute = route;
+
+        // 1. Hide all views, display the requested view
+        document.querySelectorAll('.page-view').forEach(v => v.classList.add('hidden'));
+        const targetView = document.getElementById(`view-${route}`);
+        if (targetView) targetView.classList.remove('hidden');
+
+        // 2. Update persistent navbar highlight without re-rendering or jumping
+        if (window.EVOwnerNavbar) {
+          window.EVOwnerNavbar.setActiveRoute(route);
+        }
+
+        // 3. Update URL Hash / History
+        if (updateHistory) {
+          window.location.hash = '#' + route;
+        }
+
+        // 4. Special handler for Leaflet Map when switching to Find Chargers
+        if (route === 'find-chargers') {
+          setTimeout(() => {
+            initLeafletFinderMap();
+            if (leafletMap) {
+              leafletMap.invalidateSize(true);
+            }
+          }, 60);
+          setTimeout(() => {
+            if (leafletMap) leafletMap.invalidateSize(true);
+          }, 200);
+          setTimeout(() => {
+            if (leafletMap) leafletMap.invalidateSize(true);
+          }, 500);
+        }
+
+        // 5. Trigger view specific renders
+        if (route === 'home') renderHomeView();
+        else if (route === 'find-chargers') renderFindChargersView();
+        else if (route === 'bookings') renderBookingsView();
+        else if (route === 'profile') renderProfileView();
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      // Handle Browser Back / Forward & direct URL hash loading
+      window.addEventListener('hashchange', () => {
+        const hash = window.location.hash.replace('#', '') || 'home';
+        if (hash !== currentActiveRoute) {
+          window.navigateEVOwner(hash, false);
+        }
+      });
+
+      // -------------------------------------------------------------
+      // DATA LAYER LOGIC
+      // -------------------------------------------------------------
+      const getApprovedChargers = () => {
+        let chargers = getRaw(STORAGE_KEYS.CHARGERS);
+        if (!Array.isArray(chargers) || chargers.filter(c => c && c.approvalStatus === 'APPROVED').length === 0) {
+          // Provide default approved verified community chargers across Karnataka and Western India
+          const seedChargers = [
+            {
+              id: 'chg-sagar-01',
+              hostId: 'cs-host-sagar-01',
+              hostName: 'Dr. Suresh Sagar',
+              providerName: 'Sagar Hospital Charging Bay',
+              hostPhone: '+91 00000 00000',
+              title: 'Sagar Hospital EV Charging Bay',
+              address: 'Sagar Hospital, Kumaraswamy Layout / Banashankari, Bengaluru, Karnataka 560111',
+              city: 'Bengaluru',
+              district: 'Bengaluru Urban',
+              state: 'Karnataka',
+              postalCode: '560111',
+              lat: 12.9078844,
+              lng: 77.5651251,
+              powerKW: 22.0,
+              chargerType: 'Type 2 AC / CCS-2',
+              feedType: 'Three Phase 415V 32A',
+              tariffPerKWh: 15.00,
+              parkingIncluded: true,
+              solarBacked: true,
+              status: 'available',
+              approvalStatus: 'APPROVED',
+              createdAt: '2026-03-01T00:00:00Z'
+            },
+            {
+              id: 'chg-gadag-01',
+              hostId: 'cs-host-gadag-01',
+              hostName: 'Veerendra Patil',
+              providerName: 'Veerendra Patil',
+              hostPhone: '+91 00000 00000',
+              title: 'Veerendra Patil Home Charger Bay',
+              address: 'Pala Badami Road, Betageri, Gadag, Karnataka 582101',
+              city: 'Gadag',
+              district: 'Gadag',
+              state: 'Karnataka',
+              postalCode: '582101',
+              lat: 15.429715,
+              lng: 75.626712,
+              powerKW: 7.4,
+              chargerType: 'Type 2 AC',
+              feedType: 'Single Phase 230V 32A',
+              tariffPerKWh: 12.00,
+              parkingIncluded: true,
+              solarBacked: true,
+              status: 'available',
+              approvalStatus: 'APPROVED',
+              createdAt: '2026-03-01T00:00:00Z'
+            },
+            {
+              id: 'chg-hubli-01',
+              hostId: 'cs-host-4091',
+              hostName: 'Demo Host',
+              providerName: 'Demo Host',
+              hostPhone: '+91 00000 00000',
+              title: 'GreenDrive Residential Bay',
+              address: 'Keshwapur, Vidyanagar Main Road, Hubli, Karnataka 580023',
+              city: 'Hubli',
+              district: 'Dharwad',
+              state: 'Karnataka',
+              postalCode: '580023',
+              lat: 15.364708,
+              lng: 75.123955,
+              powerKW: 11.0,
+              chargerType: 'Type 2 AC',
+              feedType: 'Three Phase 415V 16A',
+              tariffPerKWh: 14.50,
+              parkingIncluded: true,
+              solarBacked: true,
+              status: 'available',
+              approvalStatus: 'APPROVED',
+              createdAt: '2026-01-15T00:00:00Z'
+            },
+            {
+              id: 'chg-blr-01',
+              hostId: 'cs-host-blr-01',
+              hostName: 'Arun Kumar',
+              providerName: 'Arun Kumar',
+              hostPhone: '+91 00000 00000',
+              title: 'Koramangala Community Fast Bay',
+              address: '4th Block, Koramangala, Bengaluru, Karnataka 560034',
+              city: 'Bengaluru',
+              district: 'Bengaluru Urban',
+              state: 'Karnataka',
+              postalCode: '560034',
+              lat: 12.935242,
+              lng: 77.624481,
+              powerKW: 22.0,
+              chargerType: 'Type 2 AC / CCS-2',
+              feedType: 'Three Phase 415V 32A',
+              tariffPerKWh: 16.00,
+              parkingIncluded: true,
+              solarBacked: false,
+              status: 'available',
+              approvalStatus: 'APPROVED',
+              createdAt: '2026-02-10T00:00:00Z'
+            },
+            {
+              id: 'chg-pune-01',
+              hostId: 'cs-host-pune-01',
+              hostName: 'Priya Deshmukh',
+              providerName: 'Priya Deshmukh',
+              hostPhone: '+91 00000 00000',
+              title: 'Deccan EV Oasis',
+              address: 'Prabhat Road, Deccan Gymkhana, Pune, Maharashtra 411004',
+              city: 'Pune',
+              district: 'Pune',
+              state: 'Maharashtra',
+              postalCode: '411004',
+              lat: 18.514652,
+              lng: 73.837821,
+              powerKW: 7.4,
+              chargerType: 'Type 2 AC',
+              feedType: 'Single Phase 230V 32A',
+              tariffPerKWh: 13.50,
+              parkingIncluded: true,
+              solarBacked: true,
+              status: 'available',
+              approvalStatus: 'APPROVED',
+              createdAt: '2026-01-20T00:00:00Z'
+            }
+          ];
+          chargers = Array.isArray(chargers) ? [...seedChargers, ...chargers] : seedChargers;
+          saveRaw(STORAGE_KEYS.CHARGERS, chargers);
+        }
+
+        // Auto-heal / Correct coordinates if address mentions Sagar Hospital but coordinates were saved as Pune
+        let modified = false;
+        chargers.forEach(c => {
+          if (c && c.address && c.address.toLowerCase().includes('sagar hospital')) {
+            if (Math.abs(c.lat - 18.5204) < 0.1) {
+              c.lat = 12.9078844;
+              c.lng = 77.5651251;
+              c.city = 'Bengaluru';
+              c.state = 'Karnataka';
+              modified = true;
+            }
+          }
+        });
+        if (modified) saveRaw(STORAGE_KEYS.CHARGERS, chargers);
+
+        return chargers.filter(c => 
+          c.approvalStatus === 'APPROVED' && !['offline', 'paused', 'suspended'].includes(c.status) && 
+          c.lat && !isNaN(c.lat) && 
+          c.lng && !isNaN(c.lng)
+        );
+      };
+
+      const getDriverBookings = () => {
+        const bookings = getRaw(STORAGE_KEYS.BOOKINGS);
+        const now = Date.now();
+        let modified = false;
+
+        bookings.forEach(b => {
+          if (b.status === 'pending' && b.createdAt) {
+            const createdMs = new Date(b.createdAt).getTime();
+            if (now - createdMs > 15 * 60 * 1000) {
+              b.status = 'expired';
+              b.expiredAt = new Date(createdMs + 15 * 60 * 1000).toISOString();
+              modified = true;
+            }
+          }
+        });
+
+        if (modified) saveRaw(STORAGE_KEYS.BOOKINGS, bookings);
+        return bookings.filter(b => b.driverId === profile.uid);
+      };
+
+      // -------------------------------------------------------------
+      // VIEW 1: HOME VIEW RENDERER
+      // -------------------------------------------------------------
+      function renderHomeView() {
+        document.getElementById('home-user-name').textContent = profile.fullName || 'EV Driver';
+        document.getElementById('home-date-display').textContent = new Date().toLocaleDateString('en-IN', {
+          weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'
+        });
+
+        const bookings = getDriverBookings();
+        const completed = bookings.filter(b => b.status === 'completed');
+        const active = bookings.filter(b => b.status === 'pending' || b.status === 'confirmed' || b.status === 'active');
+
+        const totalKWh = completed.reduce((sum, b) => sum + (Number(b.actualUnits) || Number(b.estimatedUnits) || 0), 0);
+        const totalSpent = completed.reduce((sum, b) => sum + (Number(b.finalAmount) || Number(b.totalAmount) || 0), 0);
+
+        document.getElementById('stat-sessions').textContent = completed.length;
+        document.getElementById('stat-energy').textContent = totalKWh.toFixed(1);
+        document.getElementById('stat-spend').textContent = totalSpent.toFixed(2);
+        document.getElementById('stat-active').textContent = active.length;
+
+        // Upcoming reservation card
+        const upcomingCard = document.getElementById('home-upcoming-card');
+        const nextBooking = bookings.find(b => b.status === 'confirmed' || b.status === 'active') || bookings.find(b => b.status === 'pending');
+
+        if (!nextBooking) {
+          upcomingCard.innerHTML = `
+            <div class="rounded-xl bg-surface-container border border-outline-variant/30 p-6 text-center space-y-3">
+              <span class="material-symbols-outlined text-4xl text-primary">event_available</span>
+              <h3 class="font-headline font-bold text-base text-on-surface">No Active Charging Reservations</h3>
+              <p class="font-body text-xs text-outline max-w-md mx-auto">You don't have any upcoming charging slots scheduled. Discover certified community hosts along your daily routes to book a slot.</p>
+              <button onclick="window.navigateEVOwner('find-chargers')" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-on-primary font-headline font-semibold text-xs hover:bg-primary-fixed-dim transition-all shadow-sm">
+                <span class="material-symbols-outlined text-sm">search</span>
+                <span>Find &amp; Book Nearby Chargers</span>
+              </button>
+            </div>
+          `;
+        } else {
+          const isConfirmed = nextBooking.status === 'confirmed' || nextBooking.status === 'active';
+          upcomingCard.innerHTML = `
+            <div class="rounded-xl ${isConfirmed ? 'bg-gradient-to-br from-[#123A39]/30 to-surface-container border border-primary/50 glow-teal' : 'bg-surface-container border border-secondary/40'} p-5 relative overflow-hidden">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-outline-variant/30">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full ${isConfirmed ? 'bg-primary' : 'bg-secondary'} animate-ping"></span>
+                  <span class="text-xs font-headline uppercase tracking-wider ${isConfirmed ? 'text-primary' : 'text-secondary'} font-bold">
+                    ${isConfirmed ? 'Confirmed Charging Reservation' : 'Pending Homeowner Confirmation'}
+                  </span>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded ${isConfirmed ? 'bg-primary/20 text-primary border border-primary/40' : 'bg-secondary/20 text-secondary border border-secondary/40'} text-xs font-semibold uppercase font-mono">
+                  <span class="material-symbols-outlined text-xs">${isConfirmed ? 'check_circle' : 'schedule'}</span>
+                  <span>${nextBooking.status}</span>
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-4 text-xs">
+                <div class="md:col-span-2 flex flex-col gap-1">
+                  <h3 class="font-headline font-bold text-base text-on-surface">${nextBooking.chargerTitle || 'Charging Station'}</h3>
+                  <p class="text-outline flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm text-primary">location_on</span>
+                    <span>${nextBooking.chargerAddress || 'Private Residential Bay'}</span>
+                  </p>
+                  <div class="flex flex-wrap items-center gap-2 mt-2">
+                    <span class="px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant/40 text-[11px] text-on-surface">
+                      Host: <strong class="text-on-surface">${nextBooking.hostName || 'Homeowner'}</strong>
+                    </span>
+                    <span class="px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant/40 text-[11px] text-primary font-mono">
+                      ${nextBooking.driverVehicle || profile.vehicle || 'Registered EV'}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/40 flex flex-col justify-between">
+                  <div>
+                    <span class="text-[10px] text-outline uppercase tracking-wider block font-mono">Reserved Slot</span>
+                    <span class="text-xs font-bold text-on-surface mt-0.5 block">${nextBooking.date} • ${nextBooking.slot}</span>
+                  </div>
+                  <div class="mt-2 pt-2 border-t border-outline-variant/30 flex items-center justify-between text-xs">
+                    <span class="text-outline">${nextBooking.estimatedUnits} kWh Est.</span>
+                    <span class="text-secondary font-bold font-mono">₹${Number(nextBooking.totalAmount || 0).toFixed(2)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-outline-variant/30 text-xs">
+                <div class="text-outline text-[11px]">Booking ID: <strong class="font-mono text-on-surface">${nextBooking.id}</strong></div>
+                <div class="flex items-center gap-2">
+                  ${nextBooking.status === 'pending' ? `
+                    <button onclick="window.cancelBookingRequest('${nextBooking.id}')" class="px-3 py-1.5 rounded-lg border border-outline hover:border-error text-outline hover:text-error transition-colors font-medium">Cancel Request</button>
+                  ` : `
+                    <button onclick="window.viewBookingOnMap('${nextBooking.id}')" class="px-3.5 py-1.5 rounded-lg bg-primary text-on-primary font-headline font-semibold text-xs hover:bg-primary-fixed-dim transition-colors flex items-center gap-1.5 shadow-md">
+                      <span class="material-symbols-outlined text-sm">navigation</span>
+                      <span>View on Map & Directions</span>
+                    </button>
+                  `}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // Recommended Community Charging (Real Homeowners, Max 3)
+        const allApproved = getApprovedChargers();
+        const allBookings = getRaw(STORAGE_KEYS.BOOKINGS);
+        const statsMap = {};
+        allApproved.forEach(c => {
+          const comp = allBookings.filter(b => b.chargerId === c.id && b.status === 'completed');
+          statsMap[c.id] = comp.length;
+        });
+
+        allApproved.sort((a, b) => (statsMap[b.id] || 0) - (statsMap[a.id] || 0));
+        const top3 = allApproved.slice(0, 3);
+        const recContainer = document.getElementById('home-recommended-container');
+
+        if (top3.length === 0) {
+          recContainer.innerHTML = `
+            <div class="md:col-span-3 p-8 rounded-xl bg-surface-container border border-outline-variant/30 text-center space-y-2">
+              <span class="material-symbols-outlined text-3xl text-outline">ev_station</span>
+              <h3 class="font-headline font-bold text-sm text-on-surface">No approved charging stations available yet.</h3>
+              <p class="text-xs text-outline max-w-sm mx-auto">Verified homeowner stations will appear here once approved by Admin.</p>
+            </div>
+          `;
+        } else {
+          recContainer.innerHTML = top3.map(c => {
+            const parts = (c.address || '').split(',');
+            const approximateLocality = parts.length > 1 ? `${parts[0].trim()}, ${parts[1].trim()}` : (c.city || 'Verified Bay');
+            return `
+              <div class="p-4 rounded-xl bg-surface-container border border-outline-variant/30 hover:border-primary/50 transition-all flex flex-col justify-between gap-3">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded ${c.status === 'available' ? 'bg-[#123A39] text-primary border border-primary/40' : 'bg-surface-container-high text-secondary border border-secondary/40'} text-[10px] font-mono font-semibold uppercase">
+                      ${c.status === 'available' ? 'Available' : 'Busy'}
+                    </span>
+                    <span class="text-[11px] text-primary flex items-center gap-0.5 font-medium">
+                      <span class="material-symbols-outlined text-xs">verified</span> Certified Host
+                    </span>
+                  </div>
+                  <div>
+                    <h3 class="font-headline font-bold text-sm text-on-surface">${c.title || c.providerName}</h3>
+                    <p class="text-xs text-outline flex items-center gap-1 mt-0.5 truncate">
+                      <span class="material-symbols-outlined text-xs text-primary">location_on</span>
+                      <span>${approximateLocality}</span>
+                    </p>
+                    <p class="text-[11px] text-on-surface-variant mt-1">
+                      Host: <strong class="text-on-surface">${c.providerName || c.hostName}</strong>
+                    </p>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/20 grid grid-cols-2 gap-2 text-[11px]">
+                    <div>
+                      <span class="text-outline block text-[10px]">Power &amp; Type</span>
+                      <span class="text-on-surface font-semibold">${c.powerKW} kW • ${c.chargerType || 'Type 2'}</span>
+                    </div>
+                    <div>
+                      <span class="text-outline block text-[10px]">Completed Sessions</span>
+                      <span class="text-primary font-mono font-bold">${statsMap[c.id] || 0} sessions</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="pt-2 border-t border-outline-variant/20 flex items-center justify-between gap-2">
+                  <div>
+                    <span class="font-headline font-bold text-sm text-secondary font-mono">₹${Number(c.tariffPerKWh || 12).toFixed(2)}</span>
+                    <span class="text-[10px] text-outline">/kWh</span>
+                  </div>
+                  <button onclick="window.openStationBookingModal('${c.id}')" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary font-headline font-semibold text-xs hover:bg-primary-fixed-dim transition-colors flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm">bolt</span>
+                    <span>Book Slot</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Community Impact
+        const allCompleted = allBookings.filter(b => b.status === 'completed');
+        const networkKWh = allCompleted.reduce((s, b) => s + (Number(b.actualUnits) || Number(b.estimatedUnits) || 0), 0);
+        const hostSet = new Set(allApproved.map(c => c.hostId).filter(Boolean));
+        const driverSet = new Set(allBookings.map(b => b.driverId).filter(Boolean));
+        const co2Avoided = networkKWh * 0.82;
+
+        document.getElementById('impact-total-sessions').textContent = allCompleted.length;
+        document.getElementById('impact-total-kwh').innerHTML = `${networkKWh.toFixed(1)} <span class="text-xs text-outline font-normal">kWh</span>`;
+        document.getElementById('impact-active-hosts').textContent = hostSet.size;
+        document.getElementById('impact-approved-chargers').textContent = allApproved.length;
+        document.getElementById('impact-active-drivers').textContent = driverSet.size;
+        document.getElementById('impact-co2-saved').innerHTML = `${co2Avoided.toFixed(1)} <span class="text-xs text-outline font-normal">kg</span>`;
+      }
+
+      // -------------------------------------------------------------
+      // VIEW 2: FIND CHARGERS VIEW RENDERER (LEAFLET + REAL OSM TILES)
+      // -------------------------------------------------------------
+      let leafletMap = null;
+      let userLocationMarker = null;
+      let userCoords = null;
+      let stationMarkers = {};
+      let activeHighlightedId = null;
+
+      function initLeafletFinderMap() {
+        const mapContainer = document.getElementById('ev-find-map');
+        if (!mapContainer) return;
+
+        if (typeof L === 'undefined') {
+          console.error('[Leaflet] L is undefined. Retrying in 150ms...');
+          setTimeout(initLeafletFinderMap, 150);
+          return;
+        }
+
+        if (!leafletMap) {
+          try {
+            leafletMap = L.map('ev-find-map', {
+              zoomControl: true,
+              attributionControl: false
+            }).setView([20.5937, 78.9629], 5);
+
+            if (window.ChargeShareMapService) {
+              window.ChargeShareMapService.attachProductionTileLayer(leafletMap, {
+                containerId: 'ev-find-map',
+                preferredProvider: 'esri-world',
+                showRetryControl: true,
+                showLoadingState: true
+              });
+            } else {
+              L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 19,
+                attribution: 'Tiles &copy; <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> &mdash; Source: Esri, USGS, METI, TomTom'
+              }).addTo(leafletMap);
+            }
+
+            window._leafletMap = leafletMap;
+
+            leafletMap.on('click', () => {
+              highlightStation(null, false);
+            });
+          } catch(e) {
+            console.error('[Leaflet Init Error]', e);
+          }
+        }
+
+        if (leafletMap) {
+          setTimeout(() => { leafletMap.invalidateSize(true); }, 50);
+          setTimeout(() => { leafletMap.invalidateSize(true); }, 200);
+          setTimeout(() => { leafletMap.invalidateSize(true); }, 500);
+        }
+      }
+
+      function createStationPinIcon(charger, isHighlighted = false) {
+        const isAvailable = charger.status === 'available';
+        const color = isAvailable ? '#00D6C5' : '#D7A45B';
+        const scale = isHighlighted ? 'scale(1.25); z-index: 50;' : '';
+
+        return L.divIcon({
+          className: 'custom-station-pin',
+          iconSize: [60, 32],
+          iconAnchor: [30, 32],
+          popupAnchor: [0, -32],
+          html: `
+            <div style="transform: ${scale}; transition: transform 0.2s; display: flex; flex-direction: column; align-items: center; cursor: pointer;">
+              <div style="background: ${color}; color: #080B0D; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 11px; font-family: 'Space Grotesk', sans-serif; display: flex; items-center; gap: 3px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.4);">
+                <span>${charger.powerKW} kW</span>
+              </div>
+              <div style="width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid ${color};"></div>
+            </div>
+          `
+        });
+      }
+
+      function renderFindChargersView() {
+        initLeafletFinderMap();
+
+        const allApproved = getApprovedChargers();
+        const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+        const radiusVal = document.getElementById('filter-radius')?.value || '25';
+        const typeVal = document.getElementById('filter-type')?.value || 'all';
+        const minPowerVal = parseFloat(document.getElementById('filter-power')?.value || '0') || 0;
+        const sortVal = document.getElementById('filter-sort')?.value || 'nearest';
+
+        // Calculate distance if GPS user coordinates are available
+        allApproved.forEach(c => {
+          if (userCoords && c.lat && c.lng) {
+            c._distanceKm = haversineKm(userCoords.lat, userCoords.lng, c.lat, c.lng);
+          } else {
+            c._distanceKm = null;
+          }
+        });
+
+        // Filter
+        let filtered = allApproved.filter(c => {
+          if (query) {
+            const matches = 
+              (c.providerName || '').toLowerCase().includes(query) ||
+              (c.hostName || '').toLowerCase().includes(query) ||
+              (c.title || '').toLowerCase().includes(query) ||
+              (c.address || '').toLowerCase().includes(query) ||
+              (c.city || '').toLowerCase().includes(query) ||
+              (c.district || '').toLowerCase().includes(query) ||
+              (c.postalCode || '').toLowerCase().includes(query);
+            if (!matches) return false;
+          }
+
+          if (typeVal === 'ac') {
+            if (!(c.chargerType || '').toLowerCase().includes('ac') && (c.powerKW || 0) > 22) return false;
+          } else if (typeVal === 'dc') {
+            if (!(c.chargerType || '').toLowerCase().includes('dc') && (c.powerKW || 0) <= 22) return false;
+          }
+
+          if (minPowerVal > 0 && (c.powerKW || 0) < minPowerVal) return false;
+
+          if (radiusVal !== 'all' && c._distanceKm !== null) {
+            if (c._distanceKm > parseFloat(radiusVal)) return false;
+          }
+
+          return true;
+        });
+
+        // Sort
+        if (sortVal === 'nearest' && userCoords) {
+          filtered.sort((a, b) => (a._distanceKm || 999999) - (b._distanceKm || 999999));
+        } else if (sortVal === 'price_asc') {
+          filtered.sort((a, b) => (Number(a.tariffPerKWh) || 0) - (Number(b.tariffPerKWh) || 0));
+        } else if (sortVal === 'power_desc') {
+          filtered.sort((a, b) => (Number(b.powerKW) || 0) - (Number(a.powerKW) || 0));
+        }
+
+        document.getElementById('verified-stations-count').textContent = `${filtered.length} Verified Charging Station${filtered.length === 1 ? '' : 's'}`;
+
+        // Sync Map Markers
+        if (leafletMap) {
+          const filteredIds = new Set(filtered.map(c => c.id));
+          Object.keys(stationMarkers).forEach(id => {
+            if (!filteredIds.has(id)) {
+              leafletMap.removeLayer(stationMarkers[id]);
+              delete stationMarkers[id];
+            }
+          });
+
+          filtered.forEach(c => {
+            if (!stationMarkers[c.id]) {
+              const marker = L.marker([c.lat, c.lng], {
+                icon: createStationPinIcon(c, c.id === activeHighlightedId)
+              }).addTo(leafletMap);
+
+              const parts = (c.address || '').split(',');
+              const approximateLocality = parts.length > 1 ? `${parts[0].trim()}, ${parts[1].trim()}` : (c.city || 'Verified Bay');
+
+              const popupHtml = `
+                <div style="font-size: 12px; padding: 2px;">
+                  <div style="font-weight: 700; color: #00D6C5; font-size: 13px;">${c.title || c.providerName}</div>
+                  <div style="color: #A1AAA9; margin-top: 2px;">${approximateLocality}</div>
+                  <div style="display: flex; justify-content: space-between; margin-top: 6px; border-top: 1px solid #2a3d42; padding-top: 4px;">
+                    <span>${c.powerKW} kW • ${c.chargerType}</span>
+                    <strong style="color: #D7A45B;">₹${Number(c.tariffPerKWh).toFixed(2)}/kWh</strong>
+                  </div>
+                  <div style="display: flex; gap: 6px; margin-top: 8px;">
+                    <button onclick="window.startNavigationToStation('${c.id}')" style="flex: 1; background: transparent; border: 1px solid #00D6C5; color: #00D6C5; font-weight: 700; padding: 6px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 11px;">
+                      <span class="material-symbols-outlined" style="font-size: 14px;">directions</span>
+                      Directions & ETA
+                    </button>
+                    <button onclick="window.openStationBookingModal('${c.id}')" style="flex: 1; background: #00D6C5; color: #080B0D; font-weight: 700; border: none; padding: 6px; border-radius: 6px; cursor: pointer; font-size: 11px;">
+                      Book Slot
+                    </button>
+                  </div>
+                </div>
+              `;
+              marker.bindPopup(popupHtml);
+              marker.on('click', () => highlightStation(c.id, true));
+              stationMarkers[c.id] = marker;
+            }
+          });
+        }
+
+        // Left Panel Cards List
+        const feed = document.getElementById('chargers-feed-container');
+        if (!feed) return;
+
+        if (filtered.length === 0) {
+          feed.innerHTML = `
+            <div class="p-8 rounded-xl bg-surface-container border border-outline-variant/30 text-center space-y-3">
+              <span class="material-symbols-outlined text-4xl text-outline">search_off</span>
+              <h3 class="font-headline font-bold text-sm text-on-surface">No charging stations match your criteria</h3>
+              <p class="text-xs text-outline max-w-xs mx-auto leading-relaxed">Try expanding your search radius to 50 km or All India, or reset filters to view all approved community hosts.</p>
+              <button onclick="document.getElementById('filter-radius').value='all'; document.getElementById('filter-type').value='all'; document.getElementById('filter-power').value='0'; document.getElementById('search-input').value=''; renderFindChargersView();" class="px-3.5 py-1.5 rounded-lg bg-surface-container-high border border-primary/50 text-primary text-xs font-semibold hover:bg-surface-container transition-colors">
+                Reset All Filters
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        feed.innerHTML = filtered.map(c => {
+          const isHighlighted = c.id === activeHighlightedId;
+          const parts = (c.address || '').split(',');
+          const approximateLocality = parts.length > 1 ? `${parts[0].trim()}, ${parts[1].trim()}` : (c.city || 'Verified Bay');
+
+          return `
+            <article 
+              id="card-${c.id}" 
+              onclick="window.handleCardSelect('${c.id}')" 
+              class="p-4 rounded-xl border transition-all cursor-pointer ${
+                isHighlighted ? 'bg-gradient-to-br from-[#123A39]/50 to-surface-container border-primary glow-teal' : 'bg-surface-container border-outline-variant/30 hover:border-primary/50'
+              }"
+            >
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded ${c.status === 'available' ? 'bg-[#123A39] text-primary border border-primary/40' : 'bg-surface-container-high text-secondary border border-secondary/40'} text-[10px] font-mono font-bold uppercase">
+                      ${c.status === 'available' ? 'Available' : 'Busy'}
+                    </span>
+                    <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-[10px] font-mono flex items-center gap-0.5">
+                      <span class="material-symbols-outlined text-[11px]">verified</span> Approved
+                    </span>
+                    ${c.solarBacked ? `
+                      <span class="px-1.5 py-0.5 rounded text-[10px] text-secondary font-mono border border-secondary/30 flex items-center gap-0.5">
+                        <span class="material-symbols-outlined text-[11px]">solar_power</span> Solar
+                      </span>
+                    ` : ''}
+                  </div>
+                  <h3 class="font-headline font-bold text-sm text-on-surface mt-1">${c.title || c.providerName}</h3>
+                </div>
+
+                <div class="text-right shrink-0">
+                  <span class="font-headline font-bold text-base text-secondary font-mono">₹${Number(c.tariffPerKWh).toFixed(2)}</span>
+                  <span class="text-[10px] text-outline block">/kWh</span>
+                </div>
+              </div>
+
+              <p class="text-xs text-on-surface-variant flex items-center gap-1 mb-2">
+                <span class="material-symbols-outlined text-xs text-primary">location_on</span>
+                <span class="font-medium">${approximateLocality}</span>
+                ${c._distanceKm !== null ? `
+                  <span class="text-primary font-mono font-semibold ml-auto text-[11px]">${c._distanceKm.toFixed(1)} km away</span>
+                ` : ''}
+              </p>
+
+              <div class="flex items-center justify-between text-[11px] text-outline p-2 rounded-lg bg-surface-container-low border border-outline-variant/20 mb-3">
+                <span>Provider: <strong class="text-on-surface">${c.providerName || c.hostName}</strong></span>
+                <span class="font-mono text-primary font-bold">${c.powerKW} kW • ${c.chargerType}</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-outline-variant/20">
+                <button onclick="event.stopPropagation(); window.startNavigationToStation('${c.id}')" class="px-3 py-1.5 rounded-lg border border-primary/50 text-primary hover:bg-primary/10 text-xs font-semibold flex items-center gap-1 transition-colors">
+                  <span class="material-symbols-outlined text-sm">directions</span>
+                  <span>Directions & ETA</span>
+                </button>
+                <button onclick="event.stopPropagation(); window.openStationBookingModal('${c.id}')" class="px-3.5 py-1.5 rounded-lg bg-primary text-on-primary font-headline font-semibold text-xs hover:bg-primary-fixed-dim transition-colors flex items-center gap-1 shadow-sm">
+                  <span class="material-symbols-outlined text-sm">bolt</span>
+                  <span>Book Slot</span>
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function highlightStation(stationId, panMap = true) {
+        activeHighlightedId = stationId;
+
+        Object.keys(stationMarkers).forEach(id => {
+          const marker = stationMarkers[id];
+          const c = getApprovedChargers().find(ch => ch.id === id);
+          if (marker && c) {
+            marker.setIcon(createStationPinIcon(c, id === stationId));
+          }
+        });
+
+        if (stationId && stationMarkers[stationId] && panMap && leafletMap) {
+          const marker = stationMarkers[stationId];
+          leafletMap.flyTo(marker.getLatLng(), 15, { duration: 0.8 });
+          marker.openPopup();
+        }
+
+        if (stationId) {
+          const card = document.getElementById(`card-${stationId}`);
+          card?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+
+      window.handleCardSelect = (id) => highlightStation(id, true);
+
+      // GPS Detection
+      function detectGpsLocation(isUser = false) {
+        if (!navigator.geolocation) {
+          if (isUser) window.showToast('Geolocation not supported.', 'error');
+          return;
+        }
+
+        const btnLabel = document.getElementById('gps-btn-label');
+        if (btnLabel) btnLabel.textContent = 'Detecting GPS...';
+
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            if (btnLabel) btnLabel.textContent = 'Use My Location';
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            userCoords = { lat, lng };
+
+            if (leafletMap) {
+              if (userLocationMarker) leafletMap.removeLayer(userLocationMarker);
+              userLocationMarker = L.marker([lat, lng], {
+                icon: L.divIcon({
+                  className: 'gps-user-pin',
+                  iconSize: [24, 24],
+                  iconAnchor: [12, 12],
+                  html: `
+                    <div style="position: relative; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;">
+                      <div style="position: absolute; width: 24px; height: 24px; border-radius: 50%; background: rgba(0, 214, 197, 0.25); animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;"></div>
+                      <div style="width: 14px; height: 14px; border-radius: 50%; background: #00D6C5; border: 2.5px solid #FFFFFF; box-shadow: 0 0 10px #00D6C5;"></div>
+                    </div>
+                  `
+                }),
+                title: 'Your Location'
+              }).addTo(leafletMap);
+
+              userLocationMarker.bindPopup('<b>Your Current Position</b><br>Searching nearest community charging points.').openPopup();
+              leafletMap.flyTo([lat, lng], 13, { duration: 1.2 });
+            }
+
+            document.getElementById('current-location-pill').textContent = `GPS: ${lat.toFixed(3)}°, ${lng.toFixed(3)}°`;
+            window.showToast(`Location detected (${lat.toFixed(4)}, ${lng.toFixed(4)})`, 'success');
+            renderFindChargersView();
+          },
+          (err) => {
+            if (btnLabel) btnLabel.textContent = 'Use My Location';
+            if (isUser) window.showToast('GPS access denied or unavailable. You can search manually.', 'error');
+          },
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+        );
+      }
+
+      document.getElementById('btn-detect-gps')?.addEventListener('click', () => detectGpsLocation(true));
+      document.getElementById('btn-recenter-user')?.addEventListener('click', () => {
+        if (userCoords && leafletMap) {
+          leafletMap.flyTo([userCoords.lat, userCoords.lng], 14, { duration: 0.8 });
+        } else {
+          detectGpsLocation(true);
+        }
+      });
+
+      document.getElementById('btn-fit-all-markers')?.addEventListener('click', () => {
+        const markers = Object.values(stationMarkers);
+        if (markers.length > 0 && leafletMap) {
+          const group = L.featureGroup(markers);
+          leafletMap.fitBounds(group.getBounds().pad(0.15));
+        } else {
+          window.showToast('No station markers currently visible.', 'info');
+        }
+      });
+
+      // Search Inputs
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('btn-clear-search');
+      searchInput?.addEventListener('input', () => {
+        clearSearchBtn?.classList.toggle('hidden', !searchInput.value.trim());
+      });
+      clearSearchBtn?.addEventListener('click', () => {
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderFindChargersView();
+      });
+
+      searchInput?.addEventListener('keydown', async (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const query = searchInput.value.trim();
+          if (query) {
+            try {
+              const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=in&limit=3&addressdetails=1`;
+              const res = await fetch(url, { headers: { 'Accept-Language': 'en' } });
+              const data = await res.json();
+              if (Array.isArray(data) && data.length > 0 && leafletMap) {
+                const lat = parseFloat(data[0].lat);
+                const lng = parseFloat(data[0].lon);
+                userCoords = { lat, lng };
+                leafletMap.flyTo([lat, lng], 13, { duration: 1.2 });
+                document.getElementById('current-location-pill').textContent = data[0].name || query;
+                window.showToast(`Relocated map to ${data[0].display_name.split(',')[0]}`, 'info');
+              }
+            } catch(err) {}
+          }
+          renderFindChargersView();
+        }
+      });
+
+      ['filter-radius', 'filter-type', 'filter-power', 'filter-sort'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', () => renderFindChargersView());
+      });
+
+      // -------------------------------------------------------------
+      // VIEW 3: MY BOOKINGS VIEW RENDERER
+      // -------------------------------------------------------------
+      let activeBookingsTab = 'all';
+
+      function renderBookingsView() {
+        const bookings = getDriverBookings();
+        const container = document.getElementById('bookings-feed-container');
+        if (!container) return;
+
+        // Update counts
+        document.getElementById('count-tab-all').textContent = bookings.length;
+        document.getElementById('count-tab-pending').textContent = bookings.filter(b => b.status === 'pending').length;
+        document.getElementById('count-tab-confirmed').textContent = bookings.filter(b => b.status === 'confirmed').length;
+        document.getElementById('count-tab-active').textContent = bookings.filter(b => b.status === 'active').length;
+        document.getElementById('count-tab-completed').textContent = bookings.filter(b => b.status === 'completed').length;
+        document.getElementById('count-tab-cancelled').textContent = bookings.filter(b => b.status === 'cancelled').length;
+        document.getElementById('count-tab-rejected').textContent = bookings.filter(b => b.status === 'rejected' || b.status === 'expired').length;
+
+        // Update nav badge
+        const activeCount = bookings.filter(b => b.status === 'pending' || b.status === 'confirmed').length;
+        if (window.EVOwnerNavbar) window.EVOwnerNavbar.updateBadge(activeCount);
+
+        const filtered = bookings.filter(b => {
+          if (activeBookingsTab === 'all') return true;
+          if (activeBookingsTab === 'rejected') return b.status === 'rejected' || b.status === 'expired';
+          return b.status === activeBookingsTab;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="rounded-xl bg-surface-container border border-outline-variant/30 p-8 text-center space-y-2">
+              <span class="material-symbols-outlined text-3xl text-outline">calendar_today</span>
+              <p class="text-sm font-headline font-bold text-on-surface">No bookings in this category.</p>
+              <p class="text-xs text-outline max-w-sm mx-auto">Find a charging point nearby to get started and charge with certified community hosts.</p>
+              <button onclick="window.navigateEVOwner('find-chargers')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary text-on-primary font-headline font-semibold text-xs hover:bg-primary-fixed-dim transition-colors mt-2">
+                <span class="material-symbols-outlined text-sm">search</span>
+                <span>Find Chargers</span>
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = filtered.map(b => {
+          const isPending = b.status === 'pending';
+          const isConfirmed = b.status === 'confirmed';
+          const isActive = b.status === 'active';
+          const isCompleted = b.status === 'completed';
+
+          let statusBadgeClass = 'bg-surface-container-high text-outline border-outline-variant/40';
+          if (isPending) statusBadgeClass = 'bg-amber-500/20 text-amber-400 border-amber-500/40';
+          if (isConfirmed) statusBadgeClass = 'bg-primary/20 text-primary border-primary/40';
+          if (isActive) statusBadgeClass = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40 animate-pulse';
+          if (isCompleted) statusBadgeClass = 'bg-teal-500/20 text-teal-300 border-teal-500/40';
+
+          return `
+            <div class="p-4 rounded-xl bg-surface-container border border-outline-variant/30 hover:border-primary/40 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="flex-1 space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase border ${statusBadgeClass}">${b.status}</span>
+                  <span class="text-xs font-mono text-outline">ID: <strong class="text-on-surface">${b.id}</strong></span>
+                  <span class="text-outline">•</span>
+                  <span class="text-xs text-outline">${b.date} • ${b.slot}</span>
+                </div>
+
+                <h3 class="font-headline font-bold text-sm text-on-surface">${b.chargerTitle || 'Charging Station'}</h3>
+                <p class="text-xs text-outline flex items-center gap-1">
+                  <span class="material-symbols-outlined text-xs text-primary">location_on</span>
+                  <span>${b.chargerAddress || 'Private Residential Bay'}</span>
+                </p>
+
+                <div class="flex flex-wrap items-center gap-3 text-xs text-on-surface-variant pt-1">
+                  <span>Host: <strong class="text-on-surface">${b.hostName || 'Homeowner Provider'}</strong></span>
+                  <span>•</span>
+                  <span>Vehicle: <strong class="text-on-surface font-mono">${b.driverVehicle || profile.vehicle || 'EV'}</strong></span>
+                  ${b.rejectionReason ? `<span class="text-error font-medium">• Rejection: ${b.rejectionReason}</span>` : ''}
+                </div>
+              </div>
+
+              <div class="flex md:flex-col items-center md:items-end justify-between gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-outline-variant/20">
+                <div class="text-left md:text-right">
+                  <span class="font-headline font-bold text-base text-secondary font-mono">₹${Number(b.finalAmount || b.totalAmount || 0).toFixed(2)}</span>
+                  <span class="text-[11px] text-outline block">${b.actualUnits || b.estimatedUnits || 20} kWh</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  ${isPending ? `
+                    <button onclick="window.cancelBookingRequest('${b.id}')" class="px-3 py-1 rounded-lg border border-outline hover:border-error text-outline hover:text-error text-xs font-medium transition-colors">Cancel Request</button>
+                  ` : ''}
+                  <button onclick="window.viewBookingOnMap('${b.id}')" class="px-3.5 py-1.5 rounded-lg bg-primary text-on-primary font-headline font-semibold text-xs hover:bg-primary-fixed-dim transition-colors flex items-center gap-1.5 shadow-md">
+                    <span class="material-symbols-outlined text-sm">navigation</span>
+                    <span>View on Map & Directions</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.querySelectorAll('.booking-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.booking-tab').forEach(b => {
+            b.classList.remove('active', 'bg-primary', 'text-on-primary');
+            b.classList.add('text-outline', 'hover:bg-surface-container');
+          });
+          btn.classList.add('active', 'bg-primary', 'text-on-primary');
+          btn.classList.remove('text-outline', 'hover:bg-surface-container');
+          activeBookingsTab = btn.getAttribute('data-booking-tab');
+          renderBookingsView();
+        });
+      });
+
+      window.cancelBookingRequest = (bId) => {
+        if (confirm(`Are you sure you want to cancel booking ${bId}?`)) {
+          const bookings = getRaw(STORAGE_KEYS.BOOKINGS);
+          const idx = bookings.findIndex(b => b.id === bId && b.driverId === profile.uid);
+          if (idx !== -1) {
+            bookings[idx].status = 'cancelled';
+            bookings[idx].cancelledAt = new Date().toISOString();
+            saveRaw(STORAGE_KEYS.BOOKINGS, bookings);
+            window.showToast(`Booking ${bId} cancelled successfully.`, 'info');
+            renderHomeView();
+            renderBookingsView();
+          }
+        }
+      };
+
+      // =============================================================
+      // LIVE GOOGLE MAPS STYLE ROUTE NAVIGATION ENGINE
+      // =============================================================
+      let activeNavStation = null;
+      let activeNavRoute = null;
+      let activeNavStart = null;
+
+      window.startNavigationToStation = async function(stationId, customStart = null) {
+        const chargers = getApprovedChargers();
+        const station = chargers.find(c => c.id === stationId);
+        if (!station) {
+          window.showToast('Selected charging station could not be found.', 'error');
+          return;
+        }
+
+        // Coordinate Accuracy Verification:
+        // If station address mentions Sagar Hospital or another location but was mistakenly assigned Pune coordinates,
+        // auto-correct to the exact location of Sagar Hospital in Bengaluru
+        const stationAddrLower = (station.address || '').toLowerCase();
+        if (stationAddrLower.includes('sagar hospital') && Math.abs(station.lat - 18.5204) < 0.1) {
+          station.lat = 12.9078844;
+          station.lng = 77.5651251;
+          station.city = 'Bengaluru';
+          station.state = 'Karnataka';
+          const allC = getRaw(STORAGE_KEYS.CHARGERS);
+          const idx = allC.findIndex(c => c.id === station.id);
+          if (idx !== -1) {
+            allC[idx].lat = 12.9078844;
+            allC[idx].lng = 77.5651251;
+            allC[idx].city = 'Bengaluru';
+            allC[idx].state = 'Karnataka';
+            saveRaw(STORAGE_KEYS.CHARGERS, allC);
+          }
+        }
+
+        activeNavStation = station;
+
+        // Switch to Find Chargers view if not already there
+        if (currentActiveRoute !== 'find-chargers') {
+          window.navigateEVOwner('find-chargers', false);
+        }
+
+        // Wait briefly for leaflet map to resize if tab switched
+        setTimeout(async () => {
+          if (leafletMap) leafletMap.invalidateSize();
+
+          // Determine start point:
+          // 1. customStart if provided
+          // 2. userCoords if GPS detected
+          // 3. If station is in Sagar Hospital / Bengaluru, default start to nearby Bengaluru Central
+          // 4. If station is in Gadag and no user GPS, default start to Hubli (~58 km) as prime example
+          // 5. Or default to local city center
+          let start = customStart;
+          if (!start && userCoords && !isNaN(userCoords.lat)) {
+            start = { lat: userCoords.lat, lng: userCoords.lng, name: 'Your Current GPS Position' };
+          } else if (!start) {
+            if (stationAddrLower.includes('sagar hospital')) {
+              start = { lat: 12.971598, lng: 77.594566, name: 'Bengaluru Central / MG Road' };
+            } else if ((station.city || '').toLowerCase().includes('gadag') || stationAddrLower.includes('gadag')) {
+              start = { lat: 15.364708, lng: 75.123955, name: 'Hubli Central, Karnataka' };
+            } else if ((station.city || '').toLowerCase().includes('hubli') || stationAddrLower.includes('hubli')) {
+              start = { lat: 15.429715, lng: 75.626712, name: 'Gadag, Karnataka' };
+            } else {
+              start = { lat: station.lat - 0.04, lng: station.lng - 0.03, name: 'Nearby EV Driver Location' };
+            }
+          }
+          activeNavStart = start;
+
+          // Populate Destination in HUD
+          const startInput = document.getElementById('nav-start-input');
+          if (startInput) startInput.value = start.name || `${start.lat.toFixed(4)}, ${start.lng.toFixed(4)}`;
+          
+          const destTitle = document.getElementById('nav-dest-title');
+          if (destTitle) destTitle.textContent = station.title || station.providerName;
+          
+          const destHost = document.getElementById('nav-dest-host');
+          if (destHost) destHost.textContent = `Host: ${station.providerName || station.hostName || 'Certified Host'} • ${station.powerKW} kW ${station.chargerType}`;
+          
+          const destTariff = document.getElementById('nav-dest-tariff');
+          if (destTariff) destTariff.textContent = `₹${Number(station.tariffPerKWh || 12).toFixed(2)}/kWh`;
+          
+          const destAddress = document.getElementById('nav-dest-address');
+          if (destAddress) {
+            destAddress.innerHTML = `
+              <span class="material-symbols-outlined text-xs text-emerald-400 mt-0.5 shrink-0">check_circle</span>
+              <span>Exact Address: ${station.address}</span>
+            `;
+          }
+
+          // Unhide HUD with loading state
+          const hud = document.getElementById('nav-hud-panel');
+          if (hud) hud.classList.remove('hidden');
+          const durEl = document.getElementById('nav-hud-duration');
+          if (durEl) durEl.textContent = 'Calculating...';
+          const distEl = document.getElementById('nav-hud-distance');
+          if (distEl) distEl.textContent = '...';
+          const sumEl = document.getElementById('nav-hud-summary');
+          if (sumEl) sumEl.textContent = 'Computing optimal road route...';
+
+          try {
+            const dest = {
+              lat: station.lat,
+              lng: station.lng,
+              name: station.title || station.providerName,
+              title: station.title || station.providerName,
+              address: station.address,
+              city: station.city,
+              hostName: station.providerName || station.hostName,
+              powerKW: station.powerKW,
+              tariffPerKWh: station.tariffPerKWh
+            };
+
+            const routeData = await window.ChargeShareNavigation.calculateRoute(start, dest);
+            activeNavRoute = routeData;
+
+            // Render route polyline and pins on Leaflet Map
+            if (leafletMap) {
+              window.ChargeShareNavigation.renderRouteOnMap(leafletMap, routeData);
+            }
+
+            // Update HUD with Real ETA & Distance
+            if (durEl) durEl.textContent = routeData.formattedDuration;
+            if (distEl) distEl.textContent = `${routeData.distanceKm} km`;
+            if (sumEl) sumEl.textContent = routeData.summary;
+            if (document.getElementById('nav-min-duration')) document.getElementById('nav-min-duration').textContent = routeData.formattedDuration;
+            if (document.getElementById('nav-min-distance')) document.getElementById('nav-min-distance').textContent = `${routeData.distanceKm} km`;
+            const gmapsLink = document.getElementById('nav-hud-gmaps-link');
+            if (gmapsLink) gmapsLink.href = routeData.googleMapsUrl;
+            
+            const stepsBtnLabel = document.getElementById('nav-steps-btn-label');
+            if (stepsBtnLabel) stepsBtnLabel.textContent = `Steps (${routeData.steps.length})`;
+
+            // Populate turn by turn steps
+            const stepsDrawer = document.getElementById('nav-steps-drawer');
+            if (stepsDrawer) {
+              stepsDrawer.innerHTML = routeData.steps.map(s => `
+                <div class="flex items-start gap-2 p-1.5 rounded-lg bg-surface-container border border-outline-variant/20 hover:border-primary/40 transition-colors">
+                  <span class="material-symbols-outlined text-primary text-sm mt-0.5">${s.icon || 'straight'}</span>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-[11px] text-on-surface font-medium leading-tight">${s.instruction}</div>
+                    <div class="text-[10px] text-outline font-mono mt-0.5">${s.distance}</div>
+                  </div>
+                </div>
+              `).join('');
+            }
+
+            window.showToast(`Route plotted: ${routeData.distanceKm} km • ${routeData.formattedDuration} to destination`, 'success');
+          } catch (err) {
+            console.error('Route navigation error:', err);
+            window.showToast('Could not calculate driving route: ' + err.message, 'error');
+            if (durEl) durEl.textContent = 'Direct Line';
+            if (sumEl) sumEl.textContent = 'Route calculation unavailable';
+          }
+        }, 150);
+      };
+
+      let isNavHudMinimized = false;
+      window.toggleNavHudMinimize = function() {
+        isNavHudMinimized = !isNavHudMinimized;
+        const body = document.getElementById('nav-hud-body');
+        const minSummary = document.getElementById('nav-minimized-summary');
+        const icon = document.getElementById('btn-toggle-hud-icon');
+        const label = document.getElementById('btn-toggle-hud-label');
+
+        if (isNavHudMinimized) {
+          body?.classList.add('hidden');
+          minSummary?.classList.remove('hidden');
+          const dur = document.getElementById('nav-hud-duration')?.textContent || '-- mins';
+          const dist = document.getElementById('nav-hud-distance')?.textContent || '-- km';
+          if (document.getElementById('nav-min-duration')) document.getElementById('nav-min-duration').textContent = dur;
+          if (document.getElementById('nav-min-distance')) document.getElementById('nav-min-distance').textContent = dist;
+          if (icon) icon.textContent = 'open_in_full';
+          if (label) label.textContent = 'Expand';
+        } else {
+          body?.classList.remove('hidden');
+          minSummary?.classList.add('hidden');
+          if (icon) icon.textContent = 'collapse_content';
+          if (label) label.textContent = 'Minimize';
+        }
+      };
+
+      window.exitNavigationMode = function() {
+        const hud = document.getElementById('nav-hud-panel');
+        if (hud) hud.classList.add('hidden');
+        if (window.ChargeShareNavigation && leafletMap) {
+          window.ChargeShareNavigation.clearRouteFromMap(leafletMap);
+        }
+        activeNavStation = null;
+        activeNavRoute = null;
+        activeNavStart = null;
+        isNavHudMinimized = false;
+        const body = document.getElementById('nav-hud-body');
+        const minSummary = document.getElementById('nav-minimized-summary');
+        const hudIcon = document.getElementById('btn-toggle-hud-icon');
+        const hudLabel = document.getElementById('btn-toggle-hud-label');
+        body?.classList.remove('hidden');
+        minSummary?.classList.add('hidden');
+        if (hudIcon) hudIcon.textContent = 'collapse_content';
+        if (hudLabel) hudLabel.textContent = 'Minimize';
+
+        if (leafletMap) {
+          // Re-center on all markers
+          const markers = Object.values(stationMarkers);
+          if (markers.length > 0) {
+            const group = L.featureGroup(markers);
+            leafletMap.fitBounds(group.getBounds().pad(0.15));
+          }
+        }
+        window.showToast('Exited route navigation mode.', 'info');
+      };
+
+      window.toggleNavStepsDrawer = function() {
+        const drawer = document.getElementById('nav-steps-drawer');
+        if (drawer) drawer.classList.toggle('hidden');
+      };
+
+      window.updateRouteStartingPoint = async function(query) {
+        if (!query || !query.trim()) return;
+        if (!activeNavStation) {
+          window.showToast('Please select a destination charging station first.', 'info');
+          return;
+        }
+
+        window.showToast(`Searching location "${query}"...`, 'info');
+        const loc = await window.ChargeShareNavigation.searchPlace(query);
+        if (loc) {
+          window.showToast(`Found "${loc.name}", recalculating route...`, 'success');
+          window.startNavigationToStation(activeNavStation.id, loc);
+        } else {
+          window.showToast(`Location "${query}" could not be resolved. Please try another place name.`, 'error');
+        }
+      };
+
+      window.useCurrentGpsForRoute = function() {
+        if (!navigator.geolocation) {
+          window.showToast('Geolocation is not supported by your browser.', 'error');
+          return;
+        }
+        window.showToast('Detecting current GPS coordinates...', 'info');
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            userCoords = { lat, lng };
+            if (activeNavStation) {
+              window.startNavigationToStation(activeNavStation.id, {
+                lat, lng, name: `GPS Location (${lat.toFixed(4)}, ${lng.toFixed(4)})`
+              });
+            }
+          },
+          err => {
+            window.showToast('GPS access denied or unavailable.', 'error');
+          }
+        );
+      };
+
+      window.viewBookingOnMap = function(bookingId) {
+        const bookings = getRaw(STORAGE_KEYS.BOOKINGS);
+        const b = bookings.find(item => item.id === bookingId);
+        if (!b) {
+          window.showToast('Booking record not found.', 'error');
+          return;
+        }
+
+        const chargers = getApprovedChargers();
+        let charger = chargers.find(c => c.id === b.chargerId);
+
+        // If chargerId didn't match, match by title or host
+        if (!charger) {
+          charger = chargers.find(c => 
+            (b.stationName && c.title && c.title.toLowerCase() === b.stationName.toLowerCase()) ||
+            (b.hostName && c.providerName && c.providerName.toLowerCase() === b.hostName.toLowerCase())
+          );
+        }
+
+        // If still not found, construct temporary charger from booking details
+        if (!charger && (b.stationName || b.hostName)) {
+          charger = {
+            id: b.chargerId || `chg-booking-${b.id}`,
+            title: b.stationName || 'Home Charging Bay',
+            providerName: b.hostName || 'Certified Host',
+            address: b.stationAddress || 'Verified Community Charging Bay',
+            city: b.city || 'Karnataka',
+            lat: b.stationLat || (b.stationAddress && b.stationAddress.toLowerCase().includes('sagar hospital') ? 12.9078844 : (b.stationName && b.stationName.toLowerCase().includes('gadag') ? 15.429715 : 15.364708)),
+            lng: b.stationLng || (b.stationAddress && b.stationAddress.toLowerCase().includes('sagar hospital') ? 77.5651251 : (b.stationName && b.stationName.toLowerCase().includes('gadag') ? 75.626712 : 75.123955)),
+            powerKW: b.powerKW || 7.4,
+            chargerType: b.chargerType || 'Type 2 AC',
+            tariffPerKWh: b.tariffPerKWh || 12.00,
+            status: 'available',
+            approvalStatus: 'APPROVED'
+          };
+          chargers.push(charger);
+          saveRaw(STORAGE_KEYS.CHARGERS, chargers);
+        }
+
+        if (charger) {
+          window.startNavigationToStation(charger.id);
+        } else {
+          window.showToast('No station coordinates available for this booking.', 'error');
+        }
+      };
+
+      // -------------------------------------------------------------
+      // VIEW 4: PROFILE VIEW RENDERER
+      // -------------------------------------------------------------
+      function renderProfileView() {
+        document.getElementById('profile-full-name').value = profile.fullName || '';
+        document.getElementById('profile-email').value = profile.email || 'demo-driver@example.invalid';
+        document.getElementById('profile-phone').value = profile.phone || '';
+
+        if (profile.vehicle) {
+          const m = profile.vehicle.match(/^(.*?)(?:\s*\((.*?)\))?$/);
+          if (m) {
+            document.getElementById('vehicle-make-model').value = m[1] || '';
+            document.getElementById('vehicle-license-plate').value = m[2] || '';
+          }
+        }
+      }
+
+      // Profile Form Submissions
+      document.getElementById('profile-info-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        profile.fullName = document.getElementById('profile-full-name').value.trim();
+        profile.phone = document.getElementById('profile-phone').value.trim();
+
+        try {
+          const s = localStorage.getItem(STORAGE_KEYS.AUTH_SESSION);
+          if (s) {
+            const parsed = JSON.parse(s);
+            parsed.profile = { ...parsed.profile, ...profile };
+            localStorage.setItem(STORAGE_KEYS.AUTH_SESSION, JSON.stringify(parsed));
+          }
+        } catch(e) {}
+
+        if (window.EVOwnerNavbar) window.EVOwnerNavbar.updateProfile(profile);
+
+        const msg = document.getElementById('profile-save-msg');
+        msg?.classList.remove('hidden');
+        setTimeout(() => msg?.classList.add('hidden'), 3000);
+        window.showToast('Driver profile updated.', 'success');
+      });
+
+      document.getElementById('profile-vehicle-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const model = document.getElementById('vehicle-make-model').value.trim();
+        const plate = document.getElementById('vehicle-license-plate').value.trim();
+        const vStr = plate ? `${model} (${plate})` : model;
+
+        profile.vehicle = vStr;
+        try {
+          const s = localStorage.getItem(STORAGE_KEYS.AUTH_SESSION);
+          if (s) {
+            const parsed = JSON.parse(s);
+            parsed.profile = { ...parsed.profile, vehicle: vStr };
+            localStorage.setItem(STORAGE_KEYS.AUTH_SESSION, JSON.stringify(parsed));
+          }
+        } catch(e) {}
+
+        const feedback = document.getElementById('vehicle-save-feedback');
+        feedback?.classList.remove('hidden');
+        setTimeout(() => feedback?.classList.add('hidden'), 3000);
+        window.showToast('Vehicle specifications saved.', 'success');
+      });
+
+      // Data Export
+      document.getElementById('btn-export-driver-data')?.addEventListener('click', () => {
+        const payload = {
+          profile,
+          bookings: getDriverBookings(),
+          exportedAt: new Date().toISOString(),
+          system: 'ChargeShare India EV Owner Telemetry'
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `chargeshare-driver-data-${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        window.showToast('Account data exported successfully.', 'success');
+      });
+
+      // -------------------------------------------------------------
+      // BOOKING INTENT MODAL
+      // -------------------------------------------------------------
+      let activeModalCharger = null;
+
+      window.openStationBookingModal = (chargerId) => {
+        const charger = getApprovedChargers().find(c => c.id === chargerId);
+        if (!charger) return;
+        activeModalCharger = charger;
+
+        document.getElementById('modal-station-title').textContent = charger.title || charger.providerName;
+        document.getElementById('modal-station-address').textContent = charger.address;
+        document.getElementById('modal-station-host').textContent = charger.providerName || charger.hostName || 'Certified Host';
+        document.getElementById('modal-station-power').textContent = `${charger.powerKW} kW • ${charger.chargerType}`;
+        document.getElementById('modal-station-tariff').textContent = `₹${Number(charger.tariffPerKWh).toFixed(2)}/kWh`;
+
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        document.getElementById('booking-date').value = tomorrow.toISOString().split('T')[0];
+
+        updateModalCalculatedTotal();
+        document.getElementById('booking-modal').classList.remove('hidden');
+      };
+
+      const closeBookingModal = () => {
+        document.getElementById('booking-modal').classList.add('hidden');
+        activeModalCharger = null;
+      };
+
+      const updateModalCalculatedTotal = () => {
+        if (!activeModalCharger) return;
+        const units = parseFloat(document.getElementById('booking-units').value) || 20;
+        const total = units * (Number(activeModalCharger.tariffPerKWh) || 12);
+        document.getElementById('modal-calculated-total').textContent = `₹${total.toFixed(2)}`;
+      };
+
+      document.getElementById('booking-units')?.addEventListener('input', updateModalCalculatedTotal);
+      document.getElementById('modal-close-btn')?.addEventListener('click', closeBookingModal);
+      document.getElementById('modal-cancel-btn')?.addEventListener('click', closeBookingModal);
+
+      document.getElementById('slot-booking-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!activeModalCharger) return;
+
+        const date = document.getElementById('booking-date').value;
+        const slot = document.getElementById('booking-slot').value;
+        const units = parseFloat(document.getElementById('booking-units').value) || 20;
+        const total = units * (Number(activeModalCharger.tariffPerKWh) || 12);
+
+        const newBooking = {
+          id: `BK-${Math.floor(1000 + Math.random() * 9000)}`,
+          status: 'pending',
+          createdAt: new Date().toISOString(),
+          chargerId: activeModalCharger.id,
+          chargerTitle: activeModalCharger.title || activeModalCharger.providerName,
+          chargerAddress: activeModalCharger.address,
+          hostId: activeModalCharger.hostId,
+          hostName: activeModalCharger.providerName || activeModalCharger.hostName,
+          driverId: profile.uid,
+          driverName: profile.fullName || profile.email,
+          driverPhone: profile.phone || '+91 98000 00000',
+          driverVehicle: profile.vehicle || 'Electric Vehicle',
+          date,
+          slot,
+          estimatedUnits: units,
+          tariffPerKWh: activeModalCharger.tariffPerKWh,
+          totalAmount: total
+        };
+
+        const bookings = getRaw(STORAGE_KEYS.BOOKINGS);
+        bookings.unshift(newBooking);
+        saveRaw(STORAGE_KEYS.BOOKINGS, bookings);
+
+        closeBookingModal();
+        window.showToast(`Booking request ${newBooking.id} submitted to homeowner!`, 'success');
+
+        renderHomeView();
+        renderBookingsView();
+      });
+
+      // -------------------------------------------------------------
+      // INITIALIZATION ENTRY POINT
+      // -------------------------------------------------------------
+      document.addEventListener('DOMContentLoaded', () => {
+        let initialRoute = 'home';
+        const hash = window.location.hash.replace('#', '');
+        const path = window.location.pathname.toLowerCase();
+
+        // Support both hyphen and underscore in folder / route names
+        if (hash && VALID_ROUTES.includes(hash)) {
+          initialRoute = hash;
+        } else if (path.includes('find-chargers') || path.includes('find_chargers')) {
+          initialRoute = 'find-chargers';
+        } else if (path.includes('bookings')) {
+          initialRoute = 'bookings';
+        } else if (path.includes('profile')) {
+          initialRoute = 'profile';
+        }
+
+        // Initialize Shared Persistent Navbar
+        if (typeof window.initEVOwnerNavbar === 'function') {
+          window.initEVOwnerNavbar({
+            containerId: 'persistent-navbar-root',
+            activeRoute: initialRoute,
+            profile: profile
+          });
+        }
+
+        // Navigate to Initial View
+        window.navigateEVOwner(initialRoute, false);
+
+        // Background GPS Check
+        detectGpsLocation(false);
+
+        // Cross-tab Synchronization
+        if (typeof BroadcastChannel !== 'undefined') {
+          try {
+            const syncBc = new BroadcastChannel('cs_data_sync_channel');
+            syncBc.onmessage = () => {
+              renderHomeView();
+              if (currentActiveRoute === 'find-chargers') renderFindChargersView();
+              if (currentActiveRoute === 'bookings') renderBookingsView();
+            };
+          } catch(e) {}
+        }
+
+        window.addEventListener('storage', (e) => {
+          if (e.key === STORAGE_KEYS.BOOKINGS || e.key === STORAGE_KEYS.CHARGERS) {
+            renderHomeView();
+            if (currentActiveRoute === 'find-chargers') renderFindChargersView();
+            if (currentActiveRoute === 'bookings') renderBookingsView();
+          }
+        });
+      });
+
+    })();
+  </script>
+</body>
+</html>
