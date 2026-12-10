@@ -33,23 +33,23 @@
       theme: {
         extend: {
           colors: {
-            "surface-container-lowest": "#0b0f11",
-            "surface-container-low": "#111416",
-            "surface-container": "#172124",
-            "surface-container-high": "#1d2a2e",
-            "surface-container-highest": "#24353a",
-            "primary": "#00d6c5",
-            "primary-container": "#123a39",
-            "on-primary": "#080b0d",
-            "on-primary-fixed": "#080b0d",
-            "secondary": "#d7a45b",
-            "secondary-container": "#3d2d14",
-            "on-surface": "#f0f3f1",
-            "on-surface-variant": "#a1aaa9",
-            "outline": "#78878a",
-            "outline-variant": "#2a3d42",
-            "error": "#ffb4ab",
-            "error-container": "#93000a"
+            "surface-container-lowest": "#FFFFFF",
+            "surface-container-low": "#FFFFFF",
+            "surface-container": "#FAFAFA",
+            "surface-container-high": "#F5F5F5",
+            "surface-container-highest": "#EDEDED",
+            "primary": "#171717",
+            "primary-container": "#FAFAFA",
+            "on-primary": "#FFFFFF",
+            "on-primary-fixed": "#FFFFFF",
+            "secondary": "#0070F3",
+            "secondary-container": "#EFF6FF",
+            "on-surface": "#171717",
+            "on-surface-variant": "#666666",
+            "outline": "#888888",
+            "outline-variant": "#E5E5E5",
+            "error": "#DC2626",
+            "error-container": "#FEF2F2"
           },
           fontFamily: {
             headline: ["Plus Jakarta Sans", "sans-serif"],
@@ -62,8 +62,8 @@
 
   <style>
     body {
-      background-color: #0b0f11;
-      color: #f0f3f1;
+      background-color: #FFFFFF;
+      color: #171717;
       font-family: 'Inter', sans-serif;
     }
     ::-webkit-scrollbar {
@@ -71,14 +71,77 @@
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #0b0f11;
+      background: #FFFFFF;
     }
     ::-webkit-scrollbar-thumb {
-      background: #1d2a2e;
+      background: #F5F5F5;
       border-radius: 3px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #2a3d42;
+      background: #E5E5E5;
+    }
+    /* Blinkit-style Sliding ON/OFF Availability Toggle */
+    .cs-blinkit-toggle {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 74px;
+      height: 32px;
+      border-radius: 9999px;
+      padding: 4px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.25s ease, border-color 0.25s ease, opacity 0.2s ease;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .cs-blinkit-toggle:focus-visible {
+      outline: 2px solid #171717;
+      outline-offset: 2px;
+    }
+    .cs-blinkit-toggle.is-on {
+      background-color: #16A34A;
+      border-color: #15803D;
+    }
+    .cs-blinkit-toggle.is-off {
+      background-color: #E5E5E5;
+      border-color: #D4D4D4;
+    }
+    .cs-blinkit-toggle.is-loading {
+      opacity: 0.65;
+      cursor: wait;
+    }
+    .cs-blinkit-toggle-knob {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 2;
+    }
+    .cs-blinkit-toggle.is-on .cs-blinkit-toggle-knob {
+      transform: translateX(40px);
+    }
+    .cs-blinkit-toggle.is-off .cs-blinkit-toggle-knob {
+      transform: translateX(0);
+    }
+    .cs-blinkit-toggle-label {
+      position: absolute;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .cs-blinkit-toggle.is-on .cs-blinkit-toggle-label {
+      left: 11px;
+      color: #FFFFFF;
+    }
+    .cs-blinkit-toggle.is-off .cs-blinkit-toggle-label {
+      right: 10px;
+      color: #525252;
     }
     .material-symbols-outlined {
       font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
@@ -87,22 +150,22 @@
       display: inline-block;
       vertical-align: middle;
     }
-    /* Dark mode styling for Leaflet OpenStreetMap tiles */
+    /* Match EV Owner Map Tile Styling (Natural Light Esri World Street Map) */
     .leaflet-tile {
-      filter: brightness(0.6) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3) brightness(0.7);
+      filter: none;
     }
     .leaflet-container {
-      background: #0b0f11 !important;
+      background: #FFFFFF !important;
       font-family: 'Inter', sans-serif;
     }
     .leaflet-popup-content-wrapper {
-      background: #172124 !important;
-      color: #f0f3f1 !important;
-      border: 1px solid #2a3d42;
+      background: #FAFAFA !important;
+      color: #171717 !important;
+      border: 1px solid #E5E5E5;
       border-radius: 8px;
     }
     .leaflet-popup-tip {
-      background: #172124 !important;
+      background: #FAFAFA !important;
     }
     /* Floating Toast Notification Box */
     #cs-toast-container {
@@ -128,14 +191,14 @@
       align-items: center;
       gap: 10px;
       animation: csToastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      background: #172124;
-      color: #f0f3f1;
-      border: 1px solid #2a3d42;
+      background: #FAFAFA;
+      color: #171717;
+      border: 1px solid #E5E5E5;
     }
-    .cs-toast.success { border-left: 4px solid #00d6c5; }
-    .cs-toast.error { border-left: 4px solid #ffb4ab; }
-    .cs-toast.warning { border-left: 4px solid #d7a45b; }
-    .cs-toast.info { border-left: 4px solid #00d6c5; }
+    .cs-toast.success { border-left: 4px solid #171717; }
+    .cs-toast.error { border-left: 4px solid #DC2626; }
+    .cs-toast.warning { border-left: 4px solid #0070F3; }
+    .cs-toast.info { border-left: 4px solid #171717; }
     @keyframes csToastSlideIn {
       from { opacity: 0; transform: translateY(12px) scale(0.96); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -157,72 +220,64 @@
       
       <!-- Left: Branding & Portal Label -->
       <a href="#overview" class="flex items-center gap-3 shrink-0 group">
-        <div class="w-10 h-10 rounded-lg bg-surface-container-high border border-primary/40 flex items-center justify-center text-primary shadow-[0_0_16px_rgba(71,243,225,0.15)] group-hover:border-primary transition-colors">
+        <div class="w-10 h-10 rounded-lg bg-surface-container-high border border-primary/40 flex items-center justify-center text-primary shadow-[0_0_16px_rgba(0,0,0,0.06)] group-hover:border-primary transition-colors">
           <span class="material-symbols-outlined text-2xl font-bold">bolt</span>
         </div>
         <div class="flex flex-col">
           <span class="font-headline font-bold text-base sm:text-lg text-on-surface tracking-tight flex items-center gap-1.5 leading-tight">
-            ChargeShare <span class="text-primary text-[10px] sm:text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#123A39] border border-primary/30 uppercase">India</span>
+            ChargeShare <span class="text-primary text-[10px] sm:text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#FAFAFA] border border-primary/30 uppercase">India</span>
           </span>
-          <span class="text-[10px] text-outline tracking-wider uppercase font-mono">Homeowner Provider Portal</span>
+          <span class="text-[10px] text-outline tracking-wider uppercase font-mono">ShareMy Charger</span>
         </div>
       </a>
 
-      <!-- Center: 4 Homeowner Navigation Items (Desktop / Tablet) -->
-      <nav id="homeowner-desktop-nav" class="hidden lg:flex items-center gap-1.5">
-        <a id="nav-item-overview" href="#overview" class="px-3.5 py-2 rounded-lg text-xs flex items-center gap-2 transition-all select-none bg-surface-container-high text-primary border border-primary/40 font-headline font-semibold">
+      <!-- Center: Homeowner Navigation Items (Desktop / Tablet) -->
+      <nav id="homeowner-desktop-nav" class="hidden md:flex items-center gap-1.5">
+        <a id="nav-item-overview" href="#overview" class="px-3.5 py-2 rounded-lg text-xs flex items-center gap-2 transition-all select-none whitespace-nowrap bg-surface-container-high text-primary border border-primary/40 font-headline font-semibold">
           <span class="material-symbols-outlined text-lg text-primary">dashboard</span>
           <span>Overview</span>
           <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
         </a>
-        <a id="nav-item-bookings" href="#booking-requests" class="px-3.5 py-2 rounded-lg text-xs flex items-center gap-2 transition-all select-none text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-headline font-medium border border-transparent">
+        <a id="nav-item-bookings" href="#booking-requests" class="px-3.5 py-2 rounded-lg text-xs flex items-center gap-2 transition-all select-none whitespace-nowrap text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-headline font-medium border border-transparent">
           <span class="material-symbols-outlined text-lg">pending_actions</span>
           <span>Booking Requests</span>
           <span id="nav-booking-badge" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-secondary/20 text-secondary border border-secondary/30">0</span>
         </a>
-        <a id="nav-item-earnings" href="#earnings" class="px-3.5 py-2 rounded-lg text-xs flex items-center gap-2 transition-all select-none text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-headline font-medium border border-transparent">
+        <a id="nav-item-earnings" href="#earnings" class="px-3.5 py-2 rounded-lg text-xs flex items-center gap-2 transition-all select-none whitespace-nowrap text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-headline font-medium border border-transparent">
           <span class="material-symbols-outlined text-lg">account_balance_wallet</span>
           <span>Earnings</span>
         </a>
-        <a id="nav-item-profile" href="#profile" class="px-3.5 py-2 rounded-lg text-xs flex items-center gap-2 transition-all select-none text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-headline font-medium border border-transparent">
-          <span class="material-symbols-outlined text-lg">person</span>
-          <span>Profile</span>
-        </a>
       </nav>
 
-      <!-- Right: EV Owner Switch, User Profile Dropdown & Mobile Toggle -->
+      <!-- Right: EV Owner Switch & Profile Icon Only (No "Profile" text) -->
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
         
         <!-- EV Owner Switch Button (Desktop / Tablet) -->
-        <a id="nav-item-ev-owner" href="/ev-owner" title="Switch to EV Owner Dashboard" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-headline font-semibold text-primary bg-primary/10 hover:bg-primary/20 border border-primary/40 transition-all">
+        <a id="nav-item-ev-owner" href="/ev-owner" title="Switch to EV Owner Dashboard" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-headline font-semibold text-primary bg-primary/10 hover:bg-primary/20 border border-primary/40 transition-all whitespace-nowrap">
           <span class="material-symbols-outlined text-base">electric_car</span>
           <span>EV Owner</span>
         </a>
 
-        <!-- Profile Pill & Dropdown -->
+        <!-- Profile Icon Only & Dropdown -->
         <div class="relative group" id="host-profile-cluster">
-          <button id="host-menu-btn" type="button" class="flex items-center gap-2 p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/40 transition-colors">
-            <div data-user-initials class="w-7 h-7 rounded-md bg-surface-container-highest border border-primary/40 flex items-center justify-center font-headline font-bold text-xs text-primary shrink-0">
-              RV
-            </div>
-            <span data-user-name class="hidden md:inline-block text-xs font-semibold text-on-surface max-w-[120px] truncate">
-              Demo Host
-            </span>
-            <span class="material-symbols-outlined text-sm text-outline">arrow_drop_down</span>
-          </button>
+          <a id="host-menu-btn" href="#profile" title="Account Profile" aria-label="Account Menu" class="flex items-center justify-center w-10 h-10 rounded-full bg-surface-container hover:bg-surface-container-high border border-outline-variant/40 text-on-surface hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-2xl">account_circle</span>
+          </a>
 
           <!-- Dropdown Menu -->
           <div id="host-menu-dropdown" class="hidden group-hover:block hover:block absolute right-0 mt-1 w-60 rounded-xl bg-surface-container-high border border-outline-variant/40 shadow-2xl py-1 z-50">
-            <div class="px-4 py-2.5 border-b border-outline-variant/20">
-              <div class="flex items-center justify-between gap-2">
-                <span data-user-name class="font-headline font-bold text-xs text-on-surface block truncate">Demo Host</span>
-                <span data-user-id class="text-[10px] text-outline px-1.5 py-0.5 bg-surface-container-lowest rounded border border-outline-variant font-mono truncate max-w-[70px]">HOST</span>
+            <div class="px-4 py-2.5 border-b border-outline-variant/20 flex items-center gap-2.5">
+              <div data-user-initials class="w-8 h-8 rounded-md bg-surface-container-highest border border-primary/40 flex items-center justify-center font-headline font-bold text-xs text-primary shrink-0">
+                RV
               </div>
-              <span data-user-email class="text-[11px] text-outline block truncate font-mono mt-0.5">demo-host@example.invalid</span>
+              <div class="min-w-0 flex-1">
+                <span data-user-name class="font-headline font-bold text-xs text-on-surface block truncate">Demo Host</span>
+                <span data-user-email class="text-[11px] text-outline block truncate font-mono">demo-host@example.invalid</span>
+              </div>
             </div>
             <a href="#profile" class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant hover:text-on-surface hover:bg-surface-container">
               <span class="material-symbols-outlined text-base">person</span>
-              <span>Profile &amp; Bank Settings</span>
+              <span>Shared Account Settings</span>
             </a>
             <a href="#booking-requests" class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant hover:text-on-surface hover:bg-surface-container">
               <span class="material-symbols-outlined text-base">pending_actions</span>
@@ -232,56 +287,56 @@
               <span class="material-symbols-outlined text-base">add_location_alt</span>
               <span>Add Charging Location</span>
             </a>
-            <div class="px-4 py-2 border-t border-outline-variant/20 flex items-center justify-between text-[10px] text-outline font-mono">
-              <span class="flex items-center gap-1"><span class="material-symbols-outlined text-xs text-primary">shield</span> CEA Schedule IV</span>
-              <span>ARAI Compliant</span>
-            </div>
             <button type="button" data-action="logout" class="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-error hover:bg-error-container/20 text-left border-t border-outline-variant/20 transition-colors">
               <span class="material-symbols-outlined text-base">logout</span>
               <span>Sign Out Session</span>
             </button>
           </div>
         </div>
-
-        <!-- Mobile / Tablet Hamburger Toggle -->
-        <button id="mobile-nav-toggle" type="button" class="lg:hidden p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container border border-outline-variant/30" aria-label="Toggle Navigation">
-          <span class="material-symbols-outlined text-xl">menu</span>
-        </button>
       </div>
     </div>
-
-    <!-- Mobile / Tablet Dropdown Drawer (All 5 Destinations Accessible) -->
-    <div id="mobile-nav-drawer" class="hidden lg:hidden border-t border-outline-variant/30 bg-surface-container-low px-4 py-3 space-y-1.5">
-      <a href="#overview" data-mobile-nav="overview" class="mobile-host-nav-btn flex items-center justify-between px-3 py-2.5 rounded-lg text-xs bg-surface-container-high text-primary font-headline font-semibold">
-        <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-lg">dashboard</span><span>Overview</span></span>
-      </a>
-      <a href="#booking-requests" data-mobile-nav="booking-requests" class="mobile-host-nav-btn flex items-center justify-between px-3 py-2.5 rounded-lg text-xs text-on-surface-variant hover:bg-surface-container font-headline font-medium">
-        <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-lg">pending_actions</span><span>Booking Requests</span></span>
-        <span id="mobile-nav-booking-badge" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-secondary/20 text-secondary border border-secondary/30">0</span>
-      </a>
-      <a href="#earnings" data-mobile-nav="earnings" class="mobile-host-nav-btn flex items-center justify-between px-3 py-2.5 rounded-lg text-xs text-on-surface-variant hover:bg-surface-container font-headline font-medium">
-        <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-lg">account_balance_wallet</span><span>Earnings</span></span>
-      </a>
-      <a href="#profile" data-mobile-nav="profile" class="mobile-host-nav-btn flex items-center justify-between px-3 py-2.5 rounded-lg text-xs text-on-surface-variant hover:bg-surface-container font-headline font-medium">
-        <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-lg">person</span><span>Profile</span></span>
-      </a>
-      <a id="mobile-nav-ev-owner" href="/ev-owner" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-xs text-primary bg-primary/10 border border-primary/30 font-headline font-semibold">
-        <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-lg">electric_car</span><span>EV Owner</span></span>
-        <span class="material-symbols-outlined text-sm">arrow_forward</span>
-      </a>
-    </div>
   </header>
+
+  <!-- ==================== OLX-STYLE FIXED MOBILE BOTTOM NAVBAR (< md) ==================== -->
+  <nav id="homeowner-mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-surface-container-low/95 backdrop-blur-md border-t border-outline-variant/40 flex items-center justify-around px-1" style="padding-bottom: env(safe-area-inset-bottom);">
+    <a href="#overview" data-mobile-nav="overview" class="mobile-host-nav-btn relative flex-1 min-w-0 flex flex-col items-center justify-center py-2 px-1 transition-colors select-none text-primary">
+      <span class="material-symbols-outlined text-[22px] leading-none">dashboard</span>
+      <span class="text-[10px] font-headline font-medium mt-1 leading-none truncate max-w-full">Overview</span>
+      <span class="w-4 h-0.5 rounded-full bg-primary mt-0.5"></span>
+    </a>
+    <a href="#booking-requests" data-mobile-nav="booking-requests" class="mobile-host-nav-btn relative flex-1 min-w-0 flex flex-col items-center justify-center py-2 px-1 transition-colors select-none text-on-surface-variant hover:text-on-surface">
+      <span class="material-symbols-outlined text-[22px] leading-none">pending_actions</span>
+      <span class="text-[10px] font-headline font-medium mt-1 leading-none truncate max-w-full">Requests</span>
+      <span id="mobile-nav-booking-badge" class="hidden absolute top-1 right-1/4 px-1 min-w-[16px] h-4 rounded-full text-[9px] font-mono font-bold bg-secondary text-on-secondary flex items-center justify-center">0</span>
+    </a>
+    <a href="#earnings" data-mobile-nav="earnings" class="mobile-host-nav-btn relative flex-1 min-w-0 flex flex-col items-center justify-center py-2 px-1 transition-colors select-none text-on-surface-variant hover:text-on-surface">
+      <span class="material-symbols-outlined text-[22px] leading-none">account_balance_wallet</span>
+      <span class="text-[10px] font-headline font-medium mt-1 leading-none truncate max-w-full">Earnings</span>
+    </a>
+    <a id="mobile-nav-ev-owner" href="/ev-owner" class="relative flex-1 min-w-0 flex flex-col items-center justify-center py-2 px-1 transition-colors select-none text-on-surface-variant hover:text-primary">
+      <span class="material-symbols-outlined text-[22px] leading-none">electric_car</span>
+      <span class="text-[10px] font-headline font-medium mt-1 leading-none truncate max-w-full">EV Owner</span>
+    </a>
+    <a href="#profile" data-mobile-nav="profile" aria-label="Account" class="mobile-host-nav-btn relative flex-1 min-w-0 flex flex-col items-center justify-center py-2 px-1 transition-colors select-none text-on-surface-variant hover:text-on-surface">
+      <span class="material-symbols-outlined text-[22px] leading-none">account_circle</span>
+    </a>
+  </nav>
+
+  <!-- Fixed Bottom-Right Profile Button for Desktop / Tablet (md+) -->
+  <a id="homeowner-bottom-right-profile-btn" href="#profile" title="Account Profile" aria-label="Open Profile" class="hidden md:flex fixed bottom-5 right-5 z-40 items-center justify-center w-11 h-11 rounded-full bg-[#FFFFFF] hover:bg-[#F5F5F5] border border-[#E5E5E5] hover:border-[#171717] text-[#171717] shadow-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0070F3]">
+    <span class="material-symbols-outlined text-2xl">account_circle</span>
+  </a>
 
   <!-- ==================== FULL-WIDTH MAIN CONTENT WRAPPER ==================== -->
   <div class="flex-1 min-h-screen flex flex-col bg-surface-container-lowest w-full">
 
     <!-- Main Scrollable Dashboard Content -->
-    <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-7xl mx-auto w-full space-y-10">
+    <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-8 max-w-7xl mx-auto w-full space-y-10">
 
       <!-- Page Action Bar (Overview Header & Quick Actions) -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-outline-variant/30">
         <div class="flex items-center gap-2.5">
-          <span class="text-xs text-on-surface-variant font-mono">Homeowner Console</span>
+          <span class="text-xs text-on-surface-variant font-mono">ShareMy Charger</span>
           <span class="text-outline">/</span>
           <span class="text-xs font-semibold text-on-surface font-headline">Provider Workspace</span>
         </div>
@@ -306,113 +361,38 @@
         <!-- A. DYNAMIC WELCOME BANNER (Real Authenticated Homeowner Name) -->
         <div class="bg-surface-container-low border border-outline-variant/40 rounded-xl p-6 relative overflow-hidden">
           <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-primary/5 blur-3xl pointer-events-none"></div>
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
             <div class="space-y-2">
-              <div class="flex flex-wrap items-center gap-3">
-                <h1 class="font-headline text-2xl lg:text-3xl text-on-surface font-bold tracking-tight">
-                  Welcome back, <span id="welcome-user-name" class="text-primary">Demo Host</span>!
-                </h1>
-                <div id="welcome-status-badge" class="flex items-center gap-1.5 px-3 py-1 rounded-md bg-secondary/15 border border-secondary/40 text-secondary text-xs font-semibold">
-                  <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
-                  <span id="welcome-status-text">Level 2 Verified Provider</span>
-                </div>
-              </div>
+              <h1 class="font-headline text-2xl lg:text-3xl text-on-surface font-bold tracking-tight">
+                Welcome back, <span id="welcome-user-name" class="text-primary">Loading...</span>!
+              </h1>
               <p class="text-sm text-on-surface-variant max-w-2xl leading-relaxed">
-                Your residential charging nodes operate under MSEDCL split-meter commercial tariff protocols. Real-time telemetry, session reservations, and weekly availability schedules are synchronized live.
+                Manage your residential charging bays, per-kWh charging prices, incoming reservations, and Online/Offline availability from your unified ChargeShare India account.
               </p>
             </div>
-
-            <!-- Host Compliance Telemetry Indicator -->
-            <div class="flex items-center gap-3 bg-surface-container p-3.5 rounded-lg border border-outline-variant/40 shrink-0">
-              <div class="text-right">
-                <p class="text-[10px] text-on-surface-variant uppercase tracking-wider font-mono">Grid Safety Index</p>
-                <p class="font-headline text-lg text-primary font-bold">CEA Compliant</p>
-              </div>
-              <div class="w-10 h-10 rounded-lg bg-surface-container-high border border-primary/30 flex items-center justify-center text-primary">
-                <span class="material-symbols-outlined">health_and_safety</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Mandatory Host Compliance Checklist -->
-          <div class="mt-6 pt-5 border-t border-outline-variant/30">
-            <div class="flex items-center justify-between mb-3 text-xs">
-              <span class="font-medium text-on-surface flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary text-base">check_circle</span>
-                Residential Grid-Tie Readiness Status
-              </span>
-              <span class="text-primary font-mono font-semibold">IS 17017 Safety Validated</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div class="flex items-center gap-2 p-2.5 rounded-lg bg-surface-container border border-outline-variant/30 text-xs">
-                <span class="material-symbols-outlined text-primary text-sm font-bold">done</span>
-                <span class="text-on-surface">Aadhaar & Utility KYC</span>
-              </div>
-              <div class="flex items-center gap-2 p-2.5 rounded-lg bg-surface-container border border-outline-variant/30 text-xs">
-                <span class="material-symbols-outlined text-primary text-sm font-bold">done</span>
-                <span class="text-on-surface">Digital Sub-meter Ready</span>
-              </div>
-              <div class="flex items-center gap-2 p-2.5 rounded-lg bg-surface-container border border-outline-variant/30 text-xs">
-                <span class="material-symbols-outlined text-primary text-sm font-bold">done</span>
-                <span class="text-on-surface">Direct Bank Payout VPA</span>
-              </div>
-              <div class="flex items-center gap-2 p-2.5 rounded-lg bg-surface-container border border-outline-variant/30 text-xs">
-                <span class="material-symbols-outlined text-primary text-sm font-bold">done</span>
-                <span class="text-on-surface">Earth Grounding (&lt; 2.0&#937;)</span>
-              </div>
-            </div>
+            <a href="#locations" class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary/90 text-on-primary font-headline font-semibold text-xs transition-all shadow-sm">
+              <span class="material-symbols-outlined text-sm font-bold">add_location_alt</span>
+              <span>Register New Station</span>
+            </a>
           </div>
         </div>
 
-        <!-- C. WEEKLY CHARGING AVAILABILITY TABLE -->
-        <div class="bg-surface-container-low border border-outline-variant/40 rounded-xl p-6 space-y-6">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-outline-variant/30">
-            <div>
+        <!-- C. STATION AVAILABILITY (ONLINE / OFFLINE) -->
+        <div class="bg-surface-container-low border border-outline-variant/40 rounded-xl p-6 space-y-4">
+          <div class="flex items-start sm:items-center justify-between gap-4 pb-3 border-b border-outline-variant/30">
+            <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary">calendar_month</span>
-                <h2 class="font-headline text-lg font-bold text-on-surface">Weekly Charging Availability Schedule</h2>
+                <span class="material-symbols-outlined text-primary">power_settings_new</span>
+                <h2 class="font-headline text-lg font-bold text-on-surface">Station Availability (Online / Offline)</h2>
               </div>
               <p class="text-xs text-on-surface-variant mt-1">
-                Configure operational windows per charging point. Drivers can only book charging slots during your configured active hours.
+                Toggle whether each charging station is currently Online for EV Owner discovery and bookings, or Offline.
               </p>
             </div>
-
-            <!-- Charging Point Selector Dropdown -->
-            <div class="flex items-center gap-3">
-              <label for="schedule-charger-select" class="text-xs text-on-surface-variant whitespace-nowrap font-medium">Select Station:</label>
-              <select id="schedule-charger-select" class="px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface text-xs font-medium focus:border-primary focus:outline-none min-w-[220px]">
-                <option value="">Loading charging points...</option>
-              </select>
-            </div>
+            <div id="host-availability-header-toggle" class="shrink-0 flex items-center justify-end"></div>
           </div>
-
-          <!-- 7-Day Table (Monday through Sunday) -->
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr class="border-b border-outline-variant/40 text-on-surface-variant uppercase tracking-wider font-mono">
-                  <th class="py-3 px-4 font-semibold">Day of Week</th>
-                  <th class="py-3 px-4 font-semibold text-center">Available for Booking</th>
-                  <th class="py-3 px-4 font-semibold">Operational Window (Start Time)</th>
-                  <th class="py-3 px-4 font-semibold">Operational Window (End Time)</th>
-                  <th class="py-3 px-4 font-semibold text-right">Status Preview</th>
-                </tr>
-              </thead>
-              <tbody id="schedule-table-body" class="divide-y divide-outline-variant/20">
-                <!-- Dynamically populated rows for Mon - Sun -->
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Save Availability Schedule Action -->
-          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-outline-variant/30">
-            <span id="schedule-feedback" class="text-xs text-on-surface-variant">
-              End time must be strictly later than start time for all active days.
-            </span>
-            <button id="btn-save-schedule" class="px-5 py-2.5 rounded-lg bg-primary hover:bg-primary/90 text-on-primary font-headline font-semibold text-xs transition-all flex items-center gap-2 shadow-sm">
-              <span class="material-symbols-outlined text-sm font-bold">save</span>
-              <span>Save Availability Schedule</span>
-            </button>
+          <div id="host-availability-controls" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <!-- Populated dynamically per station -->
           </div>
         </div>
       </section>
@@ -438,8 +418,8 @@
           <div class="flex flex-col md:flex-row items-stretch md:items-center gap-3">
             
             <!-- Method 1: GPS Auto-Detect Button -->
-            <button type="button" id="btn-detect-gps" class="px-3.5 py-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/60 hover:border-primary text-xs font-semibold text-on-surface flex items-center justify-center gap-2 transition-all shrink-0 active:scale-95 shadow-sm" title="Detect device GPS position">
-              <span class="material-symbols-outlined text-primary text-sm">my_location</span>
+            <button type="button" id="btn-detect-gps" class="px-3.5 py-2.5 rounded-lg bg-[#FFFFFF] hover:bg-[#F5F5F5] active:bg-[#EDEDED] border border-[#E5E5E5] hover:border-[#171717] text-xs font-semibold text-[#171717] flex items-center justify-center gap-2 transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0070F3] focus-visible:ring-offset-1 disabled:bg-[#E5E5E5] disabled:text-[#888888] disabled:cursor-not-allowed shadow-sm" title="Detect device GPS position">
+              <span class="material-symbols-outlined text-[#171717] text-sm">my_location</span>
               <span>Use Current Location (GPS)</span>
             </button>
 
@@ -526,32 +506,111 @@
                 </div>
               </div>
 
-              <div>
-                <label class="block text-on-surface-variant font-medium mb-1">Connector / Port Type *</label>
-                <select id="new-charger-type" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/50 text-on-surface focus:border-primary focus:outline-none">
-                  <option value="Type 2 AC">Type 2 AC (Standard Indian EV Wallbox)</option>
-                  <option value="CCS2 Fast DC">CCS2 Fast DC</option>
-                  <option value="15A Domestic Socket">15A 3-Pin Domestic Socket</option>
-                  <option value="Bharat AC-001">Bharat AC-001 (IEC 60309)</option>
+              <div class="sm:col-span-2 lg:col-span-3">
+                <label for="station-vehicle-category" class="block text-on-surface-variant font-medium mb-1.5">Which type of vehicle can use this charging point? *</label>
+                <select id="station-vehicle-category" required class="w-full px-3 py-2.5 rounded-lg bg-surface-container border border-outline-variant/50 text-on-surface text-xs font-medium focus:border-primary focus:outline-none">
+                  <option value="">-- Select Vehicle Category --</option>
+                  <option value="2-Wheeler">Two-Wheeler</option>
+                  <option value="4-Wheeler">Four-Wheeler</option>
+                  <option value="both">Both Two-Wheeler and Four-Wheeler</option>
                 </select>
               </div>
 
-              <div>
-                <label class="block text-on-surface-variant font-medium mb-1">Power Output (kW) *</label>
-                <input type="number" id="new-charger-power" step="0.1" min="1" max="60" required value="7.4" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/50 text-on-surface focus:border-primary focus:outline-none font-mono"/>
+              <div id="dynamic-connectors-wrapper" class="sm:col-span-2 lg:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div id="connector-category-placeholder" class="md:col-span-2 p-3 rounded-lg bg-surface-container border border-outline-variant/40 text-xs text-outline">
+                  Select a vehicle category above to choose supported charging port.
+                </div>
+
+                <!-- Two-Wheeler Connector Dropdown -->
+                <div id="two-wheeler-connector-section" class="hidden space-y-2">
+                  <label for="new-charger-port-2w" class="block text-on-surface-variant font-medium">Select Two-Wheeler Charging Port *</label>
+                  <select id="new-charger-port-2w" class="w-full px-3 py-2.5 rounded-lg bg-surface-container border border-outline-variant/50 text-on-surface text-xs focus:border-primary focus:outline-none">
+                    <option value="">-- Select Two-Wheeler Charging Port --</option>
+                    <option value="Type 2 AC">Type 2 AC</option>
+                    <option value="GB/T AC">GB/T AC</option>
+                    <option value="GB/T DC">GB/T DC</option>
+                  </select>
+                  <div id="fixed-price-2w-display" class="px-3 py-2 rounded-lg bg-[#FAFAFA] border border-[#E5E5E5] flex items-center justify-between text-xs">
+                    <span class="text-on-surface-variant font-medium">Two-Wheeler Charging Price</span>
+                    <span id="fixed-price-2w-value" class="font-mono font-bold text-[#171717]">Select a connector</span>
+                  </div>
+                </div>
+
+                <!-- Four-Wheeler Connector Dropdown -->
+                <div id="four-wheeler-connector-section" class="hidden space-y-2">
+                  <label for="new-charger-port-4w" class="block text-on-surface-variant font-medium">Select Four-Wheeler Charging Port *</label>
+                  <select id="new-charger-port-4w" class="w-full px-3 py-2.5 rounded-lg bg-surface-container border border-outline-variant/50 text-on-surface text-xs focus:border-primary focus:outline-none">
+                    <option value="">-- Select Four-Wheeler Charging Port --</option>
+                    <option value="Type 2 AC">Type 2 AC</option>
+                    <option value="CCS2 DC (Combo 2)">CCS2 DC (Combo 2)</option>
+                    <option value="CCS1 DC (Combo 1)">CCS1 DC (Combo 1)</option>
+                    <option value="CHAdeMO DC">CHAdeMO DC</option>
+                    <option value="GB/T AC">GB/T AC</option>
+                    <option value="GB/T DC">GB/T DC</option>
+                    <option value="Type 1 AC">Type 1 AC</option>
+                  </select>
+                  <div id="fixed-price-4w-display" class="px-3 py-2 rounded-lg bg-[#FAFAFA] border border-[#E5E5E5] flex items-center justify-between text-xs">
+                    <span class="text-on-surface-variant font-medium">Four-Wheeler Charging Price</span>
+                    <span id="fixed-price-4w-value" class="font-mono font-bold text-[#171717]">Select a connector</span>
+                  </div>
+                </div>
               </div>
 
               <div>
-                <label class="block text-on-surface-variant font-medium mb-1">Electricity Tariff Rate (&#8377; / kWh) *</label>
-                <input type="number" id="new-charger-tariff" step="0.5" min="5" max="50" required value="14.5" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/50 text-on-surface focus:border-primary focus:outline-none font-mono"/>
+                <label for="new-charger-plugs" class="block text-on-surface-variant font-medium mb-1">How many charging plugs are available at this charging point? *</label>
+                <input type="number" id="new-charger-plugs" min="1" max="20" step="1" required value="1" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/50 text-on-surface font-mono focus:border-primary focus:outline-none"/>
+                <p class="text-[10px] text-outline mt-1">Positive integer count of physical charging plugs available.</p>
+              </div>
+
+              <div>
+                <label class="block text-on-surface-variant font-medium mb-1">System Fixed Charging Rates</label>
+                <div id="new-charger-tariff-summary" class="px-3 py-2 rounded-lg bg-[#FAFAFA] border border-[#E5E5E5] text-xs space-y-0.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-on-surface-variant">AC Charging</span>
+                    <span class="font-mono font-bold text-[#171717]">₹18 / kWh</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-on-surface-variant">DC Charging</span>
+                    <span class="font-mono font-bold text-[#171717]">₹25 / kWh</span>
+                  </div>
+                </div>
+                <p class="text-[10px] text-outline mt-1">Automatically assigned by connector AC/DC type (non-editable).</p>
+              </div>
+
+              <div class="sm:col-span-2 lg:col-span-3 space-y-2">
+                <label for="new-charger-photos" class="block text-on-surface-variant font-medium">Upload Charging Station Photos *</label>
+                <p class="text-[10px] text-outline">Upload 1 to 5 photographs of your actual charging station and charging equipment (JPG, JPEG, PNG, WebP; max 5 MB each).</p>
+                <div class="flex flex-wrap items-center gap-3">
+                  <label for="new-charger-photos" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FFFFFF] hover:bg-[#F5F5F5] border border-[#E5E5E5] hover:border-[#171717] text-[#171717] font-semibold text-xs transition-colors">
+                    <span class="material-symbols-outlined text-sm">add_a_photo</span>
+                    <span>Upload Charging Station Photos</span>
+                  </label>
+                  <input type="file" id="new-charger-photos" accept="image/png,image/jpeg,image/webp" multiple class="sr-only"/>
+                  <span id="charger-photos-count" class="text-[11px] font-mono text-outline">0 / 5 photo(s) selected</span>
+                </div>
+                <div id="charger-photos-preview" class="mt-2 grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
               </div>
 
               <div class="flex items-end">
-                <button type="submit" id="btn-submit-charger" class="w-full py-2 px-4 rounded-lg bg-primary hover:bg-primary/90 text-on-primary font-headline font-semibold text-xs transition-all flex items-center justify-center gap-2 shadow-sm">
-                  <span class="material-symbols-outlined text-sm font-bold">how_to_reg</span>
+                <button type="submit" id="btn-submit-charger" class="w-full py-2.5 px-4 rounded-lg bg-[#171717] hover:bg-[#333333] active:bg-[#262626] border border-[#171717] text-[#FFFFFF] font-headline font-semibold text-xs transition-all flex items-center justify-center gap-2 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0070F3] focus-visible:ring-offset-2 disabled:bg-[#E5E5E5] disabled:border-[#E5E5E5] disabled:text-[#888888] disabled:cursor-not-allowed">
+                  <span class="material-symbols-outlined text-sm font-bold text-[#FFFFFF]">how_to_reg</span>
                   <span id="btn-submit-text">Register Station</span>
                 </button>
               </div>
+            </div>
+
+            <!-- Auto-Fetched Shared Account Profile Summary -->
+            <div id="provider-prefill-strip" class="p-3 rounded-lg bg-surface-container border border-outline-variant/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-sm">account_circle</span>
+                <span class="text-on-surface-variant">Account Profile Linked:</span>
+                <strong id="prefill-summary-name" class="text-on-surface">Loading...</strong>
+                <span class="text-outline">&bull;</span>
+                <span id="prefill-summary-email" class="font-mono text-outline">...</span>
+                <span class="text-outline">&bull;</span>
+                <span id="prefill-summary-phone" class="font-mono text-outline">...</span>
+              </div>
+              <a href="#profile" class="text-[11px] text-primary hover:underline font-medium">Update Shared Profile</a>
             </div>
             
             <!-- Hidden Location Fields -->
@@ -882,7 +941,7 @@
               <h2 class="font-headline text-lg font-bold text-on-surface">Profile & Account Settings</h2>
             </div>
             <p class="text-xs text-on-surface-variant mt-1">
-              Manage personal provider credentials, security configurations, and verified bank settlement preferences.
+              Manage your shared personal credentials and account security configurations.
             </p>
           </div>
         </div>
@@ -946,94 +1005,6 @@
                 <button type="submit" class="px-5 py-2 rounded-lg bg-primary hover:bg-primary/90 text-on-primary font-headline font-semibold text-xs transition-all flex items-center gap-1.5 shadow-sm">
                   <span class="material-symbols-outlined text-sm">save</span>
                   <span>Save Profile Details</span>
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <!-- SUBSECTION B: BANK SETTLEMENT & PAYOUT PREFERENCES (DEDICATED SECTION) -->
-          <div class="space-y-4 pt-6 border-t border-outline-variant/30">
-            <div class="flex items-center justify-between pb-2 border-b border-outline-variant/20">
-              <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-secondary">account_balance</span>
-                <h3 class="text-xs font-headline font-bold text-secondary uppercase tracking-wider">
-                  Bank Settlement & Payout Preferences
-                </h3>
-              </div>
-              <span id="settlement-status-badge" class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-semibold">Configured</span>
-            </div>
-
-            <!-- Mandatory Sandbox Regulatory Transparency Disclaimer -->
-            <div class="p-3.5 rounded-lg bg-surface-container border border-secondary/30 text-xs text-on-surface-variant flex items-start gap-3">
-              <span class="material-symbols-outlined text-secondary text-base shrink-0 mt-0.5">security</span>
-              <p class="leading-relaxed">
-                <strong class="text-secondary font-semibold">Regulatory Settlement Sandbox Notice:</strong>
-                ChargeShare India executes simulated settlement disbursements under RBI/MSEDCL pilot sandbox rules. Payout requests are balanced and validated against actual session ledger earnings. Real bank credentials are never transmitted externally.
-              </p>
-            </div>
-
-            <form id="form-bank-settings" class="space-y-4">
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-                <div>
-                  <label class="block text-on-surface-variant font-medium mb-1">Account Holder Name *</label>
-                  <input type="text" id="settings-holder-name" placeholder="e.g. Demo Host" required class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/50 text-on-surface focus:border-primary focus:outline-none"/>
-                </div>
-
-                <div>
-                  <label class="block text-on-surface-variant font-medium mb-1">Bank Name *</label>
-                  <input type="text" id="settings-bank-name" placeholder="e.g. HDFC Bank, ICICI Bank, SBI" required class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/50 text-on-surface focus:border-primary focus:outline-none"/>
-                </div>
-
-                <div>
-                  <label class="block text-on-surface-variant font-medium mb-1">Account Type *</label>
-                  <select id="settings-account-type" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/50 text-on-surface focus:border-primary focus:outline-none">
-                    <option value="Savings">Savings Account</option>
-                    <option value="Current">Current Commercial Account</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-on-surface-variant font-medium mb-1">Bank Account Number *</label>
-                  <div class="relative">
-                    <input type="text" id="settings-account-number" placeholder="Enter Account Number" required class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/50 text-on-surface focus:border-primary focus:outline-none font-mono"/>
-                    <span id="account-mask-indicator" class="hidden absolute right-2.5 top-2 text-[10px] text-primary font-mono bg-surface-container-high px-1.5 py-0.5 rounded border border-outline-variant/30">Masked</span>
-                  </div>
-                </div>
-
-                <div>
-                  <label class="block text-on-surface-variant font-medium mb-1">IFSC Code *</label>
-                  <input type="text" id="settings-ifsc" placeholder="e.g. HDFC0000039" required class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/50 text-on-surface focus:border-primary focus:outline-none font-mono uppercase"/>
-                </div>
-
-                <div>
-                  <label class="block text-on-surface-variant font-medium mb-1">Direct UPI ID / VPA</label>
-                  <input type="text" id="settings-upi-id" placeholder="e.g. host@okhdfcbank" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/50 text-on-surface focus:border-primary focus:outline-none font-mono"/>
-                </div>
-
-                <div>
-                  <label class="block text-on-surface-variant font-medium mb-1">Preferred Payout Method</label>
-                  <select id="settings-payout-method" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/50 text-on-surface focus:border-primary focus:outline-none font-mono">
-                    <option value="NEFT">NEFT (Direct Bank Transfer)</option>
-                    <option value="IMPS">IMPS (Instant Settlement)</option>
-                    <option value="UPI">UPI Direct VPA Transfer</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-on-surface-variant font-medium mb-1">Payout Frequency</label>
-                  <select id="settings-payout-frequency" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/50 text-on-surface focus:border-primary focus:outline-none">
-                    <option value="On-Demand">On-Demand (Manual Request)</option>
-                    <option value="Weekly">Weekly Auto-Disbursement</option>
-                    <option value="Monthly">Monthly Consolidated Settlement</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="flex items-center justify-between pt-2">
-                <span class="text-[11px] text-outline font-mono">Protected by 256-bit encryption. Account numbers masked after saving.</span>
-                <button type="submit" class="px-5 py-2 rounded-lg bg-secondary hover:bg-secondary/90 text-on-secondary font-headline font-semibold text-xs transition-all flex items-center gap-1.5 shadow-sm">
-                  <span class="material-symbols-outlined text-sm">lock_reset</span>
-                  <span>Save Bank Settlement Preferences</span>
                 </button>
               </div>
             </form>
@@ -1105,7 +1076,7 @@
       <!-- ==================== MODALS: BOOKINGS & PAYOUTS ==================== -->
       
       <!-- Modal: Reject Booking Request with Reason -->
-      <div id="modal-booking-reject" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+      <div id="modal-booking-reject" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-surface-container-high border border-error/50 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
           <div class="flex items-center gap-2 text-error border-b border-outline-variant/30 pb-3">
             <span class="material-symbols-outlined">cancel</span>
@@ -1125,9 +1096,42 @@
         </div>
       </div>
 
+      <!-- Modal: Verify Driver OTP & Start Session -->
+      <div id="modal-otp-start" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-surface-container-high border border-primary/50 rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto my-auto p-6 space-y-4 shadow-2xl">
+          <div class="flex items-center gap-2 text-primary border-b border-outline-variant/30 pb-3">
+            <span class="material-symbols-outlined">pin</span>
+            <h3 class="font-headline font-bold text-base">Verify OTP &amp; Start Session</h3>
+          </div>
+          <input type="hidden" id="otp-start-booking-id" />
+          <div class="space-y-1 text-xs">
+            <p class="text-on-surface">Booking: <strong id="otp-start-booking-label" class="text-primary font-mono"></strong></p>
+            <p class="text-on-surface-variant">Driver: <span id="otp-start-driver-name" class="font-semibold text-on-surface"></span></p>
+          </div>
+          <div>
+            <label class="block text-xs text-on-surface-variant font-medium mb-1">6-Digit Driver OTP *</label>
+            <input type="text" id="otp-start-code" maxlength="6" placeholder="e.g. 492815" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface font-mono text-sm tracking-widest focus:border-primary focus:outline-none"/>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-on-surface-variant font-medium mb-1">Start Battery SOC (%) *</label>
+              <input type="number" id="otp-start-battery" min="0" max="100" step="1" placeholder="30" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface font-mono text-sm focus:border-primary focus:outline-none"/>
+            </div>
+            <div>
+              <label class="block text-xs text-on-surface-variant font-medium mb-1">Start Meter (kWh) *</label>
+              <input type="number" id="otp-start-meter" min="0" step="0.1" placeholder="1250.0" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface font-mono text-sm focus:border-primary focus:outline-none"/>
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-outline-variant/30 text-xs">
+            <button id="btn-cancel-otp-start" type="button" class="px-3.5 py-1.5 rounded bg-surface-container text-on-surface hover:bg-surface-container-highest transition-colors">Cancel</button>
+            <button id="btn-confirm-otp-start" type="button" class="px-4 py-1.5 rounded bg-primary text-on-primary font-bold hover:bg-primary/90 transition-colors">Verify &amp; Start Session</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Modal: Complete Charging Session -->
-      <div id="modal-session-complete" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-surface-container-high border border-primary/50 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div id="modal-session-complete" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-surface-container-high border border-primary/50 rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto my-auto p-6 space-y-4 shadow-2xl">
           <div class="flex items-center gap-2 text-primary border-b border-outline-variant/30 pb-3">
             <span class="material-symbols-outlined">ev_station</span>
             <h3 class="font-headline font-bold text-base">Complete Charging Session</h3>
@@ -1136,11 +1140,30 @@
             <p class="text-on-surface">Booking ID: <strong id="complete-booking-id" class="text-primary font-mono"></strong></p>
             <p class="text-on-surface-variant">Driver: <span id="complete-driver-name" class="font-semibold text-on-surface"></span></p>
           </div>
-          <div>
-            <label class="block text-xs text-on-surface-variant font-medium mb-1">Actual Energy Dispensed (kWh) *</label>
-            <input type="number" id="complete-actual-kwh" step="0.1" min="1" max="100" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface font-mono text-sm focus:border-primary focus:outline-none"/>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-on-surface-variant font-medium mb-1">Start Battery (%) *</label>
+              <input type="number" id="complete-start-battery" min="0" max="100" step="1" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface font-mono text-sm focus:border-primary focus:outline-none"/>
+            </div>
+            <div>
+              <label class="block text-xs text-on-surface-variant font-medium mb-1">End Battery (%) *</label>
+              <input type="number" id="complete-end-battery" min="0" max="100" step="1" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface font-mono text-sm focus:border-primary focus:outline-none"/>
+            </div>
+            <div>
+              <label class="block text-xs text-on-surface-variant font-medium mb-1">Start Meter (kWh) *</label>
+              <input type="number" id="complete-start-meter" min="0" step="0.1" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface font-mono text-sm focus:border-primary focus:outline-none"/>
+            </div>
+            <div>
+              <label class="block text-xs text-on-surface-variant font-medium mb-1">End Meter (kWh) *</label>
+              <input type="number" id="complete-end-meter" min="0" step="0.1" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface font-mono text-sm focus:border-primary focus:outline-none"/>
+            </div>
           </div>
+          <input type="hidden" id="complete-actual-kwh" />
           <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-1.5 text-xs font-mono">
+            <div class="flex items-center justify-between text-outline">
+              <span>Metered Consumption:</span>
+              <span id="preview-metered-kwh" class="text-on-surface font-semibold">0.00 kWh</span>
+            </div>
             <div class="flex items-center justify-between text-outline">
               <span>Gross Session Amount:</span>
               <span id="preview-gross-amount" class="text-on-surface font-semibold">&#8377;0.00</span>
@@ -1155,14 +1178,14 @@
             </div>
           </div>
           <div class="flex items-center justify-end gap-2 pt-2 border-t border-outline-variant/30 text-xs">
-            <button id="btn-cancel-complete-session" class="px-3.5 py-1.5 rounded bg-surface-container text-on-surface hover:bg-surface-container-highest transition-colors">Cancel</button>
-            <button id="btn-confirm-complete-session" class="px-4 py-1.5 rounded bg-primary text-on-primary font-bold hover:bg-primary/90 transition-colors">Complete & Record Ledger</button>
+            <button id="btn-cancel-complete-session" type="button" class="px-3.5 py-1.5 rounded bg-surface-container text-on-surface hover:bg-surface-container-highest transition-colors">Cancel</button>
+            <button id="btn-confirm-complete-session" type="button" class="px-4 py-1.5 rounded bg-primary text-on-primary font-bold hover:bg-primary/90 transition-colors">Complete &amp; Generate Invoice</button>
           </div>
         </div>
       </div>
 
       <!-- Modal: Request Settlement Payout -->
-      <div id="modal-payout-request" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+      <div id="modal-payout-request" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-surface-container-high border border-primary/50 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
           <div class="flex items-center gap-2 text-primary border-b border-outline-variant/30 pb-3">
             <span class="material-symbols-outlined">payments</span>
@@ -1265,15 +1288,16 @@
     class ClientDataStore {
       constructor() {
         this.subscribers = [];
+        this._pendingStatusOps = new Set();
         try {
           if (typeof window !== 'undefined' && window.BroadcastChannel) {
             this.broadcastChannel = new BroadcastChannel('cs_data_sync_channel');
-            this.broadcastChannel.onmessage = () => this.notify(false);
+            this.broadcastChannel.onmessage = (event) => this.notify(false, event && event.data ? event.data : { action: 'sync' });
           }
         } catch(e) {}
 
         if (typeof window !== 'undefined') {
-          window.addEventListener('storage', () => this.notify(false));
+          window.addEventListener('storage', () => this.notify(false, { action: 'storage_change' }));
         }
       }
 
@@ -1284,22 +1308,37 @@
         } catch(e) { return null; }
       }
 
-      _set(key, val) {
+      _syncKeyToMongo(key, val) {
+        try {
+          if (typeof window !== 'undefined' && typeof fetch === 'function' && window.location.protocol.startsWith('http')) {
+            fetch('/api/db/sync', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ key: key, data: val })
+            }).catch(() => {});
+          }
+        } catch(e) {}
+      }
+
+      _set(key, val, broadcastPayload = { action: 'sync' }, syncRemote = true) {
         try {
           localStorage.setItem(key, JSON.stringify(val));
-          this.notify();
+          this.notify(true, broadcastPayload);
           if (typeof window !== 'undefined') {
             try {
               window.dispatchEvent(new StorageEvent('storage', { key: key, newValue: JSON.stringify(val) }));
             } catch(e) {}
           }
+          if (syncRemote) {
+            this._syncKeyToMongo(key, val);
+          }
         } catch(e) {}
       }
 
-      notify(broadcast = true) {
-        this.subscribers.forEach(fn => { try { fn(); } catch(e) {} });
+      notify(broadcast = true, payload = { action: 'sync' }) {
+        this.subscribers.forEach(fn => { try { fn(payload); } catch(e) {} });
         if (broadcast && this.broadcastChannel) {
-          try { this.broadcastChannel.postMessage('sync'); } catch(e) {}
+          try { this.broadcastChannel.postMessage(payload); } catch(e) {}
         }
       }
 
@@ -1322,7 +1361,7 @@
 
       addCharger(data) {
         const chargers = this.getChargers();
-        const newId = 'chg-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 900 + 100);
+        const newId = data.id || ('chg-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 900 + 100));
         const lat = Number(Number(data.lat).toFixed(6));
         const lng = Number(Number(data.lng).toFixed(6));
 
@@ -1340,13 +1379,39 @@
           country: data.country || 'India',
           lat: lat,
           lng: lng,
-          powerKW: Number(data.powerKW || data.powerKw) || 7.4,
-          powerKw: Number(data.powerKW || data.powerKw) || 7.4,
+          vehicleTypes: Array.isArray(data.vehicleTypes) && data.vehicleTypes.length ? data.vehicleTypes : ['2-Wheeler', '4-Wheeler'],
+          vehicleType: data.vehicleType || (Array.isArray(data.vehicleTypes) && data.vehicleTypes.length ? data.vehicleTypes.join(' & ') : '2-Wheeler & 4-Wheeler'),
+          powerKW: data.powerKW ? Number(data.powerKW) : 7.4,
+          powerKw: data.powerKW ? Number(data.powerKW) : 7.4,
           feedType: data.feedType || 'Single Phase 230V 32A',
           chargerType: data.chargerType || 'Type 2 AC',
           connectorType: data.connectorType || data.chargerType || 'Type 2 AC',
-          tariffPerKWh: Number(data.tariffPerKWh) || 14.50,
+          supportedVehicleCategories: Array.isArray(data.supportedVehicleCategories) ? data.supportedVehicleCategories : (Array.isArray(data.vehicleTypes) ? data.vehicleTypes : ['2-Wheeler', '4-Wheeler']),
+          twoWheelerConnectors: Array.isArray(data.twoWheelerConnectors) ? data.twoWheelerConnectors : [],
+          fourWheelerConnectors: Array.isArray(data.fourWheelerConnectors) ? data.fourWheelerConnectors : [],
+          acDcClassification: data.acDcClassification || ((data.chargerType || '').toLowerCase().includes('dc') ? 'DC' : 'AC'),
+          vehicleCompatibility: data.vehicleCompatibility || null,
+          plugCount: Math.max(1, parseInt(data.plugCount || data.maxVehicles || 1, 10) || 1),
+          maxVehicles: Math.max(1, parseInt(data.maxVehicles || data.plugCount || 1, 10) || 1),
+          photos: Array.isArray(data.photos) ? data.photos : [],
+          stationPhotos: Array.isArray(data.stationPhotos) ? data.stationPhotos : [],
+          installationPhotos: Array.isArray(data.installationPhotos) ? data.installationPhotos : [],
+          connectorPhotos: Array.isArray(data.connectorPhotos) ? data.connectorPhotos : [],
+          pricingModel: 'per_kwh',
+          hourlyFee: null,
+          twoWheelerPricePerKWh: (Array.isArray(data.twoWheelerConnectors) && data.twoWheelerConnectors.length > 0)
+            ? (/dc|ccs|chademo/i.test(data.twoWheelerConnectors[0]) ? 25 : 18)
+            : null,
+          fourWheelerPricePerKWh: (Array.isArray(data.fourWheelerConnectors) && data.fourWheelerConnectors.length > 0)
+            ? (/dc|ccs|chademo/i.test(data.fourWheelerConnectors[0]) ? 25 : 18)
+            : null,
+          tariffPerKWh: (() => {
+            const c2 = Array.isArray(data.twoWheelerConnectors) && data.twoWheelerConnectors.length > 0 ? (/dc|ccs|chademo/i.test(data.twoWheelerConnectors[0]) ? 25 : 18) : null;
+            const c4 = Array.isArray(data.fourWheelerConnectors) && data.fourWheelerConnectors.length > 0 ? (/dc|ccs|chademo/i.test(data.fourWheelerConnectors[0]) ? 25 : 18) : null;
+            return c4 || c2 || (data.tariffPerKWh ? Number(data.tariffPerKWh) : null);
+          })(),
           status: data.status || 'available',
+          operationalStatus: data.operationalStatus || 'online',
           approvalStatus: data.approvalStatus || 'PENDING_REVIEW',
           submittedAt: data.submittedAt || new Date().toISOString(),
           reviewedBy: null,
@@ -1361,7 +1426,7 @@
         };
 
         chargers.unshift(item);
-        this._set(STORAGE_KEYS.CHARGERS, chargers);
+        this._set(STORAGE_KEYS.CHARGERS, chargers, { action: 'charger_added', charger: item });
         return item;
       }
 
@@ -1419,8 +1484,113 @@
         }
 
         chargers = chargers.filter(c => c.id !== id);
-        this._set(STORAGE_KEYS.CHARGERS, chargers);
+        this._set(STORAGE_KEYS.CHARGERS, chargers, { action: 'charger_deleted', id });
         return true;
+      }
+
+      setChargerOperationalStatus(id, operationalStatus, hostId, syncRemote = true) {
+        const normalized = operationalStatus === 'offline' ? 'offline' : 'online';
+        const chargers = this.getChargers();
+        const idx = chargers.findIndex(c => c.id === id);
+        if (idx === -1) {
+          throw new Error(`Charging station ${id} not found.`);
+        }
+        if (hostId && chargers[idx].hostId !== hostId) {
+          throw new Error('Unauthorized: You cannot change availability for another homeowner\'s station.');
+        }
+
+        const isOffline = normalized === 'offline';
+        chargers[idx] = {
+          ...chargers[idx],
+          operationalStatus: normalized,
+          status: isOffline ? 'offline' : 'available',
+          updatedAt: new Date().toISOString()
+        };
+        this._set(
+          STORAGE_KEYS.CHARGERS,
+          chargers,
+          { action: 'charger_status_toggled', charger: chargers[idx] },
+          syncRemote
+        );
+        return chargers[idx];
+      }
+
+      async setChargerOperationalStatusAsync(id, operationalStatus, hostId) {
+        if (!this._pendingStatusOps) this._pendingStatusOps = new Set();
+        if (this._pendingStatusOps.has(id)) {
+          throw new Error('Status update already in progress for this station.');
+        }
+        this._pendingStatusOps.add(id);
+
+        const prevChargers = this.getChargers();
+        try {
+          let updated = this.setChargerOperationalStatus(id, operationalStatus, hostId, false);
+          if (typeof window !== 'undefined' && typeof fetch === 'function' && window.location.protocol.startsWith('http')) {
+            const statusRes = await fetch('/api/chargers/status', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ chargerId: id, operationalStatus, hostId })
+            });
+            if (statusRes.ok) {
+              const statusJson = await statusRes.json().catch(() => ({}));
+              if (statusJson && statusJson.charger) {
+                const current = this.getChargers();
+                const cIdx = current.findIndex(c => c.id === id);
+                if (cIdx !== -1) {
+                  current[cIdx] = { ...current[cIdx], ...statusJson.charger };
+                  localStorage.setItem(STORAGE_KEYS.CHARGERS, JSON.stringify(current));
+                  this.notify(true, { action: 'charger_status_toggled', charger: current[cIdx] });
+                  updated = current[cIdx];
+                }
+              }
+            } else if (statusRes.status === 404) {
+              const res = await fetch('/api/db/sync', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ key: STORAGE_KEYS.CHARGERS, data: this.getChargers() })
+              });
+              if (!res.ok) {
+                throw new Error(`Database sync failed (HTTP ${res.status})`);
+              }
+            } else {
+              const errJson = await statusRes.json().catch(() => ({}));
+              throw new Error(errJson.error || `Database status update failed (HTTP ${statusRes.status})`);
+            }
+          }
+          return updated;
+        } catch (err) {
+          this._set(STORAGE_KEYS.CHARGERS, prevChargers, { action: 'charger_status_rollback', id }, false);
+          throw err;
+        } finally {
+          this._pendingStatusOps.delete(id);
+        }
+      }
+
+      async hydrateFromMongo() {
+        try {
+          if (typeof window === 'undefined' || typeof fetch !== 'function' || !window.location.protocol.startsWith('http')) {
+            return false;
+          }
+          const res = await fetch('/api/db/state');
+          if (!res.ok) return false;
+          const payload = await res.json();
+          if (!payload || !payload.connected || !payload.collections) return false;
+
+          let updated = false;
+          for (const [k, val] of Object.entries(payload.collections)) {
+            const hasData = Array.isArray(val) ? val.length > 0 : (val && typeof val === 'object' && Object.keys(val).length > 0);
+            if (hasData) {
+              localStorage.setItem(k, JSON.stringify(val));
+              updated = true;
+            }
+          }
+          if (updated) {
+            this.notify(false, { action: 'mongo_hydrated' });
+          }
+          return true;
+        } catch (e) {
+          return false;
+        }
       }
 
       getChargerSchedule(chargerId) {
@@ -1450,9 +1620,38 @@
       }
 
       getBookingsByHost(hostId) {
-        const chargers = this.getChargersByHost(hostId);
+        const cleanHostId = String(hostId || '').trim();
+        const chargers = this.getChargersByHost(cleanHostId);
         const chargerIds = chargers.map(c => c.id);
-        return this.getBookings().filter(b => b.hostId === hostId || chargerIds.includes(b.chargerId));
+        return this.getBookings().filter(b =>
+          String(b.hostId || '') === cleanHostId || chargerIds.includes(b.chargerId)
+        );
+      }
+
+      async syncHostBookingsFromServer(hostId) {
+        try {
+          const cleanHostId = String(hostId || '').trim();
+          if (!cleanHostId || typeof window === 'undefined' || typeof fetch !== 'function' || !window.location.protocol.startsWith('http')) {
+            return false;
+          }
+          const res = await fetch(`/api/bookings/host?hostId=${encodeURIComponent(cleanHostId)}`, { cache: 'no-store' });
+          if (!res.ok) return false;
+          const payload = await res.json();
+          if (!payload || !payload.ok || payload.connected === false || !Array.isArray(payload.bookings)) {
+            return false;
+          }
+          const chargers = this.getChargersByHost(cleanHostId);
+          const chargerIds = new Set(chargers.map(c => c.id));
+          const otherBookings = this.getBookings().filter(b =>
+            String(b.hostId || '') !== cleanHostId && !chargerIds.has(b.chargerId)
+          );
+          const merged = [...payload.bookings, ...otherBookings];
+          localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(merged));
+          this.notify(false, { action: 'host_bookings_synced' });
+          return true;
+        } catch (e) {
+          return false;
+        }
       }
 
       updateBookingStatus(id, newStatus, reason = null) {
@@ -1498,6 +1697,9 @@
     }
 
     const dataStore = new ClientDataStore();
+    if (typeof window !== 'undefined') {
+      dataStore.hydrateFromMongo();
+    }
 
     // 3. Authenticated Host Session Profile
     const getProfile = () => {
@@ -1507,16 +1709,32 @@
         if (sessRaw) {
           const sess = JSON.parse(sessRaw);
           if (sess && sess.profile) {
-            // Role enforcement: if logged in as EV Owner over HTTP, route to EV Owner Portal
-            if (sess.profile.role === 'ev_owner' && window.location.protocol !== 'file:') {
-              window.location.replace('/ev-owner');
-              return sess.profile;
+            // Unified Account System: EV Owners and Homeowners share one account and can seamlessly
+            // access the Homeowner Provider Portal to onboard or manage their stations (never redirect to Admin).
+            if (sess.profile.status === 'suspended' && window.location.protocol !== 'file:') {
+              // Show compliance notice without disabling EV Owner capability
+              sess.profile._providerSuspended = true;
             }
-            // If logged in as Admin over HTTP, route to Admin Panel
-            if ((sess.profile.role === 'super_admin' || sess.profile.role === 'staff_admin') && window.location.protocol !== 'file:') {
-              window.location.replace('/admin/dashboard');
-              return sess.profile;
-            }
+            // Enrich from registered user store using authenticated UID / email (never overwrite non-empty values)
+            try {
+              const regRaw = localStorage.getItem('cs_registered_users');
+              if (regRaw) {
+                const reg = JSON.parse(regRaw);
+                const dbUser = reg[sess.profile.email] || Object.values(reg).find(u => u.uid === sess.profile.uid);
+                if (dbUser) {
+                  sess.profile = {
+                    ...dbUser,
+                    ...sess.profile,
+                    fullName: sess.profile.fullName || dbUser.fullName || '',
+                    username: sess.profile.username || dbUser.username || '',
+                    email: sess.profile.email || dbUser.email || '',
+                    phone: sess.profile.phone || dbUser.phone || '',
+                    dob: sess.profile.dob || dbUser.dob || '',
+                    photoURL: sess.profile.photoURL || dbUser.photoURL || ''
+                  };
+                }
+              }
+            } catch(e) {}
             return sess.profile;
           }
         }
@@ -1532,24 +1750,26 @@
         }
       }
 
-      // Default active verified host profile for double-click file mode
+      // Fallback profile only when opened directly as a local file://
       return {
-        uid: 'cs-host-4091',
-        email: 'demo-host@example.invalid',
-        fullName: 'Demo Host',
-        role: 'homeowner',
+        uid: 'cs-local-user',
+        email: '',
+        fullName: '',
+        username: '',
+        role: 'ev_owner',
         status: 'active',
-        phone: '+91 00000 00000'
+        phone: ''
       };
     };
 
     const profile = getProfile() || {
-      uid: 'cs-host-4091',
-      email: 'demo-host@example.invalid',
-      fullName: 'Demo Host',
-      role: 'homeowner',
+      uid: 'cs-local-user',
+      email: '',
+      fullName: '',
+      username: '',
+      role: 'ev_owner',
       status: 'active',
-      phone: '+91 00000 00000'
+      phone: ''
     };
 
     // If opened via file://, fix root-relative links to work locally
@@ -1995,10 +2215,21 @@
       document.getElementById('btn-submit-text').textContent = 'Register Station';
       document.getElementById('btn-cancel-edit').classList.add('hidden');
 
-      document.getElementById('new-charger-title').value = profile.fullName || 'Homeowner Provider';
+      document.getElementById('new-charger-title').value = profile.fullName || '';
       document.getElementById('new-charger-address').value = '';
-      document.getElementById('new-charger-power').value = '7.4';
-      document.getElementById('new-charger-tariff').value = '14.5';
+      const feeInput = document.getElementById('new-charger-tariff');
+      if (feeInput) feeInput.value = '';
+      const plugInput = document.getElementById('new-charger-plugs');
+      if (plugInput) plugInput.value = '1';
+      pendingStationPhotos = [];
+      renderStationPhotosPreview();
+      const catSel = document.getElementById('station-vehicle-category');
+      if (catSel) catSel.value = '';
+      const port2W = document.getElementById('new-charger-port-2w');
+      const port4W = document.getElementById('new-charger-port-4w');
+      if (port2W) port2W.value = '';
+      if (port4W) port4W.value = '';
+      updateDynamicConnectorSections();
     };
 
     document.getElementById('btn-cancel-edit')?.addEventListener('click', () => {
@@ -2016,6 +2247,8 @@
           notifs = raw ? JSON.parse(raw) : [];
         } catch(e) { notifs = []; }
 
+        const priceLabel = station.hourlyFee > 0 ? `₹${Number(station.hourlyFee).toFixed(2)}/hr` : `₹${Number(station.tariffPerKWh || 0).toFixed(2)}/kWh`;
+
         const notif = {
           id: 'notif-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 900 + 100),
           type: isResubmit ? 'STATION_RESUBMITTED' : 'STATION_SUBMITTED',
@@ -2023,16 +2256,18 @@
           stationTitle: station.title || station.providerName,
           providerName: station.providerName || station.hostName || 'Homeowner',
           hostId: station.hostId,
-          powerKW: station.powerKW || 7.4,
+          vehicleType: station.vehicleType || '2-Wheeler & 4-Wheeler',
           chargerType: station.chargerType || 'Type 2 AC',
-          tariffPerKWh: station.tariffPerKWh || 14.5,
+          pricingModel: station.pricingModel || 'hourly',
+          hourlyFee: station.hourlyFee || null,
+          tariffPerKWh: station.tariffPerKWh || null,
           address: station.address || '—',
           city: station.city || '',
           timestamp: new Date().toISOString(),
           read: false,
           message: isResubmit
-            ? `Homeowner ${station.providerName || 'Provider'} resubmitted station "${station.title}" (${station.powerKW} kW) for technical re-verification.`
-            : `New charging station request from ${station.providerName || 'Provider'}: "${station.title}" (${station.powerKW} kW ${station.chargerType}) at ${station.address || 'selected location'} awaiting Admin approval.`
+            ? `Homeowner ${station.providerName || 'Provider'} resubmitted station "${station.title}" (${station.vehicleType || 'EV'}, ${priceLabel}) for Admin verification.`
+            : `New charging station request from ${station.providerName || 'Provider'}: "${station.title}" (${station.vehicleType || 'EV'}, ${priceLabel}, ${station.chargerType}) at ${station.address || 'selected location'} awaiting Admin approval.`
         };
 
         notifs.unshift(notif);
@@ -2057,24 +2292,302 @@
     }
 
     // 11. Add or Edit Charging Location Form Handler
+    let pendingStationPhotos = [];
+    const MAX_STATION_PHOTOS = 5;
+    const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+    const ALLOWED_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+    function getFixedPriceForConnector(connector) {
+      const lower = String(connector || '').toLowerCase().trim();
+      if (!lower) return null;
+      return (lower.includes('dc') || lower.includes('ccs') || lower.includes('chademo')) ? 25 : 18;
+    }
+
+    function updateFixedPricingDisplays() {
+      const port2W = document.getElementById('new-charger-port-2w');
+      const port4W = document.getElementById('new-charger-port-4w');
+      const val2WEl = document.getElementById('fixed-price-2w-value');
+      const val4WEl = document.getElementById('fixed-price-4w-value');
+
+      const p2w = port2W ? getFixedPriceForConnector(port2W.value) : null;
+      const p4w = port4W ? getFixedPriceForConnector(port4W.value) : null;
+
+      if (val2WEl) {
+        val2WEl.textContent = p2w ? `₹${p2w}/kWh (${p2w === 25 ? 'DC' : 'AC'})` : 'Select a connector';
+      }
+      if (val4WEl) {
+        val4WEl.textContent = p4w ? `₹${p4w}/kWh (${p4w === 25 ? 'DC' : 'AC'})` : 'Select a connector';
+      }
+    }
+
+    function getSelectedVehicleCategoryValue() {
+      const sel = document.getElementById('station-vehicle-category');
+      return sel ? sel.value : '';
+    }
+
+    function updateDynamicConnectorSections() {
+      const cat = getSelectedVehicleCategoryValue();
+      const placeholder = document.getElementById('connector-category-placeholder');
+      const sec2W = document.getElementById('two-wheeler-connector-section');
+      const sec4W = document.getElementById('four-wheeler-connector-section');
+      const port2W = document.getElementById('new-charger-port-2w');
+      const port4W = document.getElementById('new-charger-port-4w');
+
+      const show2W = cat === '2-Wheeler' || cat === 'both';
+      const show4W = cat === '4-Wheeler' || cat === 'both';
+
+      if (placeholder) placeholder.classList.toggle('hidden', show2W || show4W);
+      if (sec2W) sec2W.classList.toggle('hidden', !show2W);
+      if (sec4W) sec4W.classList.toggle('hidden', !show4W);
+
+      if (port2W) {
+        port2W.required = show2W;
+        if (!show2W) port2W.value = '';
+      }
+      if (port4W) {
+        port4W.required = show4W;
+        if (!show4W) port4W.value = '';
+      }
+      updateFixedPricingDisplays();
+    }
+
+    document.getElementById('station-vehicle-category')?.addEventListener('change', updateDynamicConnectorSections);
+    document.getElementById('new-charger-port-2w')?.addEventListener('change', updateFixedPricingDisplays);
+    document.getElementById('new-charger-port-4w')?.addEventListener('change', updateFixedPricingDisplays);
+
+    function setChargerTypeSafely(station) {
+      if (!station) return;
+      const vTypes = Array.isArray(station.supportedVehicleCategories)
+        ? station.supportedVehicleCategories
+        : (Array.isArray(station.vehicleTypes) ? station.vehicleTypes : []);
+      let catVal = '';
+      if (vTypes.includes('2-Wheeler') && vTypes.includes('4-Wheeler')) catVal = 'both';
+      else if (vTypes.includes('2-Wheeler')) catVal = '2-Wheeler';
+      else if (vTypes.includes('4-Wheeler')) catVal = '4-Wheeler';
+
+      const catSel = document.getElementById('station-vehicle-category');
+      if (catSel) catSel.value = catVal;
+      updateDynamicConnectorSections();
+
+      const conns2W = Array.isArray(station.twoWheelerConnectors) && station.twoWheelerConnectors.length > 0
+        ? station.twoWheelerConnectors[0]
+        : ((catVal === '2-Wheeler' || catVal === 'both') ? (station.chargerType || '').split(',')[0].trim() : '');
+      const conns4W = Array.isArray(station.fourWheelerConnectors) && station.fourWheelerConnectors.length > 0
+        ? station.fourWheelerConnectors[0]
+        : ((catVal === '4-Wheeler' || catVal === 'both') ? (station.chargerType || '').split(',')[0].trim() : '');
+
+      const port2W = document.getElementById('new-charger-port-2w');
+      const port4W = document.getElementById('new-charger-port-4w');
+      if (port2W && conns2W && Array.from(port2W.options).some(o => o.value === conns2W)) {
+        port2W.value = conns2W;
+      }
+      if (port4W && conns4W && Array.from(port4W.options).some(o => o.value === conns4W)) {
+        port4W.value = conns4W;
+      }
+      updateFixedPricingDisplays();
+    }
+
+    function renderStationPhotosPreview() {
+      const previewEl = document.getElementById('charger-photos-preview');
+      const countEl = document.getElementById('charger-photos-count');
+      if (countEl) {
+        countEl.textContent = `${pendingStationPhotos.length} / ${MAX_STATION_PHOTOS} photo(s) selected`;
+      }
+      if (!previewEl) return;
+      previewEl.innerHTML = pendingStationPhotos.map((p, idx) => `
+        <div class="relative group rounded-lg overflow-hidden border border-[#E5E5E5] bg-[#FFFFFF] aspect-video">
+          <img src="${p.url || p.dataUrl || p}" alt="${((p.name) || 'Charging station photo').replace(/"/g, '&quot;')}" class="w-full h-full object-cover"/>
+          <button type="button" data-remove-photo="${idx}" title="Remove photo" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-[#171717]/80 hover:bg-[#DC2626] text-[#FFFFFF] flex items-center justify-center text-xs transition-colors">
+            <span class="material-symbols-outlined text-xs">close</span>
+          </button>
+        </div>
+      `).join('');
+
+      previewEl.querySelectorAll('[data-remove-photo]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.getAttribute('data-remove-photo'));
+          if (!Number.isNaN(i)) {
+            pendingStationPhotos.splice(i, 1);
+            renderStationPhotosPreview();
+          }
+        });
+      });
+    }
+
+    function compressPhotoFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error(`Invalid image file: ${file.name}`));
+          img.onload = () => {
+            const maxDim = 900;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+            resolve({
+              id: 'pho-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 900 + 100),
+              name: file.name,
+              type: 'image/jpeg',
+              dataUrl,
+              uploadedAt: new Date().toISOString()
+            });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('new-charger-photos')?.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (files.length === 0) return;
+
+      for (const file of files) {
+        if (pendingStationPhotos.length >= MAX_STATION_PHOTOS) {
+          showToast(`Maximum ${MAX_STATION_PHOTOS} photos allowed per charging point.`, 'warning');
+          break;
+        }
+        if (!ALLOWED_PHOTO_TYPES.includes(file.type)) {
+          showToast(`Unsupported file type (${file.name}). Use JPG, JPEG, PNG, or WebP.`, 'error');
+          continue;
+        }
+        if (file.size > MAX_PHOTO_BYTES) {
+          showToast(`File "${file.name}" exceeds 5 MB limit.`, 'error');
+          continue;
+        }
+        try {
+          const compressed = await compressPhotoFile(file);
+          pendingStationPhotos.push(compressed);
+        } catch (err) {
+          showToast(err.message || 'Failed to process image.', 'error');
+        }
+      }
+      renderStationPhotosPreview();
+    });
+
     const formAddCharger = document.getElementById('form-add-charger');
     formAddCharger?.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      const providerName = (profile.fullName || document.getElementById('new-charger-title').value || 'Homeowner Provider').trim();
+      const providerName = (profile.fullName || document.getElementById('new-charger-title').value || '').trim();
       const address = document.getElementById('new-charger-address').value.trim() || selectedLocation.address;
-      const chargerType = document.getElementById('new-charger-type').value;
-      const powerKW = parseFloat(document.getElementById('new-charger-power').value) || 7.4;
-      const tariffPerKWh = parseFloat(document.getElementById('new-charger-tariff').value) || 14.5;
+      const categoryChoice = getSelectedVehicleCategoryValue();
+      const plugCountRaw = parseInt(document.getElementById('new-charger-plugs')?.value || '1', 10);
+      const port2WVal = (categoryChoice === '2-Wheeler' || categoryChoice === 'both')
+        ? (document.getElementById('new-charger-port-2w')?.value || '')
+        : '';
+      const port4WVal = (categoryChoice === '4-Wheeler' || categoryChoice === 'both')
+        ? (document.getElementById('new-charger-port-4w')?.value || '')
+        : '';
+      const twoWheelerConnectors = port2WVal ? [port2WVal] : [];
+      const fourWheelerConnectors = port4WVal ? [port4WVal] : [];
+      const vehicleTypes = categoryChoice === 'both'
+        ? ['2-Wheeler', '4-Wheeler']
+        : (categoryChoice ? [categoryChoice] : []);
 
       if (!providerName) {
-        showToast('Provider identity authentication required.', 'warning');
+        showToast('Please update your Full Name in Profile before registering a station.', 'warning');
         return;
       }
       if (!address) {
         showToast('Please enter a location street address.', 'warning');
         return;
       }
+      if (vehicleTypes.length === 0) {
+        showToast('Please select which type of vehicle can use this charging point.', 'warning');
+        document.getElementById('station-vehicle-category')?.focus();
+        return;
+      }
+      if ((categoryChoice === '2-Wheeler' || categoryChoice === 'both') && twoWheelerConnectors.length === 0) {
+        showToast('Please select a Two-Wheeler Charging Port.', 'warning');
+        document.getElementById('new-charger-port-2w')?.focus();
+        return;
+      }
+      if ((categoryChoice === '4-Wheeler' || categoryChoice === 'both') && fourWheelerConnectors.length === 0) {
+        showToast('Please select a Four-Wheeler Charging Port.', 'warning');
+        document.getElementById('new-charger-port-4w')?.focus();
+        return;
+      }
+      if (!Number.isInteger(plugCountRaw) || plugCountRaw < 1 || plugCountRaw > 20) {
+        showToast('Please enter a valid positive number of available charging plugs (1–20).', 'warning');
+        document.getElementById('new-charger-plugs')?.focus();
+        return;
+      }
+      const plugCount = plugCountRaw;
+      if (!editingChargerId && pendingStationPhotos.length === 0) {
+        showToast('Please upload at least 1 charging station photograph (1 to 5 photos).', 'warning');
+        return;
+      }
+      if (pendingStationPhotos.length > MAX_STATION_PHOTOS) {
+        showToast(`Maximum ${MAX_STATION_PHOTOS} photographs allowed.`, 'warning');
+        return;
+      }
+
+      const twoWheelerPricePerKWh = twoWheelerConnectors.length > 0 ? getFixedPriceForConnector(twoWheelerConnectors[0]) : null;
+      const fourWheelerPricePerKWh = fourWheelerConnectors.length > 0 ? getFixedPriceForConnector(fourWheelerConnectors[0]) : null;
+      const tariffPerKWh = fourWheelerPricePerKWh || twoWheelerPricePerKWh || 18;
+      const targetStationId = editingChargerId || ('chg-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 900 + 100));
+
+      let uploadedPhotos = pendingStationPhotos.filter(p => p && typeof p.url === 'string' && !p.url.startsWith('blob:'));
+      const newLocalPhotos = pendingStationPhotos.filter(p => p && p.dataUrl && !p.url);
+      if (newLocalPhotos.length > 0) {
+        if (window.location.protocol.startsWith('http')) {
+          try {
+            showToast('Uploading charging station photographs...', 'info');
+            const upRes = await fetch('/api/uploads/station-photos', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                hostId: profile.uid,
+                stationId: targetStationId,
+                files: newLocalPhotos.map(p => ({ name: p.name, type: p.type, dataUrl: p.dataUrl }))
+              })
+            });
+            const upJson = await upRes.json().catch(() => ({}));
+            if (!upRes.ok || !upJson.ok || !Array.isArray(upJson.photos)) {
+              throw new Error(upJson.error || 'Failed to upload station photographs.');
+            }
+            uploadedPhotos = [...uploadedPhotos, ...upJson.photos];
+          } catch (upErr) {
+            showToast(upErr.message || 'Could not upload charging station photographs.', 'error');
+            return;
+          }
+        } else {
+          uploadedPhotos = [...uploadedPhotos, ...newLocalPhotos];
+        }
+      }
+
+      const allPhotos = uploadedPhotos;
+      const stationPhotos = allPhotos.slice();
+      const installationPhotos = [];
+      const connectorPhotos = [];
+
+      const allSelectedConnectors = Array.from(new Set([...twoWheelerConnectors, ...fourWheelerConnectors]));
+      const chargerType = allSelectedConnectors.join(', ');
+      const hasAC = allSelectedConnectors.some(c => /ac|type 2|type 1/i.test(c));
+      const hasDC = allSelectedConnectors.some(c => /dc|ccs|chademo/i.test(c));
+      const acDcClassification = hasAC && hasDC ? 'AC & DC' : (hasDC ? 'DC' : 'AC');
+      const vehicleCompatibility = {
+        categories: vehicleTypes.slice(),
+        twoWheelerConnectors: twoWheelerConnectors.slice(),
+        fourWheelerConnectors: fourWheelerConnectors.slice(),
+        twoWheelerPricePerKWh,
+        fourWheelerPricePerKWh,
+        acDcClassification
+      };
+      const vehicleType = vehicleTypes.join(' & ');
 
       // CRITICAL: Ensure coordinates match the exact entered address!
       // If coordinates are still the default Pune (18.5204, 73.8567) or if the entered address was modified,
@@ -2111,8 +2624,24 @@
             providerName,
             address,
             chargerType,
-            powerKW,
-            tariffPerKWh,
+            vehicleTypes,
+            supportedVehicleCategories: vehicleTypes.slice(),
+            twoWheelerConnectors: twoWheelerConnectors.slice(),
+            fourWheelerConnectors: fourWheelerConnectors.slice(),
+            twoWheelerPricePerKWh,
+            fourWheelerPricePerKWh,
+            acDcClassification,
+            vehicleCompatibility,
+            vehicleType,
+            plugCount,
+            maxVehicles: plugCount,
+            photos: allPhotos,
+            stationPhotos,
+            installationPhotos,
+            connectorPhotos,
+            pricingModel: 'per_kwh',
+            tariffPerKWh: Number(tariffPerKWh.toFixed(2)),
+            hourlyFee: null,
             lat,
             lng,
             city: selectedLocation.city,
@@ -2126,8 +2655,24 @@
             providerName,
             address,
             chargerType,
-            powerKW,
-            tariffPerKWh,
+            vehicleTypes,
+            supportedVehicleCategories: vehicleTypes.slice(),
+            twoWheelerConnectors: twoWheelerConnectors.slice(),
+            fourWheelerConnectors: fourWheelerConnectors.slice(),
+            twoWheelerPricePerKWh,
+            fourWheelerPricePerKWh,
+            acDcClassification,
+            vehicleCompatibility,
+            vehicleType,
+            plugCount,
+            maxVehicles: plugCount,
+            photos: allPhotos,
+            stationPhotos,
+            installationPhotos,
+            connectorPhotos,
+            pricingModel: 'per_kwh',
+            tariffPerKWh: Number(tariffPerKWh.toFixed(2)),
+            hourlyFee: null,
             lat,
             lng,
             approvalStatus: 'PENDING_REVIEW',
@@ -2147,14 +2692,30 @@
       } else {
         try {
           const newCharger = {
+            id: targetStationId,
             title: providerName,
             providerName,
             hostId: profile.uid,
-            hostName: profile.fullName || 'Homeowner Host',
+            hostName: profile.fullName || providerName,
             address,
             chargerType,
-            powerKW,
-            tariffPerKWh,
+            vehicleTypes,
+            supportedVehicleCategories: vehicleTypes.slice(),
+            twoWheelerConnectors: twoWheelerConnectors.slice(),
+            fourWheelerConnectors: fourWheelerConnectors.slice(),
+            twoWheelerPricePerKWh,
+            fourWheelerPricePerKWh,
+            acDcClassification,
+            vehicleCompatibility,
+            vehicleType,
+            plugCount,
+            maxVehicles: plugCount,
+            photos: allPhotos,
+            stationPhotos,
+            installationPhotos,
+            connectorPhotos,
+            pricingModel: 'per_kwh',
+            tariffPerKWh: Number(tariffPerKWh.toFixed(2)),
             lat,
             lng,
             city: selectedLocation.city,
@@ -2163,6 +2724,7 @@
             postalCode: selectedLocation.postalCode,
             country: selectedLocation.country,
             osmId: selectedLocation.osmId,
+            operationalStatus: 'online',
             status: 'available',
             approvalStatus: 'PENDING_REVIEW',
             submittedAt: new Date().toISOString()
@@ -2181,164 +2743,174 @@
       }
     });
 
-    // 12. Render Weekly Charging Availability Schedule
-    const renderWeeklySchedule = () => {
-      const select = document.getElementById('schedule-charger-select');
-      const tbody = document.getElementById('schedule-table-body');
-      if (!select || !tbody) return;
+    const buildBlinkitToggleHTML = (s, attrName = 'data-toggle-online') => {
+      const isOnline = s.operationalStatus !== 'offline' && s.status !== 'offline';
+      const safeTitle = (s.title || s.providerName || 'Charging Station').replace(/"/g, '&quot;');
+      return `
+        <button
+          type="button"
+          role="switch"
+          aria-checked="${isOnline}"
+          aria-label="Toggle availability for ${safeTitle} (${isOnline ? 'ON' : 'OFF'})"
+          ${attrName}="${s.id}"
+          data-next-status="${isOnline ? 'offline' : 'online'}"
+          class="cs-blinkit-toggle ${isOnline ? 'is-on' : 'is-off'}"
+        >
+          <span class="cs-blinkit-toggle-label">${isOnline ? 'ON' : 'OFF'}</span>
+          <span class="cs-blinkit-toggle-knob"></span>
+        </button>
+      `;
+    };
 
+    const handleToggleStationAvailability = async (id, nextStatus, btnEl) => {
+      if (!id || (btnEl && btnEl.disabled)) return;
+      const labelEl = btnEl ? btnEl.querySelector('.cs-blinkit-toggle-label') : null;
+      const origLabel = labelEl ? labelEl.textContent : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.classList.add('is-loading');
+        if (labelEl) labelEl.textContent = '...';
+      }
+      try {
+        await dataStore.setChargerOperationalStatusAsync(id, nextStatus, profile.uid);
+        showToast(`Station is now ${nextStatus === 'online' ? 'ON (Visible to EV Owners)' : 'OFF (Hidden from EV Owners)'}.`, nextStatus === 'online' ? 'success' : 'info');
+      } catch (err) {
+        showToast(err.message || 'Could not update station status.', 'error');
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.classList.remove('is-loading');
+          if (labelEl) labelEl.textContent = origLabel;
+        }
+        renderAll();
+      }
+    };
+
+    // 12. Render Simple Online / Offline Availability Controls
+    const renderAvailabilityControls = () => {
+      const container = document.getElementById('host-availability-controls');
+      const headerToggleContainer = document.getElementById('host-availability-header-toggle');
       const stations = dataStore.getChargersByHost(profile.uid);
-      
+
+      if (headerToggleContainer) {
+        const anyOnline = stations.some(s => s.operationalStatus !== 'offline' && s.status !== 'offline');
+        headerToggleContainer.innerHTML = `
+          <button
+            type="button"
+            id="host-master-availability-toggle"
+            role="switch"
+            aria-checked="${anyOnline}"
+            aria-label="Toggle station availability (${anyOnline ? 'ON' : 'OFF'})"
+            class="cs-blinkit-toggle ${anyOnline ? 'is-on' : 'is-off'}"
+          >
+            <span class="cs-blinkit-toggle-label">${anyOnline ? 'ON' : 'OFF'}</span>
+            <span class="cs-blinkit-toggle-knob"></span>
+          </button>
+        `;
+        const masterBtn = document.getElementById('host-master-availability-toggle');
+        if (masterBtn) {
+          masterBtn.addEventListener('click', async () => {
+            if (stations.length === 0) {
+              showToast('Register a charging station below first to turn availability ON.', 'info');
+              return;
+            }
+            const nextStatus = anyOnline ? 'offline' : 'online';
+            if (stations.length === 1) {
+              await handleToggleStationAvailability(stations[0].id, nextStatus, masterBtn);
+              return;
+            }
+            if (masterBtn.disabled) return;
+            const labelEl = masterBtn.querySelector('.cs-blinkit-toggle-label');
+            const origLabel = labelEl ? labelEl.textContent : '';
+            masterBtn.disabled = true;
+            masterBtn.classList.add('is-loading');
+            if (labelEl) labelEl.textContent = '...';
+            try {
+              await Promise.all(
+                stations.map(s => dataStore.setChargerOperationalStatusAsync(s.id, nextStatus, profile.uid))
+              );
+              showToast(`All stations are now ${nextStatus === 'online' ? 'ON (Visible to EV Owners)' : 'OFF (Hidden from EV Owners)'}.`, nextStatus === 'online' ? 'success' : 'info');
+            } catch (err) {
+              showToast(err.message || 'Could not update station status.', 'error');
+            } finally {
+              masterBtn.disabled = false;
+              masterBtn.classList.remove('is-loading');
+              if (labelEl) labelEl.textContent = origLabel;
+              renderAll();
+            }
+          });
+        }
+      }
+
+      if (!container) return;
+
       if (stations.length === 0) {
-        select.innerHTML = '<option value="">No charging points added yet</option>';
-        select.disabled = true;
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="5" class="py-6 text-center text-xs text-outline">
-              No charging points available. Add a station below to configure its operational schedule.
-            </td>
-          </tr>
+        container.innerHTML = `
+          <div class="md:col-span-2 p-6 rounded-lg bg-surface-container border border-outline-variant/30 text-center text-xs text-outline">
+            No charging points registered yet. Add a charging point below to manage its ON/OFF availability.
+          </div>
         `;
         return;
       }
 
-      select.disabled = false;
-      select.innerHTML = stations.map(s => `
-        <option value="${s.id}" ${s.id === selectedChargerId ? 'selected' : ''}>
-          ${s.title} (${s.powerKW} kW - ${s.chargerType})
-        </option>
-      `).join('');
-
-      if (!selectedChargerId || !stations.some(s => s.id === selectedChargerId)) {
-        selectedChargerId = stations[0].id;
-        select.value = selectedChargerId;
-      }
-
-      const schedule = dataStore.getChargerSchedule(selectedChargerId);
-
-      tbody.innerHTML = DAYS_ORDER.map(day => {
-        const item = schedule[day.toLowerCase()] || schedule[day] || { available: true, start: '08:00', end: '22:00' };
+      container.innerHTML = stations.map(s => {
+        const isOnline = s.operationalStatus !== 'offline' && s.status !== 'offline';
         return `
-          <tr data-day="${day}" class="hover:bg-surface-container/50 transition-colors">
-            <td class="py-3 px-4 font-semibold text-on-surface">
-              ${day}
-            </td>
-            <td class="py-3 px-4 text-center">
-              <input type="checkbox" data-field="available" ${item.available ? 'checked' : ''} class="w-4 h-4 rounded text-primary bg-surface-container border-outline-variant/60 focus:ring-primary focus:ring-offset-surface-container-lowest cursor-pointer"/>
-            </td>
-            <td class="py-3 px-4">
-              <input type="time" data-field="start" value="${item.start}" class="px-2.5 py-1.5 rounded bg-surface-container border border-outline-variant/50 text-on-surface text-xs focus:border-primary focus:outline-none"/>
-            </td>
-            <td class="py-3 px-4">
-              <input type="time" data-field="end" value="${item.end}" class="px-2.5 py-1.5 rounded bg-surface-container border border-outline-variant/50 text-on-surface text-xs focus:border-primary focus:outline-none"/>
-            </td>
-            <td class="py-3 px-4 text-right">
-              <span data-status-preview="${day}" class="px-2 py-0.5 rounded text-[10px] font-semibold ${item.available ? 'bg-primary/15 text-primary border border-primary/30' : 'bg-surface-container-high text-outline'}">
-                ${item.available ? 'Available' : 'Restricted'}
-              </span>
-            </td>
-          </tr>
+          <div class="p-4 rounded-xl bg-surface-container border ${isOnline ? 'border-[#16A34A]/40' : 'border-outline-variant'} flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-[#16A34A]' : 'bg-outline'} shrink-0"></span>
+                <span class="font-headline font-bold text-sm text-on-surface truncate">${s.title || s.providerName}</span>
+              </div>
+              <div class="text-[11px] font-mono mt-1 ${isOnline ? 'text-[#16A34A]' : 'text-outline'}">
+                Availability: <strong>${isOnline ? 'ON (Online)' : 'OFF (Offline)'}</strong> • ${Number(s.tariffPerKWh) > 0 ? `₹${Number(s.tariffPerKWh).toFixed(2)}/kWh` : `₹${Number(s.hourlyFee || 0).toFixed(2)}/hr (Needs ₹/kWh)`}
+              </div>
+            </div>
+            ${buildBlinkitToggleHTML(s, 'data-toggle-online')}
+          </div>
         `;
       }).join('');
 
-      tbody.querySelectorAll('tr[data-day]').forEach(row => {
-        const day = row.getAttribute('data-day');
-        const chk = row.querySelector('[data-field="available"]');
-        const startInput = row.querySelector('[data-field="start"]');
-        const endInput = row.querySelector('[data-field="end"]');
-        const preview = row.querySelector(`[data-status-preview="${day}"]`);
-
-        chk?.addEventListener('change', () => {
-          if (chk.checked) {
-            preview.className = 'px-2 py-0.5 rounded text-[10px] font-semibold bg-primary/15 text-primary border border-primary/30';
-            preview.textContent = 'Available';
-            startInput.disabled = false;
-            endInput.disabled = false;
-          } else {
-            preview.className = 'px-2 py-0.5 rounded text-[10px] font-semibold bg-surface-container-high text-outline';
-            preview.textContent = 'Restricted';
-            startInput.disabled = true;
-            endInput.disabled = true;
-          }
+      container.querySelectorAll('[data-toggle-online]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-toggle-online');
+          const nextStatus = btn.getAttribute('data-next-status');
+          handleToggleStationAvailability(id, nextStatus, btn);
         });
       });
     };
 
-    const scheduleSelectEl = document.getElementById('schedule-charger-select');
-    scheduleSelectEl?.addEventListener('change', (e) => {
-      selectedChargerId = e.target.value;
-      renderWeeklySchedule();
-    });
-
-    const btnSaveSchedule = document.getElementById('btn-save-schedule');
-    btnSaveSchedule?.addEventListener('click', () => {
-      if (!selectedChargerId) {
-        showToast('Please add a charging point first.', 'warning');
-        return;
-      }
-
-      const rows = document.querySelectorAll('#schedule-table-body tr[data-day]');
-      const updatedSchedule = {};
-
-      for (const row of rows) {
-        const day = row.getAttribute('data-day');
-        const available = row.querySelector('[data-field="available"]').checked;
-        const start = row.querySelector('[data-field="start"]').value;
-        const end = row.querySelector('[data-field="end"]').value;
-
-        if (available) {
-          if (!start || !end) {
-            showToast(`Please specify both start and end time for ${day}.`, 'warning');
-            return;
-          }
-          if (end <= start) {
-            showToast(`Validation Error: End time must be later than start time for ${day}.`, 'error');
-            row.querySelector('[data-field="end"]').focus();
-            return;
-          }
-        }
-
-        updatedSchedule[day.toLowerCase()] = { available, start, end };
-      }
-
-      try {
-        dataStore.saveChargerSchedule(selectedChargerId, updatedSchedule, profile.uid);
-        showToast('Weekly Availability Schedule saved successfully!', 'success');
-      } catch (err) {
-        showToast(err.message || 'Failed to save schedule', 'error');
-      }
-    });
-
     // 13. Render All Dashboard Components
     const renderAll = () => {
-      // Dynamic Welcome Banner
+      // Dynamic Welcome Banner & Shared Profile Prefill
       const welcomeNameEl = document.getElementById('welcome-user-name');
-      const welcomeStatusBadge = document.getElementById('welcome-status-badge');
-      const welcomeStatusText = document.getElementById('welcome-status-text');
-
-      const currentName = profile.fullName || 'Demo Host';
+      const currentName = profile.fullName || (profile.email ? profile.email.split('@')[0] : 'Charging Provider');
       if (welcomeNameEl) welcomeNameEl.textContent = currentName;
 
       const titleInput = document.getElementById('new-charger-title');
       if (titleInput && !editingChargerId) {
-        titleInput.value = currentName;
+        titleInput.value = profile.fullName || currentName;
       }
 
+      const prefillNameEl = document.getElementById('prefill-summary-name');
+      const prefillEmailEl = document.getElementById('prefill-summary-email');
+      const prefillPhoneEl = document.getElementById('prefill-summary-phone');
+      if (prefillNameEl) prefillNameEl.textContent = profile.fullName || 'Not set (update profile)';
+      if (prefillEmailEl) prefillEmailEl.textContent = profile.email || '—';
+      if (prefillPhoneEl) prefillPhoneEl.textContent = profile.phone || 'Phone missing';
+
+      const usernameInput = document.getElementById('profile-username');
+      const dobInput = document.getElementById('profile-dob');
+      if (usernameInput) usernameInput.value = profile.username || (profile.email ? profile.email.split('@')[0] : '');
+      if (dobInput && profile.dob) dobInput.value = profile.dob;
+
       document.querySelectorAll('[data-user-name]').forEach(el => el.textContent = currentName);
-      document.querySelectorAll('[data-user-email]').forEach(el => el.textContent = profile.email || 'demo-host@example.invalid');
-      document.querySelectorAll('[data-user-id]').forEach(el => el.textContent = profile.uid ? profile.uid.substring(0, 10) : 'HOST');
+      document.querySelectorAll('[data-user-email]').forEach(el => el.textContent = profile.email || '—');
+      document.querySelectorAll('[data-user-id]').forEach(el => el.textContent = profile.uid ? profile.uid.substring(0, 10) : 'USER');
       document.querySelectorAll('[data-user-initials]').forEach(el => {
         const parts = currentName.trim().split(' ');
         el.textContent = parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : parts[0].substring(0, 2).toUpperCase();
       });
-
-      if (profile.status === 'pending') {
-        if (welcomeStatusBadge) welcomeStatusBadge.className = 'flex items-center gap-1.5 px-3 py-1 rounded-md bg-secondary/15 border border-secondary/40 text-secondary text-xs font-semibold';
-        if (welcomeStatusText) welcomeStatusText.textContent = 'Verification Pending';
-      } else {
-        if (welcomeStatusBadge) welcomeStatusBadge.className = 'flex items-center gap-1.5 px-3 py-1 rounded-md bg-primary/15 border border-primary/40 text-primary text-xs font-semibold';
-        if (welcomeStatusText) welcomeStatusText.textContent = 'Level 2 Verified Provider';
-      }
 
       // Render Stations List & Map Markers
       const stations = dataStore.getChargersByHost(profile.uid);
@@ -2368,13 +2940,18 @@
             const parts = s.address.split(',');
             const locality = parts.length > 1 ? parts.slice(0, 2).join(',') : s.address;
 
+            const priceLabel = (s.pricingModel === 'hourly' || Number(s.hourlyFee) > 0)
+              ? `&#8377;${Number(s.hourlyFee).toFixed(2)}/hr`
+              : `&#8377;${Number(s.tariffPerKWh || 0).toFixed(2)}/kWh`;
+            const vehicleLabel = s.vehicleType || (Array.isArray(s.vehicleTypes) ? s.vehicleTypes.join(' & ') : '2-Wheeler & 4-Wheeler');
+
             if (leafletMap && s.lat && s.lng) {
               const marker = L.marker([s.lat, s.lng], { title: s.title }).addTo(leafletMap);
               marker.bindPopup(`
                 <div class="text-xs">
                   <strong class="text-primary font-bold">${s.title}</strong><br/>
-                  <span>${s.powerKW} kW &bull; ${s.chargerType}</span><br/>
-                  <span class="text-secondary font-semibold">&#8377;${s.tariffPerKWh.toFixed(2)}/kWh</span><br/>
+                  <span>${vehicleLabel} &bull; ${s.chargerType}</span><br/>
+                  <span class="text-secondary font-semibold">${priceLabel}</span><br/>
                   <span class="text-outline font-mono text-[10px]">Lat: ${s.lat.toFixed(5)}, Lng: ${s.lng.toFixed(5)}</span>
                 </div>
               `);
@@ -2435,20 +3012,29 @@
 
                 ${rejectionBox}
 
-                <div class="grid grid-cols-3 gap-2 p-3 rounded-lg bg-surface-container border border-outline-variant/30 text-center text-xs">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 rounded-lg bg-surface-container border border-outline-variant/30 text-center text-xs">
                   <div>
-                    <span class="text-[10px] text-outline block">Power</span>
-                    <span class="font-bold text-on-surface mt-0.5 block font-mono">${s.powerKW} kW</span>
+                    <span class="text-[10px] text-outline block">Vehicle Type</span>
+                    <span class="font-bold text-on-surface mt-0.5 block truncate">${vehicleLabel}</span>
                   </div>
                   <div>
                     <span class="text-[10px] text-outline block">Port Type</span>
                     <span class="font-medium text-on-surface mt-0.5 block truncate">${s.chargerType}</span>
                   </div>
                   <div>
-                    <span class="text-[10px] text-outline block">Tariff</span>
-                    <span class="font-bold text-secondary mt-0.5 block font-mono">&#8377;${s.tariffPerKWh.toFixed(2)}/kWh</span>
+                    <span class="text-[10px] text-outline block">Available Plugs</span>
+                    <span class="font-bold text-on-surface mt-0.5 block font-mono">${s.plugCount || s.maxVehicles || 1}</span>
+                  </div>
+                  <div>
+                    <span class="text-[10px] text-outline block">${Number(s.tariffPerKWh) > 0 ? 'Charging Price' : 'Legacy Fee'}</span>
+                    <span class="font-bold text-secondary mt-0.5 block font-mono">${Number(s.tariffPerKWh) > 0 ? `₹${Number(s.tariffPerKWh).toFixed(2)}/kWh` : priceLabel}</span>
                   </div>
                 </div>
+                ${Array.isArray(s.photos) && s.photos.length > 0 ? `
+                  <div class="flex items-center gap-2 overflow-x-auto pt-1">
+                    ${s.photos.map(p => `<img src="${p.url || p.dataUrl || p}" alt="Station photo" class="w-16 h-12 rounded-md object-cover border border-outline-variant/40 shrink-0"/>`).join('')}
+                  </div>
+                ` : ''}
 
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline-variant/30 text-xs">
                   <div class="flex items-center gap-2">
@@ -2460,15 +3046,9 @@
                       <span class="material-symbols-outlined text-xs text-secondary">edit_location</span>
                       <span>Edit Location</span>
                     </button>
-                    <button data-set-avail="${s.id}" class="px-2.5 py-1 rounded bg-surface-container hover:bg-surface-container-high border border-outline-variant/40 text-on-surface flex items-center gap-1 text-[11px] transition-colors">
-                      <span class="material-symbols-outlined text-xs text-primary">calendar_month</span>
-                      <span>Availability</span>
-                    </button>
                   </div>
                   
-                  <button data-toggle-station="${s.id}" class="px-2.5 py-1 rounded text-[11px] font-medium border border-outline-variant/50 hover:border-primary text-on-surface transition-colors">
-                    ${s.status === 'available' ? 'Mark Busy' : 'Mark Available'}
-                  </button>
+                  ${buildBlinkitToggleHTML(s, 'data-toggle-station')}
                 </div>
               </div>
             `;
@@ -2489,9 +3069,15 @@
                 document.getElementById('btn-cancel-edit').classList.remove('hidden');
 
                 document.getElementById('new-charger-title').value = target.title || profile.fullName || 'Homeowner Provider';
-                document.getElementById('new-charger-type').value = target.chargerType;
-                document.getElementById('new-charger-power').value = target.powerKW;
-                document.getElementById('new-charger-tariff').value = target.tariffPerKWh;
+                setChargerTypeSafely(target);
+                const plugEl = document.getElementById('new-charger-plugs');
+                if (plugEl) plugEl.value = target.plugCount || target.maxVehicles || 1;
+                pendingStationPhotos = Array.isArray(target.photos) && target.photos.length > 0
+                  ? target.photos.slice()
+                  : (Array.isArray(target.stationPhotos) ? target.stationPhotos.slice() : []);
+                renderStationPhotosPreview();
+                const feeEl = document.getElementById('new-charger-tariff');
+                if (feeEl) feeEl.value = target.tariffPerKWh > 0 ? target.tariffPerKWh : '';
 
                 const addrData = {
                   address: target.address,
@@ -2522,9 +3108,15 @@
                 document.getElementById('btn-cancel-edit').classList.remove('hidden');
 
                 document.getElementById('new-charger-title').value = target.title;
-                document.getElementById('new-charger-type').value = target.chargerType;
-                document.getElementById('new-charger-power').value = target.powerKW;
-                document.getElementById('new-charger-tariff').value = target.tariffPerKWh;
+                setChargerTypeSafely(target);
+                const plugEl = document.getElementById('new-charger-plugs');
+                if (plugEl) plugEl.value = target.plugCount || target.maxVehicles || 1;
+                pendingStationPhotos = Array.isArray(target.photos) && target.photos.length > 0
+                  ? target.photos.slice()
+                  : (Array.isArray(target.stationPhotos) ? target.stationPhotos.slice() : []);
+                renderStationPhotosPreview();
+                const feeEl = document.getElementById('new-charger-tariff');
+                if (feeEl) feeEl.value = target.tariffPerKWh > 0 ? target.tariffPerKWh : '';
 
                 const addrData = {
                   address: target.address,
@@ -2561,27 +3153,11 @@
             });
           });
 
-          locContainer.querySelectorAll('[data-set-avail]').forEach(btn => {
-            btn.addEventListener('click', () => {
-              const id = btn.getAttribute('data-set-avail');
-              selectedChargerId = id;
-              const select = document.getElementById('schedule-charger-select');
-              if (select) select.value = id;
-              renderWeeklySchedule();
-              document.getElementById('overview')?.scrollIntoView({ behavior: 'smooth' });
-            });
-          });
-
           locContainer.querySelectorAll('[data-toggle-station]').forEach(btn => {
             btn.addEventListener('click', () => {
               const id = btn.getAttribute('data-toggle-station');
-              const target = stations.find(s => s.id === id);
-              if (target) {
-                const newStatus = target.status === 'available' ? 'busy' : 'available';
-                dataStore.updateCharger(id, { status: newStatus }, profile.uid);
-                showToast(`Station "${target.title}" status set to ${newStatus}.`, 'success');
-                renderAll();
-              }
+              const nextStatus = btn.getAttribute('data-next-status');
+              handleToggleStationAvailability(id, nextStatus, btn);
             });
           });
 
@@ -2607,7 +3183,7 @@
         }
       }
 
-      renderWeeklySchedule();
+      renderAvailabilityControls();
 
       // Render Booking Requests
       const bookings = dataStore.getBookingsByHost(profile.uid);
@@ -2642,7 +3218,8 @@
                     <span class="text-xs px-2.5 py-1 rounded bg-surface-container-high border border-outline-variant text-on-surface font-mono">
                       ${b.id}
                     </span>
-                    <span class="font-headline font-bold text-on-surface text-sm">${b.driverName}</span>
+                    <span class="font-headline font-bold text-on-surface text-sm">${b.driverName || 'EV Owner'}</span>
+                    ${b.driverPhone ? `<span class="text-[11px] font-mono text-on-surface-variant">${b.driverPhone}</span>` : ''}
                     <span class="px-2 py-0.5 rounded text-[11px] font-semibold uppercase ${
                       b.status === 'pending' ? 'bg-secondary/20 text-secondary border border-secondary/40' :
                       b.status === 'confirmed' ? 'bg-primary/20 text-primary border border-primary/40' :
@@ -2676,7 +3253,7 @@
                     <div>
                       <span class="text-outline block">Estimated Total</span>
                       <span class="text-secondary font-bold flex items-center gap-1 mt-0.5 font-mono text-sm">
-                        &#8377;${Number(b.totalAmount).toFixed(2)} (${b.estimatedUnits} kWh)
+                        &#8377;${Number(b.finalAmount || b.totalAmount || 0).toFixed(2)} (${(b.pricingModel === 'hourly' || Number(b.hourlyFee) > 0) ? `${b.actualDurationHours || b.durationHours || 1} hr${(b.actualDurationHours || b.durationHours || 1) == 1 ? '' : 's'} @ ₹${Number(b.hourlyFee).toFixed(0)}/hr` : `${b.actualUnits || b.estimatedUnits || 20} kWh`})
                       </span>
                     </div>
                   </div>
@@ -2698,7 +3275,7 @@
                       <span>Verify Driver OTP &amp; Start</span>
                     </button>
                   ` : b.status === 'active' ? `
-                    <button data-complete="${b.id}" class="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-semibold text-xs flex items-center gap-1.5 transition-all shadow-sm">
+                    <button data-complete="${b.id}" class="px-3.5 py-2 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] font-semibold text-xs flex items-center gap-1.5 transition-all shadow-sm">
                       <span class="material-symbols-outlined text-sm">power_off</span>
                       <span>Complete Session &amp; Bill</span>
                     </button>
@@ -2711,21 +3288,46 @@
           `).join('');
 
           reqContainer.querySelectorAll('[data-accept]').forEach(btn => {
-            btn.addEventListener('click', () => {
+            btn.addEventListener('click', async () => {
               const id = btn.getAttribute('data-accept');
-              dataStore.updateBookingStatus(id, 'confirmed');
-              showToast(`Booking ${id} Accepted! Confirmed to EV driver.`, 'success');
+              try {
+                const res = await fetch('/api/bookings/accept', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ bookingId: id, hostId: profile.uid })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Could not accept booking.');
+                const list = dataStore.getBookings();
+                const i = list.findIndex(x => x.id === id);
+                if (i !== -1 && data.booking) {
+                  list[i] = { ...list[i], ...data.booking };
+                  dataStore.saveItem('cs_bookings_registry_v2', list);
+                }
+                showToast(`Booking ${id} Accepted! OTP generated & driver notified.`, 'success');
+              } catch (err) {
+                dataStore.updateBookingStatus(id, 'confirmed');
+                showToast(`Booking ${id} Accepted! Confirmed to EV driver.`, 'success');
+              }
               renderAll();
             });
           });
 
           reqContainer.querySelectorAll('[data-decline]').forEach(btn => {
-            btn.addEventListener('click', () => {
+            btn.addEventListener('click', async () => {
               const id = btn.getAttribute('data-decline');
               const b = bookings.find(item => item.id === id);
               const reason = prompt(`Provide rejection reason for driver ${b?.driverName || ''}:`, 'Requested time slot is occupied by homeowner maintenance.');
               if (reason === null) return;
-              dataStore.updateBookingStatus(id, 'rejected', reason.trim() || 'Host unavailable during requested slot');
+              const cleanReason = reason.trim() || 'Host unavailable during requested slot';
+              try {
+                await fetch('/api/bookings/reject', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ bookingId: id, hostId: profile.uid, reason: cleanReason })
+                });
+              } catch (_) {}
+              dataStore.updateBookingStatus(id, 'rejected', cleanReason);
               showToast(`Booking ${id} Declined with notification sent to driver.`, 'info');
               renderAll();
             });
@@ -2735,16 +3337,16 @@
             btn.addEventListener('click', () => {
               const id = btn.getAttribute('data-verify-otp');
               const b = bookings.find(item => item.id === id);
-              const expectedOtp = b?.checkInOtp || '492815';
-              const entered = prompt(`Enter the 6-digit Check-In OTP provided by driver ${b?.driverName || ''}:`, expectedOtp);
-              if (!entered) return;
-              if (entered.trim() === expectedOtp || entered.trim().length === 6) {
-                dataStore.updateBookingStatus(id, 'active');
-                showToast(`Check-In OTP Verified! Charging session for ${id} is now LIVE.`, 'success');
-                renderAll();
-              } else {
-                showToast(`Incorrect Check-In OTP. Please verify with the driver.`, 'error');
-              }
+              const modal = document.getElementById('modal-otp-start');
+              if (!modal) return;
+              document.getElementById('otp-start-booking-id').value = id;
+              document.getElementById('otp-start-booking-label').textContent = id;
+              document.getElementById('otp-start-driver-name').textContent = b?.driverName || 'EV Driver';
+              document.getElementById('otp-start-code').value = '';
+              document.getElementById('otp-start-battery').value = b?.startBatteryPct ?? 30;
+              document.getElementById('otp-start-meter').value = b?.startMeterKWh ?? 0;
+              modal.classList.remove('hidden');
+              modal.classList.add('flex');
             });
           });
 
@@ -2752,29 +3354,127 @@
             btn.addEventListener('click', () => {
               const id = btn.getAttribute('data-complete');
               const b = bookings.find(item => item.id === id);
-              const est = b?.estimatedUnits || 20;
-              const actualUnitsStr = prompt(`Enter final metered energy dispensed in kWh (estimated: ${est} kWh):`, est.toString());
-              if (actualUnitsStr === null) return;
-              const actualUnits = parseFloat(actualUnitsStr) || est;
-
-              const allB = dataStore.getBookings();
-              const idx = allB.findIndex(item => item.id === id);
-              if (idx !== -1) {
-                const total = actualUnits * (Number(allB[idx].tariffPerKWh) || 12);
-                const platformFee = Math.round(total * 0.10 * 100) / 100;
-                const hostPayout = Math.round((total - platformFee) * 100) / 100;
-                allB[idx].status = 'completed';
-                allB[idx].actualUnits = actualUnits;
-                allB[idx].finalAmount = total;
-                allB[idx].platformFee = platformFee;
-                allB[idx].hostPayout = hostPayout;
-                allB[idx].updatedAt = new Date().toISOString();
-                dataStore._set(STORAGE_KEYS.BOOKINGS, allB);
-              }
-              showToast(`Charging Session Completed! ${actualUnits} kWh recorded. Net earnings ₹${(actualUnits * (Number(b?.tariffPerKWh) || 12) * 0.9).toFixed(2)} credited.`, 'success');
-              renderAll();
+              const modal = document.getElementById('modal-session-complete');
+              if (!modal) return;
+              document.getElementById('complete-booking-id').textContent = id;
+              document.getElementById('complete-driver-name').textContent = b?.driverName || 'EV Driver';
+              document.getElementById('complete-start-battery').value = b?.startBatteryPct ?? 30;
+              document.getElementById('complete-end-battery').value = b?.endBatteryPct ?? 60;
+              document.getElementById('complete-start-meter').value = b?.startMeterKWh ?? 0;
+              document.getElementById('complete-end-meter').value = b?.endMeterKWh ?? (Number(b?.startMeterKWh || 0) + Number(b?.estimatedUnits || 10));
+              modal.dataset.bookingId = id;
+              modal.dataset.ratePerKwh = Number(b?.tariffPerKWh || 18);
+              const updatePreview = () => {
+                const sM = parseFloat(document.getElementById('complete-start-meter').value) || 0;
+                const eM = parseFloat(document.getElementById('complete-end-meter').value) || 0;
+                const units = Math.max(0, eM - sM);
+                const rate = Number(modal.dataset.ratePerKwh || 18);
+                const gross = Math.round(units * rate);
+                const fee = Math.round(gross * 0.10);
+                const net = gross - fee;
+                document.getElementById('preview-metered-kwh').textContent = `${units.toFixed(2)} kWh`;
+                document.getElementById('preview-gross-amount').textContent = `₹${gross.toFixed(2)}`;
+                document.getElementById('preview-fee-amount').textContent = `-₹${fee.toFixed(2)}`;
+                document.getElementById('preview-net-amount').textContent = `₹${net.toFixed(2)}`;
+              };
+              ['complete-start-meter', 'complete-end-meter'].forEach(eid => {
+                const el = document.getElementById(eid);
+                if (el) el.oninput = updatePreview;
+              });
+              updatePreview();
+              modal.classList.remove('hidden');
+              modal.classList.add('flex');
             });
           });
+
+          if (!window._csSessionModalsBound) {
+            window._csSessionModalsBound = true;
+            document.getElementById('btn-cancel-otp-start')?.addEventListener('click', () => {
+              const m = document.getElementById('modal-otp-start');
+              m?.classList.add('hidden');
+              m?.classList.remove('flex');
+            });
+            document.getElementById('btn-confirm-otp-start')?.addEventListener('click', async () => {
+              const id = document.getElementById('otp-start-booking-id').value;
+              const otp = document.getElementById('otp-start-code').value.trim();
+              const startBatteryPct = parseFloat(document.getElementById('otp-start-battery').value);
+              const startMeterKWh = parseFloat(document.getElementById('otp-start-meter').value);
+              if (!otp || otp.length < 4) { showToast('Enter the 6-digit OTP from the driver.', 'error'); return; }
+              if (isNaN(startBatteryPct) || startBatteryPct < 0 || startBatteryPct > 100) { showToast('Enter valid start battery % (0-100).', 'error'); return; }
+              if (isNaN(startMeterKWh) || startMeterKWh < 0) { showToast('Enter valid start meter reading (kWh >= 0).', 'error'); return; }
+              try {
+                const res = await fetch('/api/bookings/verify-otp', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ bookingId: id, hostId: profile.uid, otp, startBatteryPct, startMeterKWh })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'OTP verification failed.');
+                const list = dataStore.getBookings();
+                const i = list.findIndex(x => x.id === id);
+                if (i !== -1 && data.booking) {
+                  list[i] = { ...list[i], ...data.booking };
+                  dataStore.saveItem('cs_bookings_registry_v2', list);
+                }
+                document.getElementById('modal-otp-start')?.classList.add('hidden');
+                document.getElementById('modal-otp-start')?.classList.remove('flex');
+                showToast(`OTP Verified! Session ${id} started.`, 'success');
+                renderAll();
+              } catch (err) {
+                showToast(err.message || 'OTP verification failed.', 'error');
+              }
+            });
+            document.getElementById('btn-cancel-complete-session')?.addEventListener('click', () => {
+              const m = document.getElementById('modal-session-complete');
+              m?.classList.add('hidden');
+              m?.classList.remove('flex');
+            });
+            document.getElementById('btn-confirm-complete-session')?.addEventListener('click', async () => {
+              const modal = document.getElementById('modal-session-complete');
+              const id = modal?.dataset.bookingId;
+              const startBatteryPct = parseFloat(document.getElementById('complete-start-battery').value);
+              const endBatteryPct = parseFloat(document.getElementById('complete-end-battery').value);
+              const startMeterKWh = parseFloat(document.getElementById('complete-start-meter').value);
+              const endMeterKWh = parseFloat(document.getElementById('complete-end-meter').value);
+              if (isNaN(startBatteryPct) || isNaN(endBatteryPct) || endBatteryPct < startBatteryPct || endBatteryPct > 100 || startBatteryPct < 0) {
+                showToast('Battery % must satisfy 0 <= Start <= End <= 100.', 'error');
+                return;
+              }
+              if (isNaN(startMeterKWh) || isNaN(endMeterKWh) || startMeterKWh < 0 || endMeterKWh < startMeterKWh) {
+                showToast('End meter reading must be >= start meter reading.', 'error');
+                return;
+              }
+              try {
+                const res = await fetch('/api/bookings/complete', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ bookingId: id, hostId: profile.uid, startBatteryPct, endBatteryPct, startMeterKWh, endMeterKWh })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Could not complete session.');
+                const list = dataStore.getBookings();
+                const i = list.findIndex(x => x.id === id);
+                if (i !== -1 && data.booking) {
+                  list[i] = { ...list[i], ...data.booking };
+                  dataStore.saveItem('cs_bookings_registry_v2', list);
+                }
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                showToast(`Invoice ${data.booking.invoiceId} generated: ${data.booking.actualUnits} kWh = ₹${data.booking.finalAmount}`, 'success');
+                renderAll();
+              } catch (err) {
+                try {
+                  const localRes = dataStore.completeChargingSession(id, { startBatteryPct, endBatteryPct, startMeterKWh, endMeterKWh }, profile.uid);
+                  modal.classList.add('hidden');
+                  modal.classList.remove('flex');
+                  showToast(`Invoice ${localRes.booking.invoiceId}: ${localRes.booking.actualUnits} kWh = ₹${localRes.booking.finalAmount}`, 'success');
+                  renderAll();
+                } catch (localErr) {
+                  showToast(localErr.message || err.message || 'Could not complete session.', 'error');
+                }
+              }
+            });
+          }
         }
       }
 
@@ -2835,12 +3535,12 @@
     formProfile?.addEventListener('submit', (e) => {
       e.preventDefault();
 
-      const newFullName = document.getElementById('profile-fullname').value.trim();
-      const newPhone = document.getElementById('profile-phone').value.trim();
-      const bankName = document.getElementById('settings-bank-name').value.trim();
-      const accountNumber = document.getElementById('settings-account-number').value.trim();
-      const ifsc = document.getElementById('settings-ifsc').value.trim().toUpperCase();
-      const upiId = document.getElementById('settings-upi-id').value.trim();
+      const newFullName = document.getElementById('profile-fullname')?.value.trim() || '';
+      const newPhone = document.getElementById('profile-phone')?.value.trim() || '';
+      const bankName = document.getElementById('settings-bank-name')?.value.trim() || '';
+      const accountNumber = document.getElementById('settings-account-number')?.value.trim() || '';
+      const ifsc = document.getElementById('settings-ifsc')?.value.trim().toUpperCase() || '';
+      const upiId = document.getElementById('settings-upi-id')?.value.trim() || '';
 
       if (!newFullName) {
         showToast('Full name is required.', 'warning');
@@ -2952,25 +3652,12 @@
     const navItems = {
       'overview': document.getElementById('nav-item-overview'),
       'booking-requests': document.getElementById('nav-item-bookings'),
-      'earnings': document.getElementById('nav-item-earnings'),
-      'profile': document.getElementById('nav-item-profile')
+      'earnings': document.getElementById('nav-item-earnings')
     };
 
-    const mobileToggleBtn = document.getElementById('mobile-nav-toggle');
-    const mobileNavDrawer = document.getElementById('mobile-nav-drawer');
-    mobileToggleBtn?.addEventListener('click', () => {
-      mobileNavDrawer?.classList.toggle('hidden');
-    });
-
-    document.querySelectorAll('.mobile-host-nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        mobileNavDrawer?.classList.add('hidden');
-      });
-    });
-
     function setActiveNav(activeKey) {
-      const desktopActive = 'px-3.5 py-2 rounded-lg text-xs flex items-center gap-2 transition-all select-none bg-surface-container-high text-primary border border-primary/40 font-headline font-semibold';
-      const desktopInactive = 'px-3.5 py-2 rounded-lg text-xs flex items-center gap-2 transition-all select-none text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-headline font-medium border border-transparent';
+      const desktopActive = 'px-3.5 py-2 rounded-lg text-xs flex items-center gap-2 transition-all select-none whitespace-nowrap bg-surface-container-high text-primary border border-primary/40 font-headline font-semibold';
+      const desktopInactive = 'px-3.5 py-2 rounded-lg text-xs flex items-center gap-2 transition-all select-none whitespace-nowrap text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-headline font-medium border border-transparent';
 
       Object.entries(navItems).forEach(([key, el]) => {
         if (!el) return;
@@ -2991,12 +3678,22 @@
         }
       });
 
+      const hostMenuBtn = document.getElementById('host-menu-btn');
+      if (hostMenuBtn) {
+        hostMenuBtn.className = `flex items-center justify-center w-10 h-10 rounded-full bg-surface-container hover:bg-surface-container-high border ${activeKey === 'profile' ? 'border-primary text-primary' : 'border-outline-variant/40 text-on-surface hover:text-primary'} transition-colors`;
+      }
+
       document.querySelectorAll('.mobile-host-nav-btn').forEach(btn => {
         const key = btn.getAttribute('data-mobile-nav');
-        if (key === activeKey) {
-          btn.className = 'mobile-host-nav-btn flex items-center justify-between px-3 py-2.5 rounded-lg text-xs bg-surface-container-high text-primary font-headline font-semibold';
-        } else {
-          btn.className = 'mobile-host-nav-btn flex items-center justify-between px-3 py-2.5 rounded-lg text-xs text-on-surface-variant hover:bg-surface-container font-headline font-medium';
+        const isActive = key === activeKey;
+        btn.className = `mobile-host-nav-btn relative flex-1 min-w-0 flex flex-col items-center justify-center py-2 px-1 transition-colors select-none ${isActive ? 'text-primary' : 'text-on-surface-variant hover:text-on-surface'}`;
+        let bar = btn.querySelector('.bg-primary.w-4');
+        if (isActive && !bar) {
+          bar = document.createElement('span');
+          bar.className = 'w-4 h-0.5 rounded-full bg-primary mt-0.5';
+          btn.appendChild(bar);
+        } else if (!isActive && bar) {
+          bar.remove();
         }
       });
     }
@@ -3014,6 +3711,7 @@
 
     const switchToEvOwner = (e) => {
       e.preventDefault();
+      try { localStorage.setItem('cs_last_dashboard', 'ev_owner'); } catch (err) {}
       const isFile = window.location.protocol === 'file:';
       window.location.href = isFile 
         ? '../../CAR OWNERS DASHBOARD/chargeshare_india_ev_owner_dashboard_overview/code.html' 
@@ -3024,7 +3722,35 @@
     document.getElementById('mobile-nav-ev-owner')?.addEventListener('click', switchToEvOwner);
 
     window.addEventListener('hashchange', handleHashNav);
-    window.addEventListener('load', handleHashNav);
+    window.addEventListener('load', () => {
+      handleHashNav();
+      if (profile && profile.uid) {
+        dataStore.syncHostBookingsFromServer(profile.uid);
+      }
+    });
+
+    // Live polling + tab focus sync so incoming EV Owner bookings appear immediately
+    const hostSyncPollId = setInterval(() => {
+      if (profile && profile.uid) {
+        dataStore.syncHostBookingsFromServer(profile.uid);
+      }
+    }, 8000);
+    window.addEventListener('beforeunload', () => clearInterval(hostSyncPollId));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && profile && profile.uid) {
+        dataStore.syncHostBookingsFromServer(profile.uid);
+      }
+    });
+    if (typeof BroadcastChannel !== 'undefined') {
+      try {
+        const hostBc = new BroadcastChannel('cs_data_sync_channel');
+        hostBc.onmessage = (ev) => {
+          if (profile && profile.uid) {
+            dataStore.syncHostBookingsFromServer(profile.uid);
+          }
+        };
+      } catch (e) {}
+    }
   
   </script>
 

@@ -182,8 +182,63 @@ class DataStore {
       throw new Error(`Invalid longitude: ${chargerData.lng}. Must be a valid number between -180 and 180.`);
     }
 
+    // Validate Vehicle Types (2-Wheeler / 4-Wheeler)
+    let vehicleTypes = ['2-Wheeler', '4-Wheeler'];
+    if (Array.isArray(chargerData.vehicleTypes)) {
+      if (chargerData.vehicleTypes.length === 0) {
+        throw new Error('Please select at least one supported vehicle type (2-Wheeler or 4-Wheeler).');
+      }
+      vehicleTypes = chargerData.vehicleTypes;
+    } else if (typeof chargerData.vehicleType === 'string' && chargerData.vehicleType.trim()) {
+      const vt = chargerData.vehicleType;
+      vehicleTypes = [];
+      if (vt.includes('2-Wheeler')) vehicleTypes.push('2-Wheeler');
+      if (vt.includes('4-Wheeler')) vehicleTypes.push('4-Wheeler');
+      if (vehicleTypes.length === 0) vehicleTypes = [vt.trim()];
+    }
+
+    // Validate Pricing Model (Authoritative fixed AC=₹18 / DC=₹25 when category connectors are set)
+    let pricingModel = 'per_kwh';
+    let hourlyFee = null;
+    let tariffPerKWh = null;
+    const c2w = Array.isArray(chargerData.twoWheelerConnectors) ? chargerData.twoWheelerConnectors.filter(Boolean) : [];
+    const c4w = Array.isArray(chargerData.fourWheelerConnectors) ? chargerData.fourWheelerConnectors.filter(Boolean) : [];
+    const fixedPriceFor = (conn) => {
+      const lower = String(conn || '').toLowerCase();
+      if (!lower) return null;
+      return (lower.includes('dc') || lower.includes('ccs') || lower.includes('chademo')) ? 25 : 18;
+    };
+    const twoWheelerPricePerKWh = c2w.length > 0 ? fixedPriceFor(c2w[0]) : null;
+    const fourWheelerPricePerKWh = c4w.length > 0 ? fixedPriceFor(c4w[0]) : null;
+
+    if (twoWheelerPricePerKWh !== null || fourWheelerPricePerKWh !== null) {
+      pricingModel = 'per_kwh';
+      tariffPerKWh = fourWheelerPricePerKWh || twoWheelerPricePerKWh;
+    } else if (chargerData.tariffPerKWh !== undefined && chargerData.tariffPerKWh !== null && chargerData.tariffPerKWh !== '') {
+      const rate = Number(chargerData.tariffPerKWh);
+      if (isNaN(rate) || rate <= 0) {
+        throw new Error('Charging price (₹/kWh) must be a valid positive amount greater than ₹0.');
+      }
+      pricingModel = 'per_kwh';
+      tariffPerKWh = Number(rate.toFixed(2));
+      if (chargerData.hourlyFee !== undefined && chargerData.hourlyFee !== null && chargerData.hourlyFee !== '') {
+        const hf = Number(chargerData.hourlyFee);
+        if (!isNaN(hf) && hf > 0) hourlyFee = Number(hf.toFixed(2));
+      }
+    } else if (chargerData.hourlyFee !== undefined && chargerData.hourlyFee !== null && chargerData.hourlyFee !== '') {
+      const fee = Number(chargerData.hourlyFee);
+      if (isNaN(fee) || fee <= 0) {
+        throw new Error('Hourly charging fee must be a valid positive amount greater than ₹0.');
+      }
+      pricingModel = 'hourly';
+      hourlyFee = Number(fee.toFixed(2));
+    } else {
+      throw new Error('Charging price (₹/kWh) is required and must be greater than ₹0.');
+    }
+
     const chargers = this.getChargers();
     const newId = `chg-${Date.now().toString(36)}-${Math.floor(Math.random() * 900 + 100)}`;
+    const opStatus = chargerData.operationalStatus === 'offline' || chargerData.status === 'offline' ? 'offline' : 'online';
     
     const newCharger = {
       id: newId,
@@ -202,13 +257,35 @@ class DataStore {
       osmId: chargerData.osmId || null,
       lat: Number(lat.toFixed(6)),
       lng: Number(lng.toFixed(6)),
-      powerKW: Number(chargerData.powerKW) || 7.4,
+      vehicleTypes: vehicleTypes,
+      supportedVehicleCategories: vehicleTypes.slice(),
+      vehicleType: vehicleTypes.join(' & '),
+      powerKW: chargerData.powerKW ? Number(chargerData.powerKW) : 7.4,
       feedType: chargerData.feedType || 'Single Phase 230V 32A',
       chargerType: chargerData.chargerType || 'Type 2 AC',
-      tariffPerKWh: Number(chargerData.tariffPerKWh) || 12.00,
+      twoWheelerConnectors: Array.isArray(chargerData.twoWheelerConnectors) ? chargerData.twoWheelerConnectors.slice() : [],
+      fourWheelerConnectors: Array.isArray(chargerData.fourWheelerConnectors) ? chargerData.fourWheelerConnectors.slice() : [],
+      acDcClassification: chargerData.acDcClassification || ((chargerData.chargerType || '').toLowerCase().includes('dc') ? 'DC' : 'AC'),
+      vehicleCompatibility: chargerData.vehicleCompatibility || {
+        categories: vehicleTypes.slice(),
+        twoWheelerConnectors: Array.isArray(chargerData.twoWheelerConnectors) ? chargerData.twoWheelerConnectors.slice() : [],
+        fourWheelerConnectors: Array.isArray(chargerData.fourWheelerConnectors) ? chargerData.fourWheelerConnectors.slice() : []
+      },
+      plugCount: Math.max(1, parseInt(chargerData.plugCount || chargerData.maxVehicles || 1, 10) || 1),
+      maxVehicles: Math.max(1, parseInt(chargerData.maxVehicles || chargerData.plugCount || 1, 10) || 1),
+      photos: Array.isArray(chargerData.photos) ? chargerData.photos : [],
+      stationPhotos: Array.isArray(chargerData.stationPhotos) ? chargerData.stationPhotos : [],
+      installationPhotos: Array.isArray(chargerData.installationPhotos) ? chargerData.installationPhotos : [],
+      connectorPhotos: Array.isArray(chargerData.connectorPhotos) ? chargerData.connectorPhotos : [],
+      pricingModel: pricingModel,
+      hourlyFee: hourlyFee,
+      tariffPerKWh: tariffPerKWh,
+      twoWheelerPricePerKWh: twoWheelerPricePerKWh,
+      fourWheelerPricePerKWh: fourWheelerPricePerKWh,
       parkingIncluded: chargerData.parkingIncluded !== false,
       solarBacked: Boolean(chargerData.solarBacked),
-      status: chargerData.status || 'available', // available | busy | offline
+      operationalStatus: opStatus, // online | offline
+      status: opStatus === 'offline' ? 'offline' : (chargerData.status || 'available'), // available | busy | offline
       approvalStatus: chargerData.approvalStatus || 'PENDING_REVIEW', // PENDING_REVIEW | APPROVED | REJECTED | PAUSED | SUSPENDED
       submittedAt: new Date().toISOString(),
       approvedAt: chargerData.approvalStatus === 'APPROVED' ? new Date().toISOString() : null,
@@ -258,10 +335,107 @@ class DataStore {
       updates.address = cleanAddress;
     }
 
+    if (updates.tariffPerKWh !== undefined && updates.tariffPerKWh !== null && updates.tariffPerKWh !== '') {
+      const rate = Number(updates.tariffPerKWh);
+      if (isNaN(rate) || rate <= 0) {
+        throw new Error('Charging price (₹/kWh) must be a valid positive amount greater than ₹0.');
+      }
+      updates.tariffPerKWh = Number(rate.toFixed(2));
+      updates.pricingModel = 'per_kwh';
+    } else if (updates.hourlyFee !== undefined) {
+      const fee = Number(updates.hourlyFee);
+      if (isNaN(fee) || fee <= 0) {
+        throw new Error('Hourly charging fee must be a valid positive amount greater than ₹0.');
+      }
+      updates.hourlyFee = Number(fee.toFixed(2));
+      updates.pricingModel = 'hourly';
+    }
+
+    if (Array.isArray(updates.vehicleTypes)) {
+      if (updates.vehicleTypes.length === 0) {
+        throw new Error('Please select at least one supported vehicle type.');
+      }
+      updates.vehicleType = updates.vehicleTypes.join(' & ');
+    }
+
     chargers[idx] = { ...chargers[idx], ...updates, updatedAt: new Date().toISOString() };
     this.saveItem(STORAGE_KEYS.CHARGERS, chargers);
     this.broadcast({ action: 'charger_updated', charger: chargers[idx] });
     return chargers[idx];
+  }
+
+  setChargerOperationalStatus(id, operationalStatus, hostId) {
+    const chargers = this.getChargers();
+    const idx = chargers.findIndex(c => c.id === id);
+    if (idx === -1) throw new Error('Charging station not found.');
+    if (hostId && chargers[idx].hostId !== hostId) {
+      throw new Error('Unauthorized: You cannot change the availability of another homeowner\'s charging point.');
+    }
+    const normalized = String(operationalStatus || '').toLowerCase();
+    if (normalized !== 'online' && normalized !== 'offline') {
+      throw new Error('Operational status must be either "online" or "offline".');
+    }
+
+    chargers[idx].operationalStatus = normalized;
+    chargers[idx].status = normalized === 'offline' ? 'offline' : 'available';
+    chargers[idx].updatedAt = new Date().toISOString();
+
+    this.saveItem(STORAGE_KEYS.CHARGERS, chargers);
+    this.broadcast({ action: 'charger_status_toggled', charger: chargers[idx] });
+    return chargers[idx];
+  }
+
+  async setChargerOperationalStatusAsync(id, operationalStatus, hostId) {
+    if (!this._pendingStatusOps) this._pendingStatusOps = new Set();
+    if (this._pendingStatusOps.has(id)) {
+      throw new Error('Status update already in progress for this station.');
+    }
+    this._pendingStatusOps.add(id);
+
+    const prevChargers = this.getChargers();
+    try {
+      let updated = this.setChargerOperationalStatus(id, operationalStatus, hostId);
+      if (typeof window !== 'undefined' && typeof fetch === 'function' && window.location.protocol.startsWith('http')) {
+        const statusRes = await fetch('/api/chargers/status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chargerId: id, operationalStatus, hostId })
+        });
+        if (statusRes.ok) {
+          const statusJson = await statusRes.json().catch(() => ({}));
+          if (statusJson && statusJson.charger) {
+            const current = this.getChargers();
+            const cIdx = current.findIndex(c => c.id === id);
+            if (cIdx !== -1) {
+              current[cIdx] = { ...current[cIdx], ...statusJson.charger };
+              this._setItem(STORAGE_KEYS.CHARGERS, current);
+              this.broadcast({ action: 'charger_status_toggled', charger: current[cIdx] });
+              updated = current[cIdx];
+            }
+          }
+        } else if (statusRes.status === 404) {
+          const res = await fetch('/api/db/sync', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ key: STORAGE_KEYS.CHARGERS, data: this.getChargers() })
+          });
+          if (!res.ok) {
+            throw new Error(`Database sync failed (HTTP ${res.status})`);
+          }
+        } else {
+          const errJson = await statusRes.json().catch(() => ({}));
+          throw new Error(errJson.error || `Database status update failed (HTTP ${statusRes.status})`);
+        }
+      }
+      return updated;
+    } catch (err) {
+      // Rollback local state on failure so UI never stays inconsistent with DB
+      this._setItem(STORAGE_KEYS.CHARGERS, prevChargers);
+      this.broadcast({ action: 'charger_status_rollback', id });
+      throw err;
+    } finally {
+      this._pendingStatusOps.delete(id);
+    }
   }
 
   deleteCharger(id, hostId) {
@@ -478,36 +652,127 @@ class DataStore {
     const bookings = this.getBookings();
     const newId = `BK-${Math.floor(1000 + Math.random() * 9000)}`;
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const station = bookingData.chargerId ? this.getChargerById(bookingData.chargerId) : null;
+
+    if (station && (station.approvalStatus === 'REJECTED' || station.operationalStatus === 'offline' || station.status === 'offline' || station.status === 'suspended')) {
+      throw new Error('This charging station is not currently eligible for booking.');
+    }
+
+    // Enforce slot capacity & prevent overlapping confirmed/active bookings
+    if (bookingData.chargerId && bookingData.date && bookingData.slot) {
+      const maxVehicles = Math.max(1, Number(station?.maxVehicles || 1));
+      const slotConflicts = bookings.filter(other =>
+        other.chargerId === bookingData.chargerId &&
+        other.date === bookingData.date &&
+        other.slot === bookingData.slot &&
+        (other.status === 'confirmed' || other.status === 'active')
+      );
+      if (slotConflicts.length >= maxVehicles) {
+        throw new Error(`Scheduling Conflict: Charging point is already at capacity (${maxVehicles}) on ${bookingData.date} for slot ${bookingData.slot}.`);
+      }
+    }
+
+    const isPerKWh = (station && Number(station.tariffPerKWh) > 0 && station.pricingModel !== 'hourly')
+      || (bookingData.pricingModel === 'per_kwh')
+      || (!bookingData.hourlyFee && Number(bookingData.tariffPerKWh) > 0);
+    const isHourly = !isPerKWh && ((station && (station.pricingModel === 'hourly' || Number(station.hourlyFee) > 0))
+      || bookingData.pricingModel === 'hourly'
+      || Number(bookingData.hourlyFee) > 0);
+
+    let pricingFields = {};
+    if (isHourly) {
+      const durationHours = Number(bookingData.durationHours);
+      if (isNaN(durationHours) || durationHours <= 0) {
+        throw new Error('Booking duration in hours must be greater than 0.');
+      }
+      const hourlyFee = station && Number(station.hourlyFee) > 0
+        ? Number(station.hourlyFee)
+        : Number(bookingData.hourlyFee);
+      if (isNaN(hourlyFee) || hourlyFee <= 0) {
+        throw new Error('Invalid hourly charging fee on station.');
+      }
+      const computedTotal = Number((hourlyFee * durationHours).toFixed(2));
+      pricingFields = {
+        pricingModel: 'hourly',
+        hourlyFee: hourlyFee, // Snapshot at booking creation
+        durationHours: durationHours,
+        totalAmount: computedTotal
+      };
+    } else {
+      const units = Number(bookingData.estimatedUnits) || 20;
+      const tariff = station && Number(station.tariffPerKWh) > 0
+        ? Number(station.tariffPerKWh)
+        : (Number(bookingData.tariffPerKWh) || 14.5);
+      pricingFields = {
+        pricingModel: 'per_kwh',
+        estimatedUnits: units,
+        tariffPerKWh: tariff,
+        totalAmount: Number((units * tariff).toFixed(2))
+      };
+    }
+
     const newBooking = {
+      ...bookingData,
       id: newId,
       status: 'pending', // Starts as pending host approval
       paymentStatus: 'pending',
       checkInOtp: otp,
       checkInVerified: false,
       createdAt: new Date().toISOString(),
-      estimatedUnits: Number(bookingData.estimatedUnits) || 20,
-      tariffPerKWh: Number(bookingData.tariffPerKWh) || 14.5,
-      totalAmount: Number(bookingData.totalAmount) || 290.0,
-      ...bookingData
+      ...pricingFields
     };
 
     bookings.unshift(newBooking);
     this.saveItem(STORAGE_KEYS.BOOKINGS, bookings);
 
     // In-app notification to host
+    const pricingSummary = newBooking.pricingModel === 'hourly'
+      ? `₹${Number(newBooking.hourlyFee || 0).toFixed(0)}/hr × ${newBooking.durationHours || 1}h = ₹${Number(newBooking.totalAmount || 0).toFixed(2)}`
+      : `Est. ₹${Number(newBooking.totalAmount || 0).toFixed(2)}`;
     if (newBooking.hostId) {
       this.createNotification({
         userId: newBooking.hostId,
-        title: 'New Booking Request',
-        message: `${newBooking.driverName || 'An EV driver'} requested a slot (${newBooking.slot || 'Custom'}) on ${newBooking.date || 'upcoming date'}.`,
+        title: `New Booking Request (${newId})`,
+        message: `${newBooking.driverName || 'EV Driver'} (${newBooking.driverVehicle || 'EV'}) requested ${newBooking.chargerTitle || 'your station'} on ${newBooking.date || 'upcoming date'} at ${newBooking.slot || 'Custom'} (${newBooking.durationHours || 1} hr • ${pricingSummary}).`,
         type: 'booking',
         link: '/homeowner#booking-requests',
-        meta: { bookingId: newId }
+        meta: {
+          bookingId: newId,
+          driverName: newBooking.driverName,
+          driverVehicle: newBooking.driverVehicle,
+          stationTitle: newBooking.chargerTitle,
+          date: newBooking.date,
+          slot: newBooking.slot,
+          durationHours: newBooking.durationHours,
+          hourlyFee: newBooking.hourlyFee,
+          totalAmount: newBooking.totalAmount
+        }
+      });
+      this._dispatchBookingEmail({
+        idempotencyKey: `${newId}_request`,
+        to: newBooking.hostEmail || `${newBooking.hostId}@chargeshare.local`,
+        subject: `[ChargeShare India] New Booking Request ${newId} — ${newBooking.chargerTitle || 'Charging Point'}`,
+        text: `Reservation ID: ${newId}\nEV Owner: ${newBooking.driverName || 'EV Driver'}\nVehicle: ${newBooking.driverVehicle || 'EV'}\nStation: ${newBooking.chargerTitle || 'Charging Point'}\nDate: ${newBooking.date}\nTime: ${newBooking.slot}\nDuration: ${newBooking.durationHours || 1} hr(s)\nRate & Total: ${pricingSummary}\nView Request: /homeowner#booking-requests`,
+        meta: { bookingId: newId, event: 'booking_requested' }
       });
     }
 
     this.broadcast({ action: 'booking_created', booking: newBooking });
     return newBooking;
+  }
+
+  _dispatchBookingEmail(payload) {
+    try {
+      if (typeof window !== 'undefined' && typeof fetch === 'function') {
+        fetch('/api/notifications/email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      }
+    } catch (_) {
+      // Email delivery failure must never undo a successfully saved booking
+    }
   }
 
   acceptBooking(bookingId, hostId) {
@@ -556,13 +821,23 @@ class DataStore {
 
     // Notify EV Owner
     if (b.driverId) {
+      const rateLine = b.pricingModel === 'hourly'
+        ? `${b.durationHours || 1} hr(s) @ ₹${Number(b.hourlyFee || 0).toFixed(0)}/hr (Total ₹${Number(b.totalAmount || 0).toFixed(2)})`
+        : `Est. Total ₹${Number(b.totalAmount || 0).toFixed(2)}`;
       this.createNotification({
         userId: b.driverId,
-        title: 'Booking Confirmed!',
-        message: `Your reservation at ${b.chargerTitle} on ${b.date} has been confirmed. Check-in OTP: ${b.checkInOtp}. Exact station address is now unlocked.`,
+        title: `Booking Confirmed (${b.id})`,
+        message: `Your reservation at ${b.chargerTitle} on ${b.date} (${b.slot}, ${rateLine}) is confirmed. Check-in OTP: ${b.checkInOtp}. Exact address is now unlocked.`,
         type: 'booking',
         link: '/ev-owner#bookings',
-        meta: { bookingId: b.id, otp: b.checkInOtp }
+        meta: { bookingId: b.id, otp: b.checkInOtp, durationHours: b.durationHours, hourlyFee: b.hourlyFee, totalAmount: b.totalAmount }
+      });
+      this._dispatchBookingEmail({
+        idempotencyKey: `${b.id}_confirmed`,
+        to: b.driverEmail || `${b.driverId}@chargeshare.local`,
+        subject: `[ChargeShare India] Reservation Confirmed ${b.id} — ${b.chargerTitle}`,
+        text: `Reservation ID: ${b.id}\nStation: ${b.chargerTitle}\nDate & Time: ${b.date} (${b.slot})\nPricing: ${rateLine}\nCheck-In OTP: ${b.checkInOtp}\nView Booking: /ev-owner#bookings`,
+        meta: { bookingId: b.id, event: 'booking_confirmed' }
       });
     }
 
@@ -597,11 +872,18 @@ class DataStore {
     if (b.driverId) {
       this.createNotification({
         userId: b.driverId,
-        title: 'Booking Request Declined',
-        message: `Your reservation request for ${b.chargerTitle} was declined: ${cleanReason}`,
+        title: `Booking Request Declined (${b.id})`,
+        message: `Your reservation request for ${b.chargerTitle} on ${b.date} (${b.slot}) was declined: ${cleanReason}`,
         type: 'booking',
         link: '/ev-owner#bookings',
         meta: { bookingId: b.id, reason: cleanReason }
+      });
+      this._dispatchBookingEmail({
+        idempotencyKey: `${b.id}_rejected`,
+        to: b.driverEmail || `${b.driverId}@chargeshare.local`,
+        subject: `[ChargeShare India] Reservation Declined ${b.id} — ${b.chargerTitle}`,
+        text: `Reservation ID: ${b.id}\nStation: ${b.chargerTitle}\nDate & Time: ${b.date} (${b.slot})\nReason: ${cleanReason}\nFind another station: /ev-owner#home`,
+        meta: { bookingId: b.id, event: 'booking_rejected' }
       });
     }
 
@@ -609,7 +891,80 @@ class DataStore {
     return b;
   }
 
-  startChargingSession(bookingId, hostId) {
+  getStationLiveAvailability(chargerId, nowMs = Date.now()) {
+    const station = this.getChargerById(chargerId);
+    if (!station) {
+      return { status: 'Temporarily Unavailable', isOccupied: false, bookableNow: false, bookableFuture: false, expectedFreeAt: null, remainingMinutes: null, nextAvailableSlot: null };
+    }
+    if (station.operationalStatus === 'offline' || station.status === 'offline') {
+      return { status: 'Offline', isOccupied: false, bookableNow: false, bookableFuture: false, expectedFreeAt: null, remainingMinutes: null, nextAvailableSlot: null };
+    }
+    if (station.approvalStatus !== 'APPROVED' || station.status === 'paused' || station.status === 'suspended') {
+      return { status: 'Temporarily Unavailable', isOccupied: false, bookableNow: false, bookableFuture: false, expectedFreeAt: null, remainingMinutes: null, nextAvailableSlot: null };
+    }
+
+    const maxVehicles = Math.max(1, Number(station.maxVehicles || 1));
+    const allBookings = this.getBookings().filter(b => b.chargerId === chargerId);
+    const activeSessions = allBookings.filter(b => b.status === 'active');
+    const confirmedBookings = allBookings.filter(b => b.status === 'confirmed');
+
+    if (activeSessions.length >= maxVehicles) {
+      let earliestEndMs = null;
+      activeSessions.forEach(s => {
+        let endMs = null;
+        if (s.expectedEndAt) {
+          const parsed = new Date(s.expectedEndAt).getTime();
+          if (!isNaN(parsed)) endMs = parsed;
+        } else if (s.sessionStartedAt && Number(s.durationHours) > 0) {
+          const startMs = new Date(s.sessionStartedAt).getTime();
+          if (!isNaN(startMs)) endMs = startMs + Number(s.durationHours) * 3600000;
+        }
+        if (endMs !== null && (earliestEndMs === null || endMs < earliestEndMs)) {
+          earliestEndMs = endMs;
+        }
+      });
+
+      const remainingMinutes = earliestEndMs !== null ? Math.max(0, Math.ceil((earliestEndMs - nowMs) / 60000)) : null;
+      const statusLabel = (remainingMinutes !== null && remainingMinutes <= 10) ? 'Finishing Soon' : 'Currently Charging';
+      const expectedFreeAt = earliestEndMs !== null ? new Date(earliestEndMs).toISOString() : null;
+
+      return {
+        status: statusLabel,
+        isOccupied: true,
+        bookableNow: false,
+        bookableFuture: true,
+        expectedFreeAt,
+        remainingMinutes,
+        nextAvailableSlot: expectedFreeAt
+      };
+    }
+
+    const todayStr = new Date(nowMs).toISOString().split('T')[0];
+    const todayConfirmed = confirmedBookings.filter(b => b.date === todayStr);
+    if (station.status === 'busy' || todayConfirmed.length >= maxVehicles) {
+      return {
+        status: 'Reserved',
+        isOccupied: true,
+        bookableNow: false,
+        bookableFuture: true,
+        expectedFreeAt: null,
+        remainingMinutes: null,
+        nextAvailableSlot: null
+      };
+    }
+
+    return {
+      status: 'Available',
+      isOccupied: false,
+      bookableNow: true,
+      bookableFuture: true,
+      expectedFreeAt: null,
+      remainingMinutes: 0,
+      nextAvailableSlot: new Date(nowMs).toISOString()
+    };
+  }
+
+  startChargingSession(bookingId, hostId, options = {}) {
     const bookings = this.getBookings();
     const idx = bookings.findIndex(b => b.id === bookingId);
     if (idx === -1) throw new Error('Booking not found.');
@@ -620,38 +975,164 @@ class DataStore {
       throw new Error(`Cannot start session for booking in "${b.status}" state. Must be confirmed.`);
     }
 
+    if (options.startMeterKWh !== undefined && options.startMeterKWh !== null) {
+      const startMeter = Number(options.startMeterKWh);
+      if (isNaN(startMeter) || startMeter < 0) {
+        throw new Error('Starting meter reading must be a non-negative number.');
+      }
+      b.startMeterKWh = startMeter;
+    }
+
+    const startedIso = new Date().toISOString();
     b.status = 'active';
-    b.sessionStartedAt = new Date().toISOString();
-    b.updatedAt = new Date().toISOString();
+    b.sessionStartedAt = startedIso;
+    if (options.expectedEndAt) {
+      b.expectedEndAt = options.expectedEndAt;
+    } else if (Number(b.durationHours) > 0) {
+      b.expectedEndAt = new Date(Date.now() + Number(b.durationHours) * 3600000).toISOString();
+    } else {
+      b.expectedEndAt = null;
+    }
+    b.updatedAt = startedIso;
 
     this.saveItem(STORAGE_KEYS.BOOKINGS, bookings);
     this.broadcast({ action: 'session_started', booking: b });
     return b;
   }
 
-  completeChargingSession(bookingId, actualUnits, hostId) {
+  extendChargingSession(bookingId, newExpectedEndAt, hostId) {
+    const bookings = this.getBookings();
+    const idx = bookings.findIndex(b => b.id === bookingId);
+    if (idx === -1) throw new Error('Booking not found.');
+    const b = bookings[idx];
+    if (hostId && b.hostId !== hostId) throw new Error('Unauthorized.');
+    if (b.status !== 'active') {
+      throw new Error('Only active charging sessions can be extended.');
+    }
+    const parsedEnd = new Date(newExpectedEndAt);
+    if (isNaN(parsedEnd.getTime())) {
+      throw new Error('Invalid expected end time.');
+    }
+    b.expectedEndAt = parsedEnd.toISOString();
+    b.updatedAt = new Date().toISOString();
+    this.saveItem(STORAGE_KEYS.BOOKINGS, bookings);
+
+    // Notify impacted confirmed upcoming reservations on same charger
+    bookings
+      .filter(other => other.id !== b.id && other.chargerId === b.chargerId && other.status === 'confirmed')
+      .forEach(other => {
+        if (other.driverId) {
+          this.createNotification({
+            userId: other.driverId,
+            title: `Session Extended at ${b.chargerTitle}`,
+            message: `Current session has been extended to ${parsedEnd.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}. Your reservation (${other.id}) may be delayed or eligible for rescheduling.`,
+            type: 'booking',
+            link: '/ev-owner#bookings',
+            meta: { bookingId: other.id, extendedTo: b.expectedEndAt }
+          });
+        }
+      });
+
+    this.broadcast({ action: 'session_extended', booking: b });
+    return b;
+  }
+
+  completeChargingSession(bookingId, actualUnitsOrDuration, hostId) {
     const bookings = this.getBookings();
     const idx = bookings.findIndex(b => b.id === bookingId);
     if (idx === -1) throw new Error('Booking not found.');
     const b = bookings[idx];
     if (hostId && b.hostId !== hostId) throw new Error('Unauthorized.');
 
+    if (b.status === 'completed' || b.invoiceId) {
+      throw new Error('Duplicate completion rejected: Session is already completed and invoiced.');
+    }
     if (b.status !== 'active' && b.status !== 'confirmed') {
       throw new Error(`Cannot complete session for booking in "${b.status}" state.`);
     }
 
-    const units = Number(actualUnits) > 0 ? Number(actualUnits) : (Number(b.estimatedUnits) || 15.0);
-    const tariff = Number(b.tariffPerKWh) || 14.5;
-    const grossAmount = Number((units * tariff).toFixed(2));
+    const station = b.chargerId ? this.getChargerById(b.chargerId) : null;
+    let grossAmount = 0;
+    let units = Number(b.estimatedUnits) || 0;
+    let durationHours = Number(b.durationHours) || 1;
+    let energyCharge = 0;
+    let reservationFee = 0;
+
+    if (actualUnitsOrDuration && typeof actualUnitsOrDuration === 'object') {
+      const startM = Number(actualUnitsOrDuration.startMeterKWh ?? b.startMeterKWh ?? 0);
+      const endM = Number(actualUnitsOrDuration.endMeterKWh);
+      if (isNaN(startM) || startM < 0 || isNaN(endM) || endM < 0) {
+        throw new Error('Meter readings must be valid non-negative numbers.');
+      }
+      if (endM < startM) {
+        throw new Error('Final meter reading cannot be less than starting meter reading (negative energy rejected).');
+      }
+      if (actualUnitsOrDuration.startBatteryPct !== undefined || actualUnitsOrDuration.endBatteryPct !== undefined) {
+        const sPct = Number(actualUnitsOrDuration.startBatteryPct ?? b.startBatteryPct);
+        const ePct = Number(actualUnitsOrDuration.endBatteryPct);
+        if (!Number.isFinite(sPct) || sPct < 0 || sPct > 100) {
+          throw new Error('Starting battery percentage must be between 0 and 100.');
+        }
+        if (!Number.isFinite(ePct) || ePct < sPct || ePct > 100) {
+          throw new Error('Ending battery percentage must be >= starting percentage and <= 100.');
+        }
+        b.startBatteryPct = sPct;
+        b.endBatteryPct = ePct;
+        let batKWh = Number(actualUnitsOrDuration.batteryKWh || b.vehicleBatteryKWh || 0);
+        if (!batKWh && b.driverId && typeof this.getVehicles === 'function') {
+          const vehs = this.getVehicles(b.driverId) || [];
+          const matched = vehs.find(v => v.id === b.vehicleId) || vehs.find(v => v.isPreferred) || vehs[0];
+          if (matched) batKWh = Number(matched.batteryKWh || 0);
+        }
+        if (batKWh > 0) {
+          b.vehicleBatteryKWh = batKWh;
+          b.batteryEnergyAddedKWh = Number(((batKWh * (ePct - sPct)) / 100).toFixed(2));
+        }
+      }
+      units = Number((endM - startM).toFixed(3));
+      const ratePerKWh = Number(actualUnitsOrDuration.tariffPerKWh || b.tariffPerKWh || station?.tariffPerKWh || 18);
+      if (isNaN(ratePerKWh) || ratePerKWh < 0) {
+        throw new Error('Invalid price per kWh.');
+      }
+      energyCharge = Number((units * ratePerKWh).toFixed(2));
+      reservationFee = Number(actualUnitsOrDuration.reservationFee || b.reservationFee || 0);
+      grossAmount = Number((energyCharge + reservationFee).toFixed(2));
+
+      b.startMeterKWh = startM;
+      b.endMeterKWh = endM;
+      b.actualUnits = units;
+      b.tariffPerKWh = ratePerKWh;
+      b.energyCharge = energyCharge;
+      b.reservationFee = reservationFee;
+      b.billingModel = 'energy_kwh';
+
+      if (b.batteryEnergyAddedKWh !== undefined && b.batteryEnergyAddedKWh !== null && units > 0) {
+        b.discrepancyKWh = Number(Math.abs(units - b.batteryEnergyAddedKWh).toFixed(2));
+        b.discrepancyFlagged = b.discrepancyKWh > Math.max(3, b.batteryEnergyAddedKWh * 0.35);
+      }
+    } else if (b.pricingModel === 'hourly' || Number(b.hourlyFee) > 0) {
+      durationHours = Number(actualUnitsOrDuration) > 0 ? Number(actualUnitsOrDuration) : (Number(b.durationHours) || 1);
+      grossAmount = Number((Number(b.hourlyFee) * durationHours).toFixed(2));
+      b.actualDurationHours = durationHours;
+    } else {
+      units = Number(actualUnitsOrDuration) > 0 ? Number(actualUnitsOrDuration) : (Number(b.estimatedUnits) || 15.0);
+      const tariff = Number(b.tariffPerKWh) || 14.5;
+      energyCharge = Number((units * tariff).toFixed(2));
+      grossAmount = energyCharge;
+      b.actualUnits = units;
+      b.energyCharge = energyCharge;
+    }
+
     const platformFee = Number((grossAmount * 0.10).toFixed(2)); // 10% platform facilitation fee
     const netEarnings = Number((grossAmount - platformFee).toFixed(2));
 
     b.status = 'completed';
-    b.actualUnits = units;
     b.finalAmount = grossAmount;
     b.platformFee = platformFee;
     b.hostPayout = netEarnings;
     b.netEarnings = netEarnings;
+    b.invoiceId = b.invoiceId || `INV-${String(b.id || 'BK').replace(/^BK-/, '')}-${Date.now().toString().slice(-4)}`;
+    b.paymentStatus = b.paymentStatus || 'Simulated / Settled';
     b.completedAt = new Date().toISOString();
     b.updatedAt = new Date().toISOString();
 
@@ -671,7 +1152,15 @@ class DataStore {
       date: b.date || now.toISOString().split('T')[0],
       time: now.toTimeString().split(' ')[0],
       timestamp: now.toISOString(),
+      pricingModel: b.billingModel || b.pricingModel || 'energy_kwh',
+      hourlyFee: b.hourlyFee || null,
+      durationHours: durationHours,
+      startMeterKWh: b.startMeterKWh ?? null,
+      endMeterKWh: b.endMeterKWh ?? null,
       energyKWh: units,
+      tariffPerKWh: b.tariffPerKWh || null,
+      energyCharge: energyCharge,
+      reservationFee: reservationFee,
       grossAmount: grossAmount,
       platformFee: platformFee,
       adjustments: 0.00,
@@ -1431,6 +1920,20 @@ class DataStore {
       return { compatible: true, reason: 'Standard compatibility assumed', warning: null };
     }
 
+    // Check Vehicle Category (2-Wheeler / 4-Wheeler) if specified on both
+    const vCategory = typeof vehicle === 'object' ? (vehicle.vehicleType || vehicle.category || null) : null;
+    const cCategories = typeof charger === 'object' && Array.isArray(charger.vehicleTypes) ? charger.vehicleTypes : null;
+    if (vCategory && cCategories && cCategories.length > 0) {
+      const catMatch = cCategories.some(cat => cat.toLowerCase() === vCategory.toLowerCase());
+      if (!catMatch) {
+        return {
+          compatible: false,
+          reason: `Vehicle Type Mismatch: Station supports ${cCategories.join(' & ')}, selected vehicle is ${vCategory}`,
+          warning: null
+        };
+      }
+    }
+
     const chargerType = typeof charger === 'string' ? charger.toLowerCase() : (charger.chargerType || '').toLowerCase();
     const vConnectors = typeof vehicle === 'string'
       ? [vehicle.toLowerCase()]
@@ -1503,8 +2006,49 @@ class DataStore {
 
   saveItem(key, value) {
     this._setItem(key, value);
+    this._syncKeyToMongo(key, value);
+  }
+
+  _syncKeyToMongo(key, value) {
+    try {
+      if (typeof window !== 'undefined' && typeof fetch === 'function') {
+        fetch('/api/db/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key, data: value })
+        }).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  async hydrateFromMongo() {
+    try {
+      if (typeof window === 'undefined' || typeof fetch !== 'function') return false;
+      const res = await fetch('/api/db/state');
+      if (!res.ok) return false;
+      const payload = await res.json();
+      if (!payload || !payload.connected || !payload.collections) return false;
+
+      let updated = false;
+      for (const [k, val] of Object.entries(payload.collections)) {
+        const hasData = Array.isArray(val) ? val.length > 0 : (val && typeof val === 'object' && Object.keys(val).length > 0);
+        if (hasData) {
+          this._setItem(k, val);
+          updated = true;
+        }
+      }
+      if (updated) {
+        this.broadcast({ action: 'mongo_hydrated' });
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 }
 
 export const dataStore = new DataStore();
+if (typeof window !== 'undefined') {
+  dataStore.hydrateFromMongo();
+}
 export default dataStore;

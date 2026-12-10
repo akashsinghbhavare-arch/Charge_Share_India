@@ -149,12 +149,12 @@ runTest('Multi-EV Fleet CRUD and Preferred Vehicle toggle', () => {
 // -------------------------------------------------------------
 // TEST GROUP 3: NAVBAR CONSISTENCY & INVITATION BANNER
 // -------------------------------------------------------------
-runTest('EV Owner navbar includes Homeowner link and Station Rental Banner', () => {
+runTest('EV Owner navbar includes ShareMy Charger link and removes Become a Provider banner', () => {
   const navbarJs = readFileSync(join(process.cwd(), 'js', 'ev-owner-navbar.js'), 'utf8');
   assert(navbarJs.includes("id: 'homeowner'"), 'EV Owner navbar must include Homeowner route');
   assert(navbarJs.includes('/homeowner'), 'Homeowner navbar link must route to /homeowner');
-  assert(navbarJs.includes('Want to provide your station for rent?'), 'Must render station rental invitation banner');
-  assert(navbarJs.includes('Become a Charging Provider'), 'Must include Become a Charging Provider action');
+  assert(navbarJs.includes('ShareMy Charger'), 'Must display ShareMy Charger navigation');
+  assert(!navbarJs.includes('Become a Charging Provider'), 'Must remove Become a Charging Provider button');
 });
 
 runTest('Homeowner dashboard includes EV Owner link without logout', () => {

@@ -2,6 +2,8 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const url = require('url');
+const mongoDb = require('./js/db-mongo');
+const vehicleResearch = require('./js/vehicle-research');
 
 const PORT = process.env.PORT || 3000;
 const ROOT_DIR = path.resolve(__dirname);
@@ -55,7 +57,7 @@ const ROUTE_ALIASES = {
 
 const server = http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, HEAD, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', '*');
 
   if (req.method === 'OPTIONS') {
@@ -65,7 +67,7 @@ const server = http.createServer((req, res) => {
   }
 
   try {
-    const parsedUrl = url.parse(req.url);
+    const parsedUrl = url.parse(req.url, true);
     let pathname = decodeURIComponent(parsedUrl.pathname);
 
     // Remove trailing slash if not root
@@ -76,6 +78,450 @@ const server = http.createServer((req, res) => {
     // Default to index.html if root requested
     if (pathname === '/' || pathname === '') {
       pathname = '/index.html';
+    }
+
+    // API Route: MongoDB Health, State & Collection Sync
+    if (pathname === '/api/db/health' && req.method === 'GET') {
+      mongoDb.getHealth().then(status => {
+        res.writeHead(status.connected ? 200 : 503, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify(status));
+      }).catch(err => {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ connected: false, error: err.message }));
+      });
+      return;
+    }
+
+    if (pathname === '/api/db/state' && req.method === 'GET') {
+      mongoDb.getAllState().then(state => {
+        res.writeHead(state.connected ? 200 : 503, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify(state));
+      }).catch(err => {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ connected: false, error: err.message }));
+      });
+      return;
+    }
+
+    if (pathname === '/api/db/sync' && req.method === 'POST') {
+      let body = '';
+      req.on('data', chunk => {
+        body += chunk;
+        if (body.length > 2 * 1024 * 1024) req.destroy();
+      });
+      req.on('end', () => {
+        try {
+          const { key, data } = JSON.parse(body || '{}');
+          if (!key) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'Storage key is required.' }));
+            return;
+          }
+          mongoDb.syncCollectionKey(key, data).then(result => {
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify(result));
+          }).catch(err => {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ synced: false, error: err.message }));
+          });
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Invalid JSON payload' }));
+        }
+      });
+      return;
+    }
+
+    if (pathname === '/api/chargers/public' && req.method === 'GET') {
+      const qObj = parsedUrl.query || {};
+      mongoDb.getPublicApprovedChargers({
+        excludeHostId: qObj.excludeHostId,
+        q: qObj.q,
+        vehicleType: qObj.vehicleType,
+        connector: qObj.connector,
+        type: qObj.type,
+        minPower: qObj.minPower,
+        lat: qObj.lat,
+        lng: qObj.lng,
+        radiusKm: qObj.radiusKm,
+        sort: qObj.sort
+      }).then(result => {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: true, ...result }));
+      }).catch(err => {
+        res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, error: err.message, chargers: [] }));
+      });
+      return;
+    }
+
+    if (pathname === '/api/chargers/status' && req.method === 'POST') {
+      let body = '';
+      req.on('data', chunk => {
+        body += chunk;
+        if (body.length > 65536) req.destroy();
+      });
+      req.on('end', () => {
+        try {
+          const { chargerId, operationalStatus, hostId } = JSON.parse(body || '{}');
+          if (!chargerId || !operationalStatus) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'chargerId and operationalStatus are required.' }));
+            return;
+          }
+          mongoDb.updateChargerStatus(chargerId, operationalStatus, hostId).then(charger => {
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ ok: true, charger }));
+          }).catch(err => {
+            res.writeHead(err.statusCode || 400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: err.message }));
+          });
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Invalid JSON payload' }));
+        }
+      });
+      return;
+    }
+
+    if (pathname === '/api/bookings/host' && req.method === 'GET') {
+      const hostId = parsedUrl.query?.hostId;
+      mongoDb.getHostBookings(hostId).then(result => {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: true, ...result }));
+      }).catch(err => {
+        res.writeHead(err.statusCode || 400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: err.message, bookings: [] }));
+      });
+      return;
+    }
+
+    if (pathname === '/api/bookings/driver' && req.method === 'GET') {
+      const userId = parsedUrl.query?.userId;
+      mongoDb.getDriverBookings(userId).then(result => {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: true, ...result }));
+      }).catch(err => {
+        res.writeHead(err.statusCode || 400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: err.message, bookings: [] }));
+      });
+      return;
+    }
+
+    if (pathname === '/api/bookings' && req.method === 'POST') {
+      let body = '';
+      req.on('data', chunk => {
+        body += chunk;
+        if (body.length > 256 * 1024) req.destroy();
+      });
+      req.on('end', () => {
+        try {
+          const bookingData = JSON.parse(body || '{}');
+          mongoDb.createProtectedBooking(bookingData).then(booking => {
+            res.writeHead(201, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ ok: true, booking }));
+          }).catch(err => {
+            res.writeHead(err.statusCode || 400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: err.message }));
+          });
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Invalid JSON payload' }));
+        }
+      });
+      return;
+    }
+
+    if (pathname === '/api/bookings/accept' && req.method === 'POST') {
+      let body = '';
+      req.on('data', chunk => {
+        body += chunk;
+        if (body.length > 65536) req.destroy();
+      });
+      req.on('end', () => {
+        try {
+          const { bookingId, hostId } = JSON.parse(body || '{}');
+          if (!bookingId) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'bookingId is required.' }));
+            return;
+          }
+          mongoDb.acceptOrRejectBooking({ bookingId, hostId, action: 'accept' }).then(booking => {
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ ok: true, booking }));
+          }).catch(err => {
+            res.writeHead(err.statusCode || 400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: err.message }));
+          });
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'Invalid JSON payload' }));
+        }
+      });
+      return;
+    }
+
+    if (pathname === '/api/bookings/reject' && req.method === 'POST') {
+      let body = '';
+      req.on('data', chunk => {
+        body += chunk;
+        if (body.length > 65536) req.destroy();
+      });
+      req.on('end', () => {
+        try {
+          const { bookingId, hostId, reason } = JSON.parse(body || '{}');
+          if (!bookingId) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'bookingId is required.' }));
+            return;
+          }
+          mongoDb.acceptOrRejectBooking({ bookingId, hostId, action: 'reject', reason }).then(booking => {
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ ok: true, booking }));
+          }).catch(err => {
+            res.writeHead(err.statusCode || 400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: err.message }));
+          });
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'Invalid JSON payload' }));
+        }
+      });
+      return;
+    }
+
+    if (pathname === '/api/bookings/arrival' && req.method === 'POST') {
+      let body = '';
+      req.on('data', chunk => {
+        body += chunk;
+        if (body.length > 65536) req.destroy();
+      });
+      req.on('end', () => {
+        try {
+          const payload = JSON.parse(body || '{}');
+          if (!payload.bookingId) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'bookingId is required.' }));
+            return;
+          }
+          mongoDb.confirmBookingArrival(payload).then(result => {
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ ok: true, ...result }));
+          }).catch(err => {
+            res.writeHead(err.statusCode || 400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: err.message }));
+          });
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'Invalid JSON payload' }));
+        }
+      });
+      return;
+    }
+
+    if (pathname === '/api/bookings/verify-otp' && req.method === 'POST') {
+      let body = '';
+      req.on('data', chunk => {
+        body += chunk;
+        if (body.length > 65536) req.destroy();
+      });
+      req.on('end', () => {
+        try {
+          const payload = JSON.parse(body || '{}');
+          if (!payload.bookingId) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'bookingId is required.' }));
+            return;
+          }
+          mongoDb.verifyBookingOtpAndStart(payload).then(booking => {
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ ok: true, booking }));
+          }).catch(err => {
+            res.writeHead(err.statusCode || 400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: err.message }));
+          });
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'Invalid JSON payload' }));
+        }
+      });
+      return;
+    }
+
+    if (pathname === '/api/bookings/complete' && req.method === 'POST') {
+      let body = '';
+      req.on('data', chunk => {
+        body += chunk;
+        if (body.length > 65536) req.destroy();
+      });
+      req.on('end', () => {
+        try {
+          const payload = JSON.parse(body || '{}');
+          if (!payload.bookingId) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'bookingId is required.' }));
+            return;
+          }
+          mongoDb.completeChargingSessionWithInvoice(payload).then(booking => {
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ ok: true, booking }));
+          }).catch(err => {
+            res.writeHead(err.statusCode || 400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: err.message }));
+          });
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'Invalid JSON payload' }));
+        }
+      });
+      return;
+    }
+
+    // API Route: Automatic EV Battery Capacity Research & Verification
+    if (pathname === '/api/vehicles/research' && req.method === 'POST') {
+      const clientIp = req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown';
+      const rl = vehicleResearch.checkRateLimit(clientIp);
+      if (!rl.allowed) {
+        res.writeHead(429, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Retry-After': String(rl.retryAfterSec || 60)
+        });
+        res.end(JSON.stringify({ ok: false, error: 'Too many vehicle research requests. Please wait a moment and try again.' }));
+        return;
+      }
+
+      let body = '';
+      req.on('data', chunk => {
+        body += chunk;
+        if (body.length > 32 * 1024) req.destroy();
+      });
+      req.on('end', () => {
+        try {
+          const payload = JSON.parse(body || '{}');
+          vehicleResearch.researchVehicleBatteryCapacity({
+            company: payload.company,
+            model: payload.model,
+            forceRefresh: Boolean(payload.forceRefresh)
+          }).then(result => {
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify(result));
+          }).catch(err => {
+            const status = err.statusCode || 502;
+            const safeMsg = status === 400
+              ? err.message
+              : 'Unable to complete battery capacity verification right now. Please try again.';
+            res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ ok: false, error: safeMsg }));
+          });
+        } catch (_) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ ok: false, error: 'Invalid JSON payload' }));
+        }
+      });
+      return;
+    }
+
+    // API Route: Persistent Charging Station Photo Upload
+    if (pathname === '/api/uploads/station-photos' && req.method === 'POST') {
+      let body = '';
+      req.on('data', chunk => {
+        body += chunk;
+        if (body.length > 28 * 1024 * 1024) req.destroy();
+      });
+      req.on('end', () => {
+        try {
+          const payload = JSON.parse(body || '{}');
+          const safeSegment = (s) => String(s || '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 64);
+          const hostId = safeSegment(payload.hostId);
+          const stationId = safeSegment(payload.stationId || ('chg-' + Date.now().toString(36)));
+          const files = Array.isArray(payload.files) ? payload.files : [];
+
+          if (!hostId) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ ok: false, error: 'hostId is required.' }));
+            return;
+          }
+          if (files.length === 0 || files.length > 5) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ ok: false, error: 'Upload between 1 and 5 photographs.' }));
+            return;
+          }
+
+          const uploadDir = path.join(ROOT_DIR, 'data', 'uploads', 'stations', hostId, stationId);
+          fs.mkdirSync(uploadDir, { recursive: true });
+
+          const MIME_EXT = { 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+          const savedPhotos = [];
+
+          for (let i = 0; i < files.length; i++) {
+            const f = files[i] || {};
+            const dataUrl = String(f.dataUrl || '');
+            const match = dataUrl.match(/^data:(image\/(?:jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=]+)$/i);
+            if (!match) {
+              res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+              res.end(JSON.stringify({ ok: false, error: `Invalid image format for file ${f.name || i + 1}. Only JPG, PNG, and WebP are allowed.` }));
+              return;
+            }
+            const mime = match[1].toLowerCase();
+            const buf = Buffer.from(match[2], 'base64');
+            if (buf.length === 0 || buf.length > 5 * 1024 * 1024) {
+              res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+              res.end(JSON.stringify({ ok: false, error: `File ${f.name || i + 1} exceeds 5 MB limit.` }));
+              return;
+            }
+            const ext = MIME_EXT[mime] || 'jpg';
+            const photoId = `pho-${Date.now().toString(36)}-${i + 1}-${Math.floor(Math.random() * 900 + 100)}`;
+            const fileName = `${photoId}.${ext}`;
+            fs.writeFileSync(path.join(uploadDir, fileName), buf);
+
+            const publicUrl = `/uploads/stations/${hostId}/${stationId}/${fileName}`;
+            savedPhotos.push({
+              id: photoId,
+              name: String(f.name || fileName).slice(0, 120),
+              type: mime,
+              url: publicUrl,
+              storagePath: `stations/${hostId}/${stationId}/${fileName}`,
+              hostId,
+              stationId,
+              uploadedAt: new Date().toISOString()
+            });
+          }
+
+          res.writeHead(201, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ ok: true, photos: savedPhotos }));
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ ok: false, error: 'Failed to process photo upload.' }));
+        }
+      });
+      return;
+    }
+
+    // Serve Uploaded Charging Station Photographs
+    if (pathname.startsWith('/uploads/stations/') && req.method === 'GET') {
+      const relSubPath = pathname.replace(/^\/uploads\/stations\//, '');
+      const uploadsRoot = path.resolve(ROOT_DIR, 'data', 'uploads', 'stations');
+      const targetFile = path.resolve(uploadsRoot, relSubPath);
+      if (!targetFile.startsWith(uploadsRoot + path.sep) || !fs.existsSync(targetFile)) {
+        res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: 'Photo not found' }));
+        return;
+      }
+      const ext = path.extname(targetFile).toLowerCase();
+      const mime = MIME_TYPES[ext] || 'image/jpeg';
+      fs.readFile(targetFile, (err, content) => {
+        if (err) {
+          res.writeHead(500);
+          res.end('Read error');
+          return;
+        }
+        res.writeHead(200, {
+          'Content-Type': mime,
+          'Cache-Control': 'public, max-age=86400'
+        });
+        res.end(content);
+      });
+      return;
     }
 
     // API Route: Map Infrastructure Configuration
@@ -119,6 +565,65 @@ const server = http.createServer((req, res) => {
           }
         ]
       }));
+      return;
+    }
+
+    // API Route: Transactional Email Notification Dispatch (with idempotency & outbox tracking)
+    if (pathname === '/api/notifications/email' && req.method === 'POST') {
+      let body = '';
+      req.on('data', chunk => {
+        body += chunk;
+        if (body.length > 65536) req.destroy();
+      });
+      req.on('end', () => {
+        try {
+          const payload = JSON.parse(body || '{}');
+          const { idempotencyKey, to, subject, text, meta } = payload;
+          if (!to || !subject || !text) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'Fields "to", "subject", and "text" are required.' }));
+            return;
+          }
+
+          const outboxDir = path.join(ROOT_DIR, 'data');
+          const outboxPath = path.join(outboxDir, 'email-outbox.json');
+          if (!fs.existsSync(outboxDir)) fs.mkdirSync(outboxDir, { recursive: true });
+
+          let outbox = [];
+          try {
+            if (fs.existsSync(outboxPath)) {
+              outbox = JSON.parse(fs.readFileSync(outboxPath, 'utf8') || '[]');
+            }
+          } catch (_) { outbox = []; }
+
+          if (idempotencyKey && outbox.some(item => item.idempotencyKey === idempotencyKey)) {
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ status: 'deduplicated', idempotencyKey }));
+            return;
+          }
+
+          const entry = {
+            id: `eml-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+            idempotencyKey: idempotencyKey || null,
+            to,
+            subject,
+            text,
+            meta: meta || {},
+            deliveryStatus: process.env.SMTP_HOST ? 'queued_smtp' : 'logged_local_outbox',
+            attempts: 1,
+            createdAt: new Date().toISOString()
+          };
+          outbox.unshift(entry);
+          if (outbox.length > 200) outbox.length = 200;
+          fs.writeFileSync(outboxPath, JSON.stringify(outbox, null, 2));
+
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ status: 'ok', emailId: entry.id, deliveryStatus: entry.deliveryStatus }));
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Invalid JSON payload' }));
+        }
+      });
       return;
     }
 
@@ -196,8 +701,8 @@ const server = http.createServer((req, res) => {
   <title>404 - Page Not Found | ChargeShare India</title>
   <style>
     body {
-      background-color: #0b0f11;
-      color: #f0f3f1;
+      background-color: #FFFFFF;
+      color: #171717;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
       flex-direction: column;
@@ -210,41 +715,41 @@ const server = http.createServer((req, res) => {
       text-align: center;
     }
     .card {
-      background: #172124;
-      border: 1px solid #2a3d42;
+      background: #FAFAFA;
+      border: 1px solid #E5E5E5;
       border-radius: 12px;
       padding: 2.5rem;
       max-width: 520px;
       width: 100%;
       box-shadow: 0 8px 32px rgba(0,0,0,0.4);
     }
-    h1 { color: #00d6c5; margin-top: 0; font-size: 2rem; }
-    p { color: #a1aaa9; font-size: 0.95rem; line-height: 1.5; }
+    h1 { color: #171717; margin-top: 0; font-size: 2rem; }
+    p { color: #666666; font-size: 0.95rem; line-height: 1.5; }
     .links { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.5rem; }
     a.btn {
       display: block;
       padding: 0.75rem 1.25rem;
       border-radius: 8px;
-      background: #00d6c5;
-      color: #080b0d;
+      background: #171717;
+      color: #FFFFFF;
       text-decoration: none;
       font-weight: 600;
       font-size: 0.9rem;
       transition: all 0.2s;
     }
-    a.btn:hover { background: #52fae8; }
+    a.btn:hover { background: #333333; }
     a.btn-secondary {
-      background: #1d2a2e;
-      color: #f0f3f1;
-      border: 1px solid #2a3d42;
+      background: #F5F5F5;
+      color: #171717;
+      border: 1px solid #E5E5E5;
     }
-    a.btn-secondary:hover { background: #24353a; color: #00d6c5; }
+    a.btn-secondary:hover { background: #EDEDED; color: #171717; }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>404 — Page Not Found</h1>
-    <p>The requested path <code style="color:#d7a45b;">${pathname}</code> was not found.</p>
+    <p>The requested path <code style="color:#0070F3;">${pathname}</code> was not found.</p>
     <div class="links">
       <a class="btn" href="/login.html">Go to User Login</a>
       <a class="btn btn-secondary" href="/register.html">Create New Account</a>
@@ -273,4 +778,5 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`ChargeShare India server is running at http://localhost:${PORT}`);
   console.log(`Document Root: ${ROOT_DIR}`);
+  mongoDb.connectMongo().catch(() => {});
 });

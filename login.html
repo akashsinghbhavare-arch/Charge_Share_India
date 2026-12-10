@@ -25,14 +25,14 @@
         extend: {
           colors: {
             brand: {
-              bg: '#080B0D',
-              surface: '#172124',
-              tealDark: '#123A39',
-              primary: '#00D6C5',
-              gold: '#D7A45B',
-              border: '#78878A',
-              text: '#F0F3F1',
-              muted: '#A1AAA9',
+              bg: '#FFFFFF',
+              surface: '#FAFAFA',
+              tealDark: '#FAFAFA',
+              primary: '#171717',
+              gold: '#0070F3',
+              border: '#E5E5E5',
+              text: '#171717',
+              muted: '#666666',
               danger: '#FF6B6B'
             }
           },
@@ -46,8 +46,8 @@
   </script>
   <style>
     body {
-      background-color: #080B0D;
-      color: #F0F3F1;
+      background-color: #FFFFFF;
+      color: #171717;
       font-family: 'Inter', sans-serif;
     }
   </style>
@@ -159,7 +159,7 @@
 
         <!-- Submit Button -->
         <button type="submit" id="submit-btn"
-          class="w-full py-2.5 px-4 rounded-lg bg-brand-primary text-brand-bg font-headline font-semibold text-sm hover:bg-brand-primary/90 transition-all flex items-center justify-center gap-2 shadow-[0_0_16px_rgba(0,214,197,0.2)] active:scale-[0.99] mt-2">
+          class="w-full py-2.5 px-4 rounded-lg bg-brand-primary text-brand-bg font-headline font-semibold text-sm hover:bg-brand-primary/90 transition-all flex items-center justify-center gap-2 shadow-[0_0_16px_rgba(0,0,0,0.08)] active:scale-[0.99] mt-2">
           <span>Sign In to Account</span>
           <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </button>
@@ -169,8 +169,9 @@
       <!-- Account Switcher / Registration Prompt -->
       <div class="mt-6 pt-5 border-t border-brand-border/20 text-center">
         <p class="text-xs text-brand-muted">
-          New to ChargeShare India? 
-          <a href="register.html" class="text-brand-primary font-semibold hover:underline">Create a ChargeShare Account</a>
+          New to ChargeShare India?
+          <a href="register.html" class="text-brand-primary font-semibold hover:underline">Create a ChargeShare
+            Account</a>
         </p>
       </div>
 
@@ -265,18 +266,18 @@
 
         try {
           const SEED_ACCOUNTS = {
-            'demo-driver@example.invalid': { uid: 'cs-usr-1029', fullName: 'Demo EV Driver', role: 'ev_owner', password: 'DemoDriverOnly!' },
-            'demo-host@example.invalid': { uid: 'cs-host-4091', fullName: 'Demo Host', role: 'homeowner', password: 'DemoHostOnly!' },
-            'demo-pending-host@example.invalid': { uid: 'cs-host-8812', fullName: 'Demo Pending Host', role: 'homeowner', password: 'DemoHostOnly!' },
-            'demo-admin@example.invalid': { uid: 'cs-adm-001', fullName: 'Demo Administrator', role: 'super_admin', password: 'DemoAdminOnly!' },
-            'demo-staff-admin@example.invalid': { uid: 'cs-adm-004', fullName: 'Demo Staff Admin', role: 'staff_admin', password: 'DemoStaffOnly!' }
+            'driver@chargeshare.in': { uid: 'cs-usr-1029', fullName: 'Rohan Sharma', role: 'ev_owner', password: 'Driver@2026!' },
+            'host.verified@chargeshare.in': { uid: 'cs-host-4091', fullName: 'Rajesh Verma', role: 'homeowner', password: 'Host@2026!' },
+            'host.pending@chargeshare.in': { uid: 'cs-host-8812', fullName: 'Anand Kulkarni', role: 'homeowner', password: 'Host@2026!' },
+            'superadmin@chargeshare.in': { uid: 'cs-adm-001', fullName: 'Vikramaditya Roy', role: 'super_admin', password: 'SuperAdmin@2026!' },
+            'staffadmin@chargeshare.in': { uid: 'cs-adm-004', fullName: 'Pooja Menon', role: 'staff_admin', password: 'StaffAdmin@2026!' }
           };
 
           const isFile = window.location.protocol === 'file:';
           let profile = null;
 
           // Check if admin credentials entered on main user login - strictly reject
-          if (email === 'demo-admin@example.invalid' || email === 'demo-staff-admin@example.invalid') {
+          if (email === 'superadmin@chargeshare.in' || email === 'staffadmin@chargeshare.in') {
             throw new Error('Administrator credentials must use the separate Admin Portal. Please visit /admin/login.html.');
           } else if (window._authService) {
             try {

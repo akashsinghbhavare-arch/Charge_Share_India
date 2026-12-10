@@ -16,29 +16,29 @@ export const showToast = (message, type = 'info', duration = 4000) => {
   const toast = document.createElement('div');
   toast.className = 'pointer-events-auto flex items-start gap-3 p-4 rounded-lg border text-sm font-body shadow-xl transition-all duration-300 transform translate-y-2 opacity-0';
 
-  let borderClass = 'border-[#78878A]/40 bg-[#172124] text-[#F0F3F1]';
+  let borderClass = 'border-[#888888]/40 bg-[#FAFAFA] text-[#171717]';
   let iconName = 'info';
-  let iconColor = 'text-[#00D6C5]';
+  let iconColor = 'text-[#171717]';
 
   if (type === 'success') {
-    borderClass = 'border-[#00D6C5]/60 bg-[#123A39] text-[#F0F3F1]';
+    borderClass = 'border-[#171717]/60 bg-[#FAFAFA] text-[#171717]';
     iconName = 'check-circle-2';
-    iconColor = 'text-[#00D6C5]';
+    iconColor = 'text-[#171717]';
   } else if (type === 'error') {
-    borderClass = 'border-[#FF6B6B]/60 bg-[#172124] text-[#F0F3F1]';
+    borderClass = 'border-[#FF6B6B]/60 bg-[#FAFAFA] text-[#171717]';
     iconName = 'alert-triangle';
     iconColor = 'text-[#FF6B6B]';
   } else if (type === 'warning') {
-    borderClass = 'border-[#D7A45B]/60 bg-[#172124] text-[#F0F3F1]';
+    borderClass = 'border-[#0070F3]/60 bg-[#FAFAFA] text-[#171717]';
     iconName = 'alert-circle';
-    iconColor = 'text-[#D7A45B]';
+    iconColor = 'text-[#0070F3]';
   }
 
   toast.className += ` ${borderClass}`;
   toast.innerHTML = `
     <i data-lucide="${iconName}" class="${iconColor} w-5 h-5 shrink-0 mt-0.5"></i>
     <div class="flex-1 text-xs sm:text-sm leading-relaxed">${message}</div>
-    <button class="text-[#A1AAA9] hover:text-[#F0F3F1] text-xs font-mono ml-1" onclick="this.parentElement.remove()">✕</button>
+    <button class="text-[#666666] hover:text-[#171717] text-xs font-mono ml-1" onclick="this.parentElement.remove()">✕</button>
   `;
 
   container.appendChild(toast);
@@ -74,8 +74,8 @@ export const setupPasswordToggle = (toggleBtnId, passwordInputId) => {
     passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
     
     toggleBtn.innerHTML = isPassword 
-      ? '<i data-lucide="eye-off" class="w-4 h-4 text-[#A1AAA9] hover:text-[#00D6C5]"></i>'
-      : '<i data-lucide="eye" class="w-4 h-4 text-[#A1AAA9] hover:text-[#00D6C5]"></i>';
+      ? '<i data-lucide="eye-off" class="w-4 h-4 text-[#666666] hover:text-[#171717]"></i>'
+      : '<i data-lucide="eye" class="w-4 h-4 text-[#666666] hover:text-[#171717]"></i>';
       
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons({ root: toggleBtn });

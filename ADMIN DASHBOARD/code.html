@@ -19,27 +19,27 @@
       theme: {
         extend: {
           colors: {
-            background:    '#071518',
-            surface:       '#071518',
-            'surface-container-lowest': '#031013',
-            'surface-container-low':    '#101e20',
-            'surface-container':        '#142224',
-            'surface-container-high':   '#1e2c2f',
-            'surface-container-highest':'#29373a',
-            primary:       '#47f3e1',
-            'primary-container': '#00d6c5',
-            'on-primary':  '#003732',
-            'on-primary-container': '#005850',
-            secondary:     '#a6cecc',
-            tertiary:      '#ffd49c',
-            'tertiary-container': '#ebb66b',
-            outline:       '#849491',
-            'outline-variant': '#3b4a47',
-            'on-surface':  '#d6e5e8',
-            'on-surface-variant': '#bacac6',
-            error:         '#ffb4ab',
-            'error-container': '#93000a',
-            'on-error-container': '#ffdad6',
+            background:    '#FFFFFF',
+            surface:       '#FFFFFF',
+            'surface-container-lowest': '#FFFFFF',
+            'surface-container-low':    '#FAFAFA',
+            'surface-container':        '#FAFAFA',
+            'surface-container-high':   '#F5F5F5',
+            'surface-container-highest':'#EDEDED',
+            primary:       '#171717',
+            'primary-container': '#171717',
+            'on-primary':  '#FFFFFF',
+            'on-primary-container': '#FFFFFF',
+            secondary:     '#666666',
+            tertiary:      '#0070F3',
+            'tertiary-container': '#0070F3',
+            outline:       '#888888',
+            'outline-variant': '#E5E5E5',
+            'on-surface':  '#171717',
+            'on-surface-variant': '#666666',
+            error:         '#DC2626',
+            'error-container': '#FEF2F2',
+            'on-error-container': '#DC2626',
           },
           fontFamily: {
             headline: ['Space Grotesk', 'sans-serif'],
@@ -54,8 +54,8 @@
   <style>
     * { box-sizing: border-box; }
     body {
-      background-color: #071518;
-      color: #d6e5e8;
+      background-color: #FFFFFF;
+      color: #171717;
       font-family: 'Hanken Grotesk', sans-serif;
     }
     .material-symbols-outlined {
@@ -65,34 +65,34 @@
       line-height: 1;
     }
     ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: #031013; }
-    ::-webkit-scrollbar-thumb { background: #1e2c2f; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3b4a47; }
+    ::-webkit-scrollbar-track { background: #FFFFFF; }
+    ::-webkit-scrollbar-thumb { background: #F5F5F5; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #E5E5E5; }
 
     /* Sidebar nav active state */
     .nav-item.active {
-      color: #47f3e1;
+      color: #171717;
       background-color: rgba(0, 214, 197, 0.12);
-      border-left: 2px solid #47f3e1;
+      border-left: 2px solid #171717;
     }
     .nav-item {
       border-left: 2px solid transparent;
     }
 
     /* Status badge helpers */
-    .badge-approved { background: rgba(71,243,225,0.15); color: #47f3e1; border: 1px solid rgba(71,243,225,0.4); }
-    .badge-pending  { background: rgba(255,212,156,0.15); color: #ffd49c; border: 1px solid rgba(255,212,156,0.4); }
-    .badge-rejected { background: rgba(255,180,171,0.15); color: #ffb4ab; border: 1px solid rgba(255,180,171,0.4); }
-    .badge-active   { background: rgba(71,243,225,0.12); color: #47f3e1; border: 1px solid rgba(71,243,225,0.3); }
-    .badge-suspended{ background: rgba(255,180,171,0.12); color: #ffb4ab; border: 1px solid rgba(255,180,171,0.3); }
-    .badge-completed{ background: rgba(166,206,204,0.12); color: #a6cecc; border: 1px solid rgba(166,206,204,0.3); }
-    .badge-cancelled{ background: rgba(132,148,145,0.12); color: #849491; border: 1px solid rgba(132,148,145,0.3); }
-    .badge-resubmitted { background: rgba(235,182,107,0.12); color: #ebb66b; border: 1px solid rgba(235,182,107,0.3); }
+    .badge-approved { background: rgba(0,0,0,0.06); color: #171717; border: 1px solid rgba(71,243,225,0.4); }
+    .badge-pending  { background: rgba(255,212,156,0.15); color: #0070F3; border: 1px solid rgba(255,212,156,0.4); }
+    .badge-rejected { background: rgba(255,180,171,0.15); color: #DC2626; border: 1px solid rgba(255,180,171,0.4); }
+    .badge-active   { background: rgba(71,243,225,0.12); color: #171717; border: 1px solid rgba(71,243,225,0.3); }
+    .badge-suspended{ background: rgba(255,180,171,0.12); color: #DC2626; border: 1px solid rgba(255,180,171,0.3); }
+    .badge-completed{ background: rgba(166,206,204,0.12); color: #666666; border: 1px solid rgba(166,206,204,0.3); }
+    .badge-cancelled{ background: rgba(132,148,145,0.12); color: #888888; border: 1px solid rgba(132,148,145,0.3); }
+    .badge-resubmitted { background: rgba(235,182,107,0.12); color: #0070F3; border: 1px solid rgba(235,182,107,0.3); }
 
     /* Table styles */
     .admin-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    .admin-table thead { background: #101e20; }
-    .admin-table thead th { padding: 10px 12px; text-align: left; color: #849491; font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid rgba(59,74,71,0.5); white-space: nowrap; }
+    .admin-table thead { background: #FAFAFA; }
+    .admin-table thead th { padding: 10px 12px; text-align: left; color: #888888; font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid rgba(59,74,71,0.5); white-space: nowrap; }
     .admin-table tbody tr { border-bottom: 1px solid rgba(59,74,71,0.3); transition: background 0.15s; }
     .admin-table tbody tr:hover { background: rgba(20,34,36,0.6); }
     .admin-table tbody td { padding: 10px 12px; vertical-align: middle; }
@@ -103,14 +103,14 @@
 
     /* Tab pills */
     .tab-pill { cursor: pointer; padding: 6px 14px; border-radius: 6px; font-size: 12px; font-family: 'JetBrains Mono', monospace; transition: all 0.15s; border: 1px solid transparent; }
-    .tab-pill.active { background: rgba(71,243,225,0.12); color: #47f3e1; border-color: rgba(71,243,225,0.4); }
-    .tab-pill:not(.active) { color: #849491; }
-    .tab-pill:not(.active):hover { color: #d6e5e8; background: rgba(255,255,255,0.05); }
+    .tab-pill.active { background: rgba(71,243,225,0.12); color: #171717; border-color: rgba(71,243,225,0.4); }
+    .tab-pill:not(.active) { color: #888888; }
+    .tab-pill:not(.active):hover { color: #171717; background: rgba(255,255,255,0.05); }
 
     /* Modal overlay */
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-overlay.open { display: flex; }
-    .modal-box { background: #101e20; border: 1px solid rgba(59,74,71,0.5); border-radius: 12px; max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+    .modal-box { background: #FAFAFA; border: 1px solid rgba(59,74,71,0.5); border-radius: 12px; max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
 
     /* Section sub-tab content */
     .subtab-content { display: none; }
@@ -123,13 +123,13 @@
     #toast-notification {
       position: fixed; bottom: 24px; right: 24px; z-index: 100;
       padding: 12px 20px; border-radius: 8px; font-size: 13px;
-      background: #142224; border: 1px solid rgba(71,243,225,0.4); color: #47f3e1;
+      background: #FAFAFA; border: 1px solid rgba(71,243,225,0.4); color: #171717;
       box-shadow: 0 8px 24px rgba(0,0,0,0.5);
       transform: translateY(80px); opacity: 0; transition: all 0.3s;
       max-width: 360px;
     }
     #toast-notification.show { transform: translateY(0); opacity: 1; }
-    #toast-notification.error { border-color: rgba(255,180,171,0.5); color: #ffb4ab; }
+    #toast-notification.error { border-color: rgba(255,180,171,0.5); color: #DC2626; }
   </style>
 </head>
 <body>
@@ -150,7 +150,7 @@
       <!-- Brand -->
       <div class="px-2 pt-1 pb-3 border-b border-outline-variant/20">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-surface-container-highest border border-primary/40 flex items-center justify-center shadow-[0_0_12px_rgba(71,243,225,0.15)]">
+          <div class="w-8 h-8 rounded-lg bg-surface-container-highest border border-primary/40 flex items-center justify-center shadow-[0_0_12px_rgba(0,0,0,0.06)]">
             <span class="material-symbols-outlined text-primary" style="font-size:18px">bolt</span>
           </div>
           <div>
@@ -253,7 +253,7 @@
       <div class="flex items-center gap-3">
         <!-- Live Sync Pill -->
         <div class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container border border-outline-variant/30 text-[11px] font-mono text-on-surface-variant">
-          <span class="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_6px_#47f3e1]"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_6px_#171717]"></span>
           <span>Live Sync Active</span>
         </div>
 

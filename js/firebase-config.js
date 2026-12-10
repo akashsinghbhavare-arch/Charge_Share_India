@@ -35,7 +35,7 @@ let isMock = FORCE_DEMO_SANDBOX;
 export const initFirebase = async () => {
   if (isMock) {
     console.info("%c[ChargeShare India Auth]%c Running in Secure Sandbox Verification Mode (Local Database Active). To connect to live Firebase, update credentials in /js/firebase-config.js.", 
-      "color: #00D6C5; font-weight: bold;", "color: #A1AAA9;");
+      "color: #171717; font-weight: bold;", "color: #666666;");
     return { app: null, auth: null, db: null, isMock: true };
   }
 

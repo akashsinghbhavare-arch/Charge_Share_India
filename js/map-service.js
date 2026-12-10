@@ -53,7 +53,16 @@
     constructor() {
       this.activeLayers = new WeakMap();
       this.serverConfig = null;
+      this.registerMapCacheWorker();
       this.fetchServerConfig();
+    }
+
+    registerMapCacheWorker() {
+      try {
+        if (typeof window !== 'undefined' && 'serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+          navigator.serviceWorker.register('/sw-map-cache.js').catch(() => {});
+        }
+      } catch (_) {}
     }
 
     async fetchServerConfig() {
@@ -102,11 +111,11 @@
         loadingSpinner.className = 'cs-map-loading-indicator hidden';
         loadingSpinner.innerHTML = `
           <div class="cs-map-spinner-inner">
-            <svg class="animate-spin h-4 w-4 text-[#00D6C5]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <svg class="animate-spin h-4 w-4 text-[#171717]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
             </svg>
-            <span class="text-[11px] font-mono text-[#00D6C5]">Loading map...</span>
+            <span class="text-[11px] font-mono text-[#171717]">Loading map...</span>
           </div>
         `;
         containerEl.appendChild(loadingSpinner);
@@ -119,7 +128,7 @@
         errorBanner.className = 'cs-map-error-banner hidden';
         errorBanner.innerHTML = `
           <div class="cs-map-error-inner">
-            <span class="material-symbols-outlined text-xs text-[#D7A45B]">warning</span>
+            <span class="material-symbols-outlined text-xs text-[#0070F3]">warning</span>
             <span class="cs-map-error-text text-[11px]">Map tiles re-syncing...</span>
             <button type="button" class="cs-map-retry-btn">Retry</button>
           </div>
@@ -359,12 +368,12 @@
           backdrop-filter: blur(8px);
           padding: 6px 14px;
           border-radius: 8px;
-          color: #e2e8f0;
+          color: #E5E5E5;
         }
         .cs-map-retry-btn {
           background: rgba(0, 214, 197, 0.15);
-          border: 1px solid #00D6C5;
-          color: #00D6C5;
+          border: 1px solid #171717;
+          color: #171717;
           border-radius: 4px;
           padding: 2px 8px;
           font-size: 11px;
@@ -390,7 +399,7 @@
           border-radius: 8px;
           background: rgba(16, 30, 32, 0.9);
           border: 1px solid rgba(71, 243, 225, 0.3);
-          color: #47f3e1;
+          color: #171717;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -401,7 +410,7 @@
         }
         .cs-btn-map-retry:hover, .cs-btn-map-theme:hover {
           background: rgba(71, 243, 225, 0.2);
-          border-color: #47f3e1;
+          border-color: #171717;
           transform: scale(1.05);
         }
         .cs-map-custom-attribution {
@@ -420,7 +429,7 @@
           font-family: ui-monospace, monospace;
         }
         .cs-map-custom-attribution a {
-          color: #47f3e1;
+          color: #171717;
           text-decoration: none;
         }
         .cs-map-custom-attribution a:hover {

@@ -9,16 +9,25 @@
     "test:map": "node scripts/test-map-location-system.js",
     "test:approval": "node scripts/test-station-approval-workflow.js",
     "test:master": "node scripts/test-master-platform-suite.js",
-    "test:all": "node scripts/test-auth-system.js && node scripts/test-homeowner-sync.js && node scripts/test-map-location-system.js && node scripts/test-station-approval-workflow.js && node scripts/test-master-platform-suite.js",
+    "test:hourly": "node scripts/test-hourly-pricing-and-cleanup.js",
+    "test:ui": "node scripts/test-ui-layout-audit.js",
+    "test:live-energy": "node scripts/test-live-availability-and-energy-billing.js",
+    "test:all": "node scripts/test-auth-system.js && node scripts/test-homeowner-sync.js && node scripts/test-map-location-system.js && node scripts/test-station-approval-workflow.js && node scripts/test-master-platform-suite.js && node scripts/test-hourly-pricing-and-cleanup.js && node scripts/test-ui-layout-audit.js && node scripts/test-live-availability-and-energy-billing.js",
     "provision:superadmin": "node scripts/provision-admin.js demo-admin@example.invalid super_admin \"Demo Administrator\"",
     "provision:staffadmin": "node scripts/provision-admin.js demo-staff-admin@example.invalid staff_admin \"Demo Staff Admin\""
   },
-  "keywords": ["chargeshare", "ev", "auth", "firebase", "rbac"],
+  "keywords": [
+    "chargeshare",
+    "ev",
+    "auth",
+    "firebase",
+    "rbac"
+  ],
   "author": "ChargeShare India Team",
   "license": "ISC",
   "dependencies": {
     "firebase": "^10.13.0",
-    "firebase-admin": "^12.4.0"
+    "firebase-admin": "^12.4.0",
+    "mongodb": "^7.10.0"
   }
 }
-

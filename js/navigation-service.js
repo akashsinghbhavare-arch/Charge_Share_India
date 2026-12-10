@@ -287,7 +287,7 @@
 
       // Outer glow line
       const glowLine = L.polyline(routeData.coordinates, {
-        color: '#123A39',
+        color: '#FAFAFA',
         weight: 9,
         opacity: 0.85,
         lineCap: 'round',
@@ -296,7 +296,7 @@
 
       // Inner high-visibility Electric Teal route line
       const activeLine = L.polyline(routeData.coordinates, {
-        color: '#00D6C5',
+        color: '#171717',
         weight: 5,
         opacity: 0.98,
         lineCap: 'round',
@@ -313,7 +313,7 @@
         html: `
           <div style="position: relative; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
             <div style="position: absolute; width: 28px; height: 28px; border-radius: 50%; background: rgba(0, 214, 197, 0.35); animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;"></div>
-            <div style="width: 16px; height: 16px; border-radius: 50%; background: #00D6C5; border: 3px solid #FFFFFF; box-shadow: 0 0 12px #00D6C5;"></div>
+            <div style="width: 16px; height: 16px; border-radius: 50%; background: #171717; border: 3px solid #171717; box-shadow: 0 0 12px #171717;"></div>
           </div>
         `
       });
@@ -325,8 +325,8 @@
 
       this.startMarker.bindPopup(`
         <div style="font-size: 12px; font-family: sans-serif;">
-          <strong style="color: #00D6C5;">Origin Point</strong>
-          <div style="color: #A1AAA9; margin-top: 2px;">${routeData.start.name || 'Your Location'}</div>
+          <strong style="color: #171717;">Origin Point</strong>
+          <div style="color: #666666; margin-top: 2px;">${routeData.start.name || 'Your Location'}</div>
         </div>
       `);
 
@@ -338,8 +338,8 @@
         iconAnchor: [18, 44],
         html: `
           <div style="position: relative; width: 36px; height: 46px; display: flex; flex-direction: column; align-items: center;">
-            <div style="width: 36px; height: 36px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: linear-gradient(135deg, #00D6C5, #123A39); border: 2.5px solid #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,214,197,0.5);">
-              <span class="material-symbols-outlined" style="transform: rotate(45deg); font-size: 20px; color: #080B0D; font-weight: bold;">ev_station</span>
+            <div style="width: 36px; height: 36px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: linear-gradient(135deg, #171717, #FAFAFA); border: 2.5px solid #171717; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,214,197,0.5);">
+              <span class="material-symbols-outlined" style="transform: rotate(45deg); font-size: 20px; color: #FFFFFF; font-weight: bold;">ev_station</span>
             </div>
             <div style="width: 8px; height: 4px; border-radius: 50%; background: rgba(0,0,0,0.5); margin-top: 2px;"></div>
           </div>
@@ -353,12 +353,12 @@
 
       this.destMarker.bindPopup(`
         <div style="font-size: 12px; font-family: sans-serif; min-width: 200px;">
-          <div style="font-weight: bold; color: #00D6C5; font-size: 13px;">${dest.title || 'Homeowner Charging Bay'}</div>
-          <div style="font-size: 11px; color: #D7A45B; margin-top: 1px;">Host: ${dest.hostName || dest.providerName || 'Certified Host'}</div>
-          <div style="color: #F0F3F1; font-weight: 500; margin-top: 4px; font-size: 11px;">${dest.address || 'Exact Location'}</div>
-          <div style="margin-top: 6px; padding-top: 4px; border-top: 1px solid #2a3d42; display: flex; justify-content: space-between; font-size: 11px;">
+          <div style="font-weight: bold; color: #171717; font-size: 13px;">${dest.title || 'Homeowner Charging Bay'}</div>
+          <div style="font-size: 11px; color: #0070F3; margin-top: 1px;">Host: ${dest.hostName || dest.providerName || 'Certified Host'}</div>
+          <div style="color: #171717; font-weight: 500; margin-top: 4px; font-size: 11px;">${dest.address || 'Exact Location'}</div>
+          <div style="margin-top: 6px; padding-top: 4px; border-top: 1px solid #E5E5E5; display: flex; justify-content: space-between; font-size: 11px;">
             <span>${dest.powerKW || 7.4} kW</span>
-            <strong style="color: #00D6C5;">₹${Number(dest.tariffPerKWh || 12).toFixed(2)}/kWh</strong>
+            <strong style="color: #171717;">₹${Number(dest.tariffPerKWh || 12).toFixed(2)}/kWh</strong>
           </div>
         </div>
       `);

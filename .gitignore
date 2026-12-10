@@ -8,4 +8,5 @@ coverage/
 !.env.example
 service-account*.json
 firebase-adminsdk-*.json
-data/db.json
+data/
+*.log

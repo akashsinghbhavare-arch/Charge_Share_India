@@ -53,17 +53,17 @@ const renderPendingHomeownerBanner = (profile) => {
 
   const banner = document.createElement('div');
   banner.id = 'cs-pending-homeowner-banner';
-  banner.className = 'w-full bg-[#172124] border-b-2 border-[#D7A45B] p-3 text-xs text-[#F0F3F1] flex items-center justify-between px-6 z-50 sticky top-0 shadow-lg';
+  banner.className = 'w-full bg-[#FAFAFA] border-b-2 border-[#0070F3] p-3 text-xs text-[#171717] flex items-center justify-between px-6 z-50 sticky top-0 shadow-lg';
   banner.innerHTML = `
     <div class="flex items-center gap-3">
-      <span class="w-2.5 h-2.5 rounded-full bg-[#D7A45B] animate-pulse"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-[#0070F3] animate-pulse"></span>
       <div>
-        <span class="font-bold text-[#D7A45B] uppercase tracking-wider">Account Status: Verification Pending (Level 1 Review)</span>
-        <span class="text-[#A1AAA9] ml-2 hidden sm:inline">• You can configure your station specs, but public bookable charging is disabled until technical inspection passes.</span>
+        <span class="font-bold text-[#0070F3] uppercase tracking-wider">Account Status: Verification Pending (Level 1 Review)</span>
+        <span class="text-[#666666] ml-2 hidden sm:inline">• You can configure your station specs, but public bookable charging is disabled until technical inspection passes.</span>
       </div>
     </div>
     <div class="flex items-center gap-2">
-      <span class="px-2 py-0.5 rounded bg-[#123A39] border border-[#00D6C5]/30 text-[#00D6C5] font-mono text-[11px]">Dossier: ${profile.uid}</span>
+      <span class="px-2 py-0.5 rounded bg-[#FAFAFA] border border-[#171717]/30 text-[#171717] font-mono text-[11px]">Dossier: ${profile.uid}</span>
     </div>
   `;
 
