@@ -39,7 +39,8 @@ check('2. Unwanted Become a Charging Provider banner removed & bottom-right Prof
   assert(!evDashboardHtml.includes('id="persistent-navbar-root" class="sticky top-0 z-50 w-full bg-surface-container-low/95 backdrop-blur-md border-b border-outline-variant/30 h-16'));
   assert(!evNavbarJs.includes("container.insertAdjacentHTML('afterend', buildBannerHTML())"));
   assert(!evNavbarJs.includes('banner-become-provider-btn'));
-  assert(evNavbarJs.includes('id="ev-owner-bottom-right-profile-btn"'));
+  assert(!evNavbarJs.includes('<button id="ev-owner-bottom-right-profile-btn"'));
+  assert(evNavbarJs.indexOf('data-nav-route="homeowner"') > evNavbarJs.indexOf('id="ev-owner-desktop-nav"'));
   assert(!hostDashboardHtml.includes('station-rental-invitation-banner'));
 });
 

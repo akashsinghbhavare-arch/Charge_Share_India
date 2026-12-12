@@ -1086,11 +1086,11 @@
 
       <!-- Payment Mode Tabs -->
       <div class="space-y-2 text-xs">
-        <label class="block font-medium text-on-surface">Select Payment Method (Sandbox Simulated)</label>
+        <label class="block font-medium text-on-surface">Select Payment Method</label>
         <div class="grid grid-cols-3 gap-2">
-          <button type="button" data-pay-method="UPI" class="pay-method-btn active px-3 py-2 rounded-lg bg-primary/20 border border-primary text-primary font-semibold text-center">UPI</button>
+          <button type="button" data-pay-method="CASH" class="pay-method-btn active px-3 py-2 rounded-lg bg-primary/20 border border-primary text-primary font-semibold text-center">CASH</button>
+          <button type="button" data-pay-method="UPI" class="pay-method-btn px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/30 text-outline text-center">UPI</button>
           <button type="button" data-pay-method="Card" class="pay-method-btn px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/30 text-outline text-center">Card</button>
-          <button type="button" data-pay-method="NetBanking" class="pay-method-btn px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/30 text-outline text-center">Net Banking</button>
         </div>
         <div class="p-2.5 rounded bg-surface-container-high/60 border border-outline-variant/30 text-[11px] text-outline flex items-center gap-2">
           <span class="material-symbols-outlined text-primary text-sm">security</span>
@@ -1209,7 +1209,7 @@
       };
       const saveRaw = (k, v) => {
         try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {}
-        if (typeof window !== 'undefined' && typeof fetch === 'function' && window.location.protocol.startsWith('http') && k !== STORAGE_KEYS.AUTH_SESSION) {
+        if (typeof window !== 'undefined' && typeof fetch === 'function' && window.location.protocol.startsWith('http') && k !== STORAGE_KEYS.AUTH_SESSION && k !== STORAGE_KEYS.BOOKINGS) {
           fetch('/api/db/sync', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1328,7 +1328,10 @@
 
         // 5. Trigger view specific renders
         if (route === 'home') renderHomeView();
-        else if (route === 'bookings') renderBookingsView();
+        else if (route === 'bookings') {
+          renderBookingsView();
+          syncDriverBookingsFromServer();
+        }
         else if (route === 'profile') renderProfileView();
 
         if (wasFindChargers) {
@@ -1813,23 +1816,26 @@
         }
         const showCircle = document.getElementById('home-show-range-circle')?.checked !== false;
         const estKm = computeEstimatedRangeKm();
+        if (!showCircle || estKm <= 0) return;
+
         const hasValidUserCoords = Boolean(
           userCoords &&
           Number.isFinite(Number(userCoords.lat)) &&
           Number.isFinite(Number(userCoords.lng)) &&
           !(Number(userCoords.lat) === 0 && Number(userCoords.lng) === 0)
         );
-        if (!showCircle || estKm <= 0 || !hasValidUserCoords) return;
-
-        const center = [Number(userCoords.lat), Number(userCoords.lng)];
+        const mapCenter = leafletMap.getCenter();
+        const center = hasValidUserCoords
+          ? [Number(userCoords.lat), Number(userCoords.lng)]
+          : [mapCenter.lat, mapCenter.lng];
 
         reachableRangeCircle = L.circle(center, {
           radius: estKm * 1000,
-          color: '#171717',
-          weight: 1.5,
+          color: '#0070F3',
+          weight: 2,
           dashArray: '6 6',
-          fillColor: '#171717',
-          fillOpacity: 0.08,
+          fillColor: '#0070F3',
+          fillOpacity: 0.10,
           interactive: false
         }).addTo(leafletMap);
       }
@@ -2566,45 +2572,54 @@
                 </p>
 
                 ${isConfirmed ? `
-                  <div class="p-2.5 rounded-lg bg-primary/10 border border-primary/40 flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                      <span class="material-symbols-outlined text-primary text-base">pin</span>
-                      <span class="text-xs text-on-surface font-medium">Check-In OTP for Host:</span>
-                      <span class="font-mono text-sm font-bold tracking-widest text-primary px-2 py-0.5 rounded bg-surface-container-lowest border border-primary/40">${b.otp || b.checkInOtp || '—'}</span>
+                  <div class="p-3 rounded-lg bg-primary/10 border border-primary/40 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-base">pin</span>
+                        <span class="text-xs text-on-surface font-semibold">CONFIRMED &bull; Check-In OTP:</span>
+                        <span class="font-mono text-base font-bold tracking-widest text-primary px-2.5 py-0.5 rounded bg-surface-container-lowest border border-primary/40">${b.otp || '—'}</span>
+                      </div>
+                      <div class="text-[11px] text-emerald-700 font-medium flex items-center gap-1">
+                        <span class="material-symbols-outlined text-xs text-emerald-600">call</span>
+                        <span>Host Phone: ${b.hostPhone ? `<a href="tel:${b.hostPhone}" class="underline font-bold">${b.hostPhone}</a>` : '<strong>Verified on arrival</strong>'}</span>
+                      </div>
                     </div>
-                    <div class="text-[11px] text-emerald-700 font-medium flex items-center gap-1">
-                      <span class="material-symbols-outlined text-xs text-emerald-600">call</span>
-                      <span>Host Phone: ${b.hostPhone ? `<a href="tel:${b.hostPhone}" class="underline font-bold">${b.hostPhone}</a>` : '<strong>Verified on arrival</strong>'}</span>
-                    </div>
+                    <p class="text-[11px] text-on-surface-variant">Share this OTP with the Homeowner when you arrive to verify your booking and start charging.</p>
                   </div>
                 ` : ''}
 
                 ${isActive ? `
-                  <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 space-y-1">
+                  <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1.5">
                     <div class="flex items-center justify-between font-bold">
-                      <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Live Charging Session Active</span>
-                      <span class="font-mono text-primary">Start SOC: ${b.startBatteryPct ?? '—'}% | Meter: ${b.startMeterKWh ?? '—'} kWh</span>
+                      <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Session Status: Active</span>
+                      <span class="font-mono text-primary">${b.chargingType || 'AC'} @ ₹${Number(b.tariffPerKWh || 18).toFixed(2)}/kWh</span>
                     </div>
-                    <div class="flex items-center justify-between text-[11px] text-emerald-700">
-                      <span>Host Phone: ${b.hostPhone ? `<a href="tel:${b.hostPhone}" class="underline font-bold">${b.hostPhone}</a>` : '—'}</span>
-                      <span class="font-mono font-bold">Tariff: ₹${Number(b.tariffPerKWh || 18).toFixed(2)}/kWh</span>
+                    <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] text-emerald-800">
+                      <span>Vehicle: <strong class="font-mono">${b.driverVehicle || 'EV'}${b.vehicleVariant ? ' • ' + b.vehicleVariant : ''}</strong></span>
+                      <span>Battery Capacity: <strong class="font-mono">${b.vehicleBatteryKWh || '—'} kWh</strong></span>
+                      <span>Starting Battery: <strong class="font-mono">${b.startBatteryPct ?? '—'}%</strong></span>
+                      <span>Started At: <strong class="font-mono">${b.startedAt ? new Date(b.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'}</strong></span>
                     </div>
                   </div>
                 ` : ''}
 
                 ${isCompleted ? `
-                  <div class="p-3 rounded-lg bg-[#FAFAFA] border border-[#E5E5E5] text-xs space-y-1.5">
+                  <div class="p-3 rounded-lg bg-[#FAFAFA] border border-[#E5E5E5] text-xs space-y-2">
                     <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-1.5">
-                      <span class="font-mono font-bold text-[#171717]">Invoice ${b.invoiceId || 'INV-' + b.id}</span>
+                      <span class="font-mono font-bold text-[#171717]">Invoice ${b.invoiceId || 'INV-' + b.id} &bull; Status: Completed</span>
                       <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-[10px] font-bold">${b.paymentStatus || 'Simulated / Settled'}</span>
                     </div>
                     <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
-                      <span class="text-[#666666]">Metered Energy: <strong class="text-[#171717] font-mono">${b.actualUnits ?? 0} kWh</strong> (${b.startMeterKWh ?? 0} → ${b.endMeterKWh ?? 0} kWh)</span>
-                      <span class="text-[#666666]">Battery SOC: <strong class="text-[#171717] font-mono">${b.startBatteryPct ?? '—'}% → ${b.endBatteryPct ?? '—'}%</strong></span>
-                      ${b.batteryEnergyAddedKWh !== undefined && b.batteryEnergyAddedKWh !== null ? `<span class="text-[#666666]">Battery Energy Added: <strong class="text-[#171717] font-mono">${b.batteryEnergyAddedKWh} kWh</strong></span>` : ''}
-                      <span class="text-[#666666]">Final Bill: <strong class="text-[#171717] font-mono">₹${Number(b.finalAmount || b.totalAmount || 0).toFixed(2)}</strong> (@ ₹${Number(b.tariffPerKWh || 18).toFixed(2)}/kWh)</span>
+                      <span class="text-[#666666]">Vehicle: <strong class="text-[#171717] font-mono">${b.driverVehicle || 'EV'}${b.vehicleVariant ? ' (' + b.vehicleVariant + ')' : ''}</strong></span>
+                      <span class="text-[#666666]">Battery Capacity: <strong class="text-[#171717] font-mono">${b.vehicleBatteryKWh ?? '—'} kWh</strong></span>
+                      <span class="text-[#666666]">Battery SOC: <strong class="text-[#171717] font-mono">${b.startBatteryPct ?? '—'}% &rarr; ${b.endBatteryPct ?? '—'}% (+${b.batteryPercentageIncreased ?? (b.endBatteryPct !== undefined && b.startBatteryPct !== undefined ? Number((b.endBatteryPct - b.startBatteryPct).toFixed(2)) : '—')}%)</strong></span>
+                      <span class="text-[#666666]">Est. Energy Consumed: <strong class="text-[#171717] font-mono">${b.energyConsumedKWh ?? b.actualUnits ?? 0} kWh</strong></span>
+                      <span class="text-[#666666]">Charging Type &amp; Rate: <strong class="text-[#171717] font-mono">${b.chargingType || 'AC'} @ ₹${Number(b.tariffPerKWh || 18).toFixed(2)}/kWh</strong></span>
+                      <span class="text-[#666666]">Final Amount: <strong class="text-[#171717] font-mono">₹${Number(b.finalAmount || b.totalAmount || 0).toFixed(2)}</strong></span>
+                      <span class="text-[#666666]">Started: <strong class="text-[#171717] font-mono">${b.startedAt ? new Date(b.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'}</strong></span>
+                      <span class="text-[#666666]">Ended: <strong class="text-[#171717] font-mono">${b.completedAt ? new Date(b.completedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'}</strong></span>
                     </div>
-                    ${b.discrepancyFlagged ? `<p class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1">Note: Metered energy (${b.actualUnits} kWh) differs from battery estimate (${b.batteryEnergyAddedKWh} kWh) by ${b.discrepancyKWh} kWh.</p>` : ''}
+                    <p class="text-[10px] text-[#666666] bg-[#FFFFFF] border border-[#E5E5E5] rounded px-2 py-1">Estimate based on battery percentage change and nominal battery capacity (not a certified electricity meter reading; charging losses may occur).</p>
                   </div>
                 ` : ''}
 
@@ -2638,10 +2653,11 @@
                         <span>Arrived</span>
                       </span>
                     ` : `
-                      <button onclick="window.confirmBookingArrival('${b.id}')" class="px-3 py-1.5 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] font-headline font-semibold text-xs flex items-center gap-1 shadow-md">
+                      <button type="button" data-arrival-btn="${b.id}" data-station-lat="${b.stationLat || ''}" data-station-lng="${b.stationLng || ''}" data-charger-id="${b.chargerId || ''}" disabled onclick="window.confirmBookingArrival('${b.id}')" class="px-3 py-1.5 rounded-lg bg-[#16A34A] hover:bg-[#15803D] disabled:bg-[#E5E5E5] disabled:text-[#666666] disabled:cursor-not-allowed text-[#FFFFFF] font-headline font-semibold text-xs flex items-center gap-1 shadow-sm transition-colors">
                         <span class="material-symbols-outlined text-sm">my_location</span>
-                        <span>I've Reached the Location</span>
+                        <span>I Have Reached</span>
                       </button>
+                      <span data-arrival-status="${b.id}" class="text-[10px] font-mono text-[#666666]">Checking GPS proximity (&le;100m)...</span>
                     `}
                   ` : ''}
 
@@ -2653,14 +2669,14 @@
                   ` : ''}
 
                   ${isCompleted ? `
-                    ${b.paymentStatus !== 'paid' ? `
+                    ${String(b.paymentStatus || '').toUpperCase() !== 'PAID' ? `
                       <button onclick="window.openPaymentModal('${b.id}')" class="px-3 py-1.5 rounded-lg bg-secondary text-on-secondary font-headline font-semibold text-xs hover:bg-secondary-fixed-dim transition-colors flex items-center gap-1 shadow-md">
                         <span class="material-symbols-outlined text-sm">payment</span>
                         <span>Pay Now</span>
                       </button>
                     ` : `
-                      <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase border bg-emerald-500/20 text-emerald-400 border-emerald-500/40 flex items-center gap-0.5">
-                        <span class="material-symbols-outlined text-xs">verified</span> Paid (${b.paymentMethod || 'UPI'})
+                      <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase border bg-emerald-500/20 text-emerald-700 border-emerald-500/40 flex items-center gap-0.5">
+                        <span class="material-symbols-outlined text-xs">verified</span> PAID (${b.paymentMethod || 'CASH'})
                       </span>
                     `}
                     <button onclick="window.openReviewModal('${b.id}', '${b.chargerId}')" class="px-2.5 py-1 rounded-lg border border-secondary/50 text-secondary hover:bg-secondary/10 text-xs font-medium flex items-center gap-1 transition-colors">
@@ -2677,6 +2693,64 @@
             </div>
           `;
         }).join('');
+        refreshArrivalProximityButtons();
+      }
+
+      const PROXIMITY_THRESHOLD_METERS = 100;
+
+      function refreshArrivalProximityButtons() {
+        const btns = Array.from(document.querySelectorAll('[data-arrival-btn]'));
+        if (btns.length === 0) return;
+        if (!navigator.geolocation) {
+          btns.forEach(btn => {
+            btn.disabled = true;
+            const id = btn.getAttribute('data-arrival-btn');
+            const st = document.querySelector(`[data-arrival-status="${id}"]`);
+            if (st) st.textContent = 'GPS unavailable on this device.';
+          });
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            const chargers = getRaw(STORAGE_KEYS.CHARGERS);
+            btns.forEach(btn => {
+              const id = btn.getAttribute('data-arrival-btn');
+              const cId = btn.getAttribute('data-charger-id');
+              const ch = chargers.find(c => c.id === cId);
+              const sLat = Number(ch ? ch.lat : btn.getAttribute('data-station-lat'));
+              const sLng = Number(ch ? ch.lng : btn.getAttribute('data-station-lng'));
+              const st = document.querySelector(`[data-arrival-status="${id}"]`);
+              if (!Number.isFinite(sLat) || !Number.isFinite(sLng) || (sLat === 0 && sLng === 0)) {
+                btn.disabled = true;
+                if (st) st.textContent = 'Station coordinates unavailable.';
+                return;
+              }
+              const R = 6371000;
+              const dLat = ((sLat - lat) * Math.PI) / 180;
+              const dLng = ((sLng - lng) * Math.PI) / 180;
+              const a = Math.sin(dLat / 2) ** 2 + Math.cos((lat * Math.PI) / 180) * Math.cos((sLat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+              const distM = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+              if (Number.isFinite(distM) && distM <= PROXIMITY_THRESHOLD_METERS) {
+                btn.disabled = false;
+                if (st) st.textContent = `Within range (${Math.round(distM)}m away)`;
+              } else {
+                btn.disabled = true;
+                if (st) st.textContent = `${Math.round(distM)}m away (need <= ${PROXIMITY_THRESHOLD_METERS}m)`;
+              }
+            });
+          },
+          () => {
+            btns.forEach(btn => {
+              btn.disabled = true;
+              const id = btn.getAttribute('data-arrival-btn');
+              const st = document.querySelector(`[data-arrival-status="${id}"]`);
+              if (st) st.textContent = 'Allow location permission to enable "I Have Reached".';
+            });
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
+        );
       }
 
       document.querySelectorAll('.booking-tab').forEach(btn => {
@@ -2742,18 +2816,49 @@
         );
       };
 
-      window.cancelBookingRequest = (bId) => {
-        if (confirm(`Are you sure you want to cancel booking ${bId}?`)) {
-          const bookings = getRaw(STORAGE_KEYS.BOOKINGS);
-          const idx = bookings.findIndex(b => b.id === bId && b.driverId === profile.uid);
-          if (idx !== -1) {
-            bookings[idx].status = 'cancelled';
-            bookings[idx].cancelledAt = new Date().toISOString();
-            saveRaw(STORAGE_KEYS.BOOKINGS, bookings);
-            window.showToast(`Booking ${bId} cancelled successfully.`, 'info');
-            renderHomeView();
-            renderBookingsView();
+      window.cancelBookingRequest = async (bId) => {
+        if (!confirm(`Are you sure you want to cancel pending booking ${bId}?`)) return;
+        const cancelBtns = Array.from(document.querySelectorAll(`button[onclick*="cancelBookingRequest('${bId}')"]`));
+        cancelBtns.forEach(btn => { btn.disabled = true; btn.textContent = 'Cancelling...'; });
+        try {
+          let cancelledBooking = null;
+          if (typeof fetch === 'function' && window.location.protocol.startsWith('http')) {
+            const res = await fetch('/api/bookings/cancel', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ bookingId: bId, userId: profile.uid })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) {
+              throw new Error(data.error || 'Could not cancel booking.');
+            }
+            cancelledBooking = data.booking;
           }
+
+          const bookings = getRaw(STORAGE_KEYS.BOOKINGS);
+          const idx = bookings.findIndex(b => b.id === bId);
+          if (idx !== -1) {
+            bookings[idx] = {
+              ...bookings[idx],
+              ...(cancelledBooking || {}),
+              status: 'cancelled',
+              cancelledAt: (cancelledBooking && cancelledBooking.cancelledAt) || new Date().toISOString()
+            };
+            try { localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings)); } catch (e) {}
+          }
+          if (typeof BroadcastChannel !== 'undefined') {
+            try {
+              const bc = new BroadcastChannel('cs_data_sync_channel');
+              bc.postMessage({ action: 'booking_cancelled', bookingId: bId });
+              bc.close();
+            } catch (e) {}
+          }
+          window.showToast(`Booking ${bId} cancelled successfully.`, 'info');
+          renderHomeView();
+          renderBookingsView();
+        } catch (err) {
+          cancelBtns.forEach(btn => { btn.disabled = false; btn.textContent = 'Cancel Request'; });
+          window.showToast(err.message || 'Could not cancel booking. Please try again.', 'error');
         }
       };
 
@@ -3700,6 +3805,7 @@
           driverName: profile.fullName || profile.email,
           driverPhone: profile.phone || '',
           driverVehicle: vehDesc,
+          vehicleVariant: chosenVeh.variant || '',
           vehicleId: chosenVeh.id || null,
           vehicleBatteryKWh: Number(chosenVeh.batteryKWh || 0) || null,
           date,
@@ -3864,7 +3970,7 @@
       // PAYMENT & ESCROW SETTLEMENT MODAL
       // -------------------------------------------------------------
       let activePaymentBooking = null;
-      let activePaymentMethod = 'UPI';
+      let activePaymentMethod = 'CASH';
 
       window.openPaymentModal = (bookingId) => {
         const bookings = getRaw(STORAGE_KEYS.BOOKINGS);
@@ -3903,50 +4009,67 @@
           });
           btn.classList.add('active', 'bg-primary/20', 'border-primary', 'text-primary');
           btn.classList.remove('bg-surface-container', 'border-outline-variant/30', 'text-outline');
-          activePaymentMethod = btn.getAttribute('data-pay-method') || 'UPI';
+          activePaymentMethod = btn.getAttribute('data-pay-method') || 'CASH';
         });
       });
 
-      document.getElementById('btn-confirm-payment')?.addEventListener('click', () => {
+      document.getElementById('btn-confirm-payment')?.addEventListener('click', async () => {
         if (!activePaymentBooking) return;
         const bId = activePaymentBooking.id;
+        const payBtn = document.getElementById('btn-confirm-payment');
+        const method = activePaymentMethod || 'CASH';
+        if (payBtn) payBtn.disabled = true;
+        const payTextEl = document.getElementById('btn-pay-text');
+        const prevPayText = payTextEl ? payTextEl.textContent : '';
+        if (payTextEl) payTextEl.textContent = 'Confirming Payment...';
 
-        const bookings = getRaw(STORAGE_KEYS.BOOKINGS);
-        const idx = bookings.findIndex(b => b.id === bId);
-        if (idx !== -1) {
-          const total = Number(bookings[idx].finalAmount || bookings[idx].totalAmount || 0);
-          const platformFee = Math.round(total * 0.10 * 100) / 100;
-          const hostPayout = Math.round((total - platformFee) * 100) / 100;
+        try {
+          let updatedBooking = null;
+          if (typeof fetch === 'function' && window.location.protocol.startsWith('http')) {
+            const res = await fetch('/api/bookings/confirm-cash-payment', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ bookingId: bId, actorId: profile.uid, paymentMethod: method })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) {
+              throw new Error(data.error || 'Payment confirmation failed.');
+            }
+            updatedBooking = data.booking;
+          }
 
-          bookings[idx].paymentStatus = 'paid';
-          bookings[idx].paymentMethod = activePaymentMethod;
-          bookings[idx].paidAt = new Date().toISOString();
-          bookings[idx].platformFee = platformFee;
-          bookings[idx].hostPayout = hostPayout;
-          bookings[idx].transactionId = `TXN-${Date.now()}`;
-          saveRaw(STORAGE_KEYS.BOOKINGS, bookings);
+          const bookings = getRaw(STORAGE_KEYS.BOOKINGS);
+          const idx = bookings.findIndex(b => b.id === bId);
+          if (idx !== -1) {
+            bookings[idx] = {
+              ...bookings[idx],
+              ...(updatedBooking || {}),
+              paymentStatus: 'PAID',
+              paymentMethod: (updatedBooking && updatedBooking.paymentMethod) || method,
+              paidAt: (updatedBooking && updatedBooking.paidAt) || new Date().toISOString()
+            };
+            try { localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings)); } catch (e) {}
+          }
+          if (typeof BroadcastChannel !== 'undefined') {
+            try {
+              const bc = new BroadcastChannel('cs_data_sync_channel');
+              bc.postMessage({ action: 'cash_payment_confirmed', bookingId: bId });
+              bc.close();
+            } catch (e) {}
+          }
 
-          // Notify Host
-          const notifications = getRaw(STORAGE_KEYS.NOTIFICATIONS);
-          notifications.unshift({
-            id: `notif-${Date.now()}`,
-            recipientId: bookings[idx].hostId,
-            type: 'payment_received',
-            title: 'Payment Credited',
-            message: `Payment of ₹${total.toFixed(2)} received for booking ${bId}. Net credit of ₹${hostPayout.toFixed(2)} added to your earnings balance.`,
-            bookingId: bId,
-            read: false,
-            createdAt: new Date().toISOString()
-          });
-          saveRaw(STORAGE_KEYS.NOTIFICATIONS, notifications);
+          document.getElementById('payment-modal').classList.add('hidden');
+          const amt = Number((updatedBooking && updatedBooking.finalAmount) || activePaymentBooking.finalAmount || activePaymentBooking.totalAmount || 0);
+          window.showToast(`Payment of ₹${amt.toFixed(2)} confirmed via ${method}!`, 'success');
+          activePaymentBooking = null;
+          renderHomeView();
+          renderBookingsView();
+        } catch (err) {
+          window.showToast(err.message || 'Could not confirm payment. Please retry.', 'error');
+        } finally {
+          if (payBtn) payBtn.disabled = false;
+          if (payTextEl) payTextEl.textContent = prevPayText;
         }
-
-        document.getElementById('payment-modal').classList.add('hidden');
-        window.showToast(`Payment of ₹${Number(activePaymentBooking.finalAmount || activePaymentBooking.totalAmount).toFixed(2)} confirmed via ${activePaymentMethod}!`, 'success');
-        activePaymentBooking = null;
-
-        renderHomeView();
-        renderBookingsView();
       });
 
       // -------------------------------------------------------------
@@ -4131,25 +4254,26 @@
         // Background GPS Check
         detectGpsLocation(false);
 
-        // Single Lightweight Real-Time Refresh Poll (10s bookings / 30s map) with Cleanup
+        // Single Lightweight Real-Time Refresh Poll (4s bookings / map) with Cleanup
         const realTimePollId = setInterval(() => {
           syncDriverBookingsFromServer();
           if (currentActiveRoute === 'home') {
             syncPublicChargersFromServer();
             renderFindChargersView();
           }
-        }, 10000);
+        }, 4000);
         window.addEventListener('beforeunload', () => clearInterval(realTimePollId));
 
         // Cross-tab & MongoDB Synchronization
         if (window.DataStore && typeof window.DataStore.subscribe === 'function') {
           window.DataStore.subscribe((msg) => {
             if (msg && ['mongo_hydrated', 'charger_status_toggled', 'charger_updated', 'charger_added', 'charger_deleted', 'booking_created', 'booking_accepted', 'booking_rejected', 'session_started', 'session_completed'].includes(msg.action)) {
+              syncDriverBookingsFromServer();
               if (currentActiveRoute === 'home') renderHomeView();
               if (currentActiveRoute === 'bookings') renderBookingsView();
             }
           });
-          window.DataStore.hydrateFromMongo();
+          window.DataStore.hydrateFromMongo().then(() => syncDriverBookingsFromServer());
         }
         syncPublicChargersFromServer();
         syncDriverBookingsFromServer();

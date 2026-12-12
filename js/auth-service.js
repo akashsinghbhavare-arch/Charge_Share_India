@@ -8,6 +8,17 @@ import { checkRateLimit, recordFailedAttempt, resetRateLimit } from './ui-helper
 
 // Pre-seeded Sandbox Credentials for offline / initial verification testing
 const SEED_USERS = {
+  'admin@chargeshare.in': {
+    uid: 'cs-adm-001',
+    email: 'admin@chargeshare.in',
+    password: 'Admin@123',
+    fullName: 'ChargeShare Administrator',
+    phone: '+91 00000 00000',
+    role: 'super_admin',
+    status: 'active',
+    securityLevel: 3,
+    createdAt: '2026-01-01T00:00:00Z'
+  },
   'demo-admin@example.invalid': {
     uid: 'cs-adm-001',
     email: 'demo-admin@example.invalid',
@@ -157,10 +168,69 @@ class AuthService {
 
     const cleanEmail = email.toLowerCase().trim();
 
-    // 1. Mock / Sandbox Mode
+    // 1. Mock / MongoDB Backend Mode
     if (this.isMock) {
+      let user = SEED_USERS[cleanEmail];
+      if (!user && typeof window !== 'undefined' && typeof fetch === 'function' && window?.location?.protocol?.startsWith('http')) {
+        let serverRes = null;
+        let serverData = null;
+        try {
+          serverRes = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: cleanEmail, password })
+          });
+          serverData = await serverRes.json();
+        } catch (_) {}
+
+        if (serverRes && serverRes.ok && serverData && serverData.profile) {
+          resetRateLimit('user');
+          const profile = { ...serverData.profile };
+          delete profile.password;
+          this.saveSession({ uid: profile.uid, email: profile.email }, profile, rememberMe);
+          return {
+            user: this.currentUser,
+            profile,
+            redirectUrl: '/ev-owner'
+          };
+        }
+
+        if (serverRes && serverRes.status === 403 && serverData && serverData.error) {
+          recordFailedAttempt('user');
+          throw new Error(serverData.error);
+        }
+
+        // Auto-migrate legacy local-only registered account into MongoDB if present & password matches
+        const registered = this.getRegisteredUsers();
+        const localUser = registered[cleanEmail];
+        if (localUser && localUser.password === password) {
+          try {
+            const migRes = await fetch('/api/auth/register', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(localUser)
+            });
+            const migData = await migRes.json();
+            if (migRes.ok && migData && migData.profile) {
+              resetRateLimit('user');
+              this.saveSession({ uid: migData.profile.uid, email: migData.profile.email }, migData.profile, rememberMe);
+              return { user: this.currentUser, profile: migData.profile, redirectUrl: '/ev-owner' };
+            }
+          } catch (_) {}
+          // Even if legacy account has <8 char password or missing phone, still authenticate locally
+          resetRateLimit('user');
+          const legacyProfile = { ...localUser };
+          delete legacyProfile.password;
+          this.saveSession({ uid: legacyProfile.uid, email: legacyProfile.email || cleanEmail }, legacyProfile, rememberMe);
+          return { user: this.currentUser, profile: legacyProfile, redirectUrl: '/ev-owner' };
+        }
+
+        recordFailedAttempt('user');
+        throw new Error((serverData && serverData.error) || 'Invalid email or password. Please verify credentials.');
+      }
+
       const registered = this.getRegisteredUsers();
-      const user = SEED_USERS[cleanEmail] || registered[cleanEmail];
+      user = user || registered[cleanEmail];
       if (!user || user.password !== password) {
         recordFailedAttempt('user');
         throw new Error('Invalid email or password. Please verify credentials.');
@@ -410,13 +480,27 @@ class AuthService {
         createdAt: nowIso
       };
 
-      SEED_USERS[cleanEmail] = { ...newProfile, password };
-      this.saveRegisteredUser(cleanEmail, { ...newProfile, password });
-      this.saveSession({ uid: newUid, email: cleanEmail }, newProfile, true);
+      let savedProfile = newProfile;
+      if (typeof window !== 'undefined' && typeof fetch === 'function' && window?.location?.protocol?.startsWith('http')) {
+        const regRes = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...newProfile, password })
+        });
+        const regData = await regRes.json();
+        if (!regRes.ok || !regData.ok) {
+          throw new Error((regData && regData.error) || 'Registration failed.');
+        }
+        if (regData.profile) savedProfile = regData.profile;
+      }
+
+      SEED_USERS[cleanEmail] = { ...savedProfile, password };
+      this.saveRegisteredUser(cleanEmail, { ...savedProfile, password });
+      this.saveSession({ uid: savedProfile.uid, email: cleanEmail }, savedProfile, true);
 
       return {
         user: this.currentUser,
-        profile: newProfile,
+        profile: savedProfile,
         redirectUrl: '/ev-owner'
       };
     }

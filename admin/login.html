@@ -200,9 +200,9 @@
             <span class="text-brand-text font-medium block">Homeowner</span>
             <span class="text-brand-muted font-mono text-[10px]">Demo Host</span>
           </button>
-          <button type="button" class="quick-fill px-2 py-1.5 rounded bg-brand-surface border border-brand-border/30 text-left hover:border-brand-primary transition-colors truncate" data-email="demo-admin@example.invalid" data-pass="DemoAdminOnly!">
+          <button type="button" class="quick-fill px-2 py-1.5 rounded bg-brand-surface border border-brand-border/30 text-left hover:border-brand-primary transition-colors truncate" data-email="admin@chargeshare.in" data-pass="Admin@123">
             <span class="text-brand-text font-medium block">Super Admin</span>
-            <span class="text-brand-muted font-mono text-[10px]">Demo Administrator</span>
+            <span class="text-brand-muted font-mono text-[10px]">admin@chargeshare.in</span>
           </button>
         </div>
       </div>
@@ -224,8 +224,8 @@
 
   <!-- Dual-Mode Auth (Supports both http:// and file:/// double-click execution) -->
   <script type="module">
-    import { authService } from './js/auth-service.js';
-    import { showToast, setupPasswordToggle, setButtonLoading, validateEmail } from './js/ui-helpers.js';
+    import { authService } from '../js/auth-service.js';
+    import { showToast, setupPasswordToggle, setButtonLoading, validateEmail } from '../js/ui-helpers.js';
 
     window._authService = authService;
     window._showToast = showToast;
@@ -280,7 +280,7 @@
         errorContainer.classList.add('hidden');
 
         const email = emailInput.value.trim().toLowerCase();
-        const password = passwordInput.value;
+        const password = passwordInput.value.trim();
         const rememberMe = rememberMeCheckbox.checked;
 
         // Validation
@@ -309,15 +309,16 @@
             'demo-driver@example.invalid': { uid: 'cs-usr-1029', fullName: 'Demo EV Driver', role: 'ev_owner', password: 'DemoDriverOnly!' },
             'demo-host@example.invalid': { uid: 'cs-host-4091', fullName: 'Demo Host', role: 'homeowner', password: 'DemoHostOnly!' },
             'demo-pending-host@example.invalid': { uid: 'cs-host-8812', fullName: 'Demo Pending Host', role: 'homeowner', password: 'DemoHostOnly!' },
-            'demo-admin@example.invalid': { uid: 'cs-adm-001', fullName: 'Demo Administrator', role: 'super_admin', password: 'DemoAdminOnly!' },
-            'demo-staff-admin@example.invalid': { uid: 'cs-adm-004', fullName: 'Demo Staff Admin', role: 'staff_admin', password: 'DemoStaffOnly!' }
+            'admin@chargeshare.in': { uid: 'cs-adm-001', fullName: 'ChargeShare Administrator', email: 'admin@chargeshare.in', role: 'super_admin', status: 'active', password: 'Admin@123' },
+            'demo-admin@example.invalid': { uid: 'cs-adm-001', fullName: 'Demo Administrator', email: 'demo-admin@example.invalid', role: 'super_admin', status: 'active', password: 'DemoAdminOnly!' },
+            'demo-staff-admin@example.invalid': { uid: 'cs-adm-004', fullName: 'Demo Staff Admin', email: 'demo-staff-admin@example.invalid', role: 'staff_admin', status: 'active', password: 'DemoStaffOnly!' }
           };
 
           const isFile = window.location.protocol === 'file:';
           let profile = null;
 
-          // Check if admin credentials entered on main login
-          if (email === 'demo-admin@example.invalid' || email === 'demo-staff-admin@example.invalid') {
+          // Check if admin credentials entered on admin login
+          if (email === 'admin@chargeshare.in' || email === 'demo-admin@example.invalid' || email === 'demo-staff-admin@example.invalid') {
             const adminUser = SEED_ACCOUNTS[email];
             if (adminUser && adminUser.password === password) {
               profile = { ...adminUser };

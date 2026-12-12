@@ -67,7 +67,7 @@ test('3. Unwanted Become a Charger Partner/Provider button removed & Homeowner D
   assert.doesNotMatch(navbarJs, /Become a Charging Provider/);
   assert.doesNotMatch(evHtml, /Become a Charger Partner/);
   assert.match(navbarJs, /ShareMy Charger/);
-  assert.match(navbarJs, /id="ev-owner-bottom-right-profile-btn"/);
+  assert.doesNotMatch(navbarJs, /<button id="ev-owner-bottom-right-profile-btn"/);
   assert.match(hostHtml, /id="homeowner-bottom-right-profile-btn"/);
 });
 
@@ -461,7 +461,7 @@ try {
     });
     assert.equal(bkCreateRes.status, 201);
 
-    // Accept booking -> generates OTP + reveals hostPhone on booking
+    // Accept booking -> reveals hostPhone, does NOT expose OTP to Homeowner
     const accRes = await fetch('http://localhost:3000/api/bookings/accept', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -471,7 +471,15 @@ try {
     assert.equal(accRes.status, 200);
     assert.equal(accJson.booking.status, 'confirmed');
     assert.equal(accJson.booking.hostPhone, '+91 9876543210');
-    assert.ok(accJson.booking.otp && accJson.booking.otp.length === 6);
+    assert.equal(accJson.booking.otp, undefined, 'OTP must NOT be exposed in Homeowner accept response');
+
+    const hostListRes = await (await fetch(`http://localhost:3000/api/bookings/host?hostId=${testHost}`)).json();
+    const hostBk = hostListRes.bookings.find(b => b.id === testBookingId);
+    assert(hostBk && !hostBk.otp && !hostBk.otpHash, 'Host API must not leak OTP or otpHash');
+
+    const drvListRes = await (await fetch(`http://localhost:3000/api/bookings/driver?userId=${testDriver}`)).json();
+    const drvBk = drvListRes.bookings.find(b => b.id === testBookingId);
+    assert(drvBk && drvBk.otp && drvBk.otp.length === 6, 'Authorized EV Owner must receive decrypted 6-digit OTP');
 
     // GPS Arrival > 100m rejected
     const farArrRes = await fetch('http://localhost:3000/api/bookings/arrival', {
@@ -481,7 +489,7 @@ try {
     });
     assert.equal(farArrRes.status, 403);
 
-    // GPS Arrival <= 100m accepted
+    // GPS Arrival <= 100m accepted; repeat call returns alreadyConfirmed=true
     const nearArrRes = await fetch('http://localhost:3000/api/bookings/arrival', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -491,52 +499,92 @@ try {
     assert.equal(nearArrRes.status, 200);
     assert.equal(nearArrJson.alreadyConfirmed, false);
 
+    const dupArrRes = await fetch('http://localhost:3000/api/bookings/arrival', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookingId: testBookingId, userId: testDriver, lat: 12.9718, lng: 77.5946, accuracy: 15 })
+    });
+    assert.equal((await dupArrRes.json()).alreadyConfirmed, true);
+
     // Wrong OTP rejected
     const badOtpRes = await fetch('http://localhost:3000/api/bookings/verify-otp', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ bookingId: testBookingId, hostId: testHost, otp: '000000', startBatteryPct: 30, startMeterKWh: 1250 })
+      body: JSON.stringify({ bookingId: testBookingId, hostId: testHost, otp: '000000' })
     });
     assert.equal(badOtpRes.status, 401);
 
-    // Valid OTP starts session
+    // Step 1: Valid OTP marks arrivalVerified=true (without starting yet)
     const goodOtpRes = await fetch('http://localhost:3000/api/bookings/verify-otp', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ bookingId: testBookingId, hostId: testHost, otp: accJson.booking.otp, startBatteryPct: 30, startMeterKWh: 1250 })
+      body: JSON.stringify({ bookingId: testBookingId, hostId: testHost, otp: drvBk.otp })
     });
     const goodOtpJson = await goodOtpRes.json();
     assert.equal(goodOtpRes.status, 200);
-    assert.equal(goodOtpJson.booking.status, 'active');
+    assert.equal(goodOtpJson.booking.otpVerified, true);
 
-    // Complete session -> 18 kWh metered * ₹18 = ₹324, 10.5 kWh battery added
+    // Reused OTP rejected 409
+    const reuseOtpRes = await fetch('http://localhost:3000/api/bookings/verify-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookingId: testBookingId, hostId: testHost, otp: drvBk.otp })
+    });
+    assert.equal(reuseOtpRes.status, 409);
+
+    // Step 2: Start Session with Starting Battery Percentage (30%)
+    const startRes = await fetch('http://localhost:3000/api/bookings/start-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookingId: testBookingId, hostId: testHost, startBatteryPct: 30 })
+    });
+    const startJson = await startRes.json();
+    assert.equal(startRes.status, 200);
+    assert.equal(startJson.booking.status, 'active');
+
+    // Duplicate start rejected 409
+    const dupStartRes = await fetch('http://localhost:3000/api/bookings/start-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookingId: testBookingId, hostId: testHost, startBatteryPct: 30 })
+    });
+    assert.equal(dupStartRes.status, 409);
+
+    // Lower ending battery % rejected 400
+    const badEndRes = await fetch('http://localhost:3000/api/bookings/complete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookingId: testBookingId, hostId: testHost, endBatteryPct: 20 })
+    });
+    assert.equal(badEndRes.status, 400);
+
+    // Complete session -> 35 kWh * (60-30)/100 = 10.5 kWh * ₹18 = ₹189.00
     const compRes = await fetch('http://localhost:3000/api/bookings/complete', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ bookingId: testBookingId, hostId: testHost, endBatteryPct: 60, endMeterKWh: 1268 })
+      body: JSON.stringify({ bookingId: testBookingId, hostId: testHost, endBatteryPct: 60 })
     });
     const compJson = await compRes.json();
     assert.equal(compRes.status, 200);
-    assert.equal(compJson.booking.actualUnits, 18);
-    assert.equal(compJson.booking.finalAmount, 324);
-    assert.equal(compJson.booking.batteryEnergyAddedKWh, 10.5);
+    assert.equal(compJson.booking.energyConsumedKWh, 10.5);
+    assert.equal(compJson.booking.finalAmount, 189);
     assert.ok(compJson.booking.invoiceId);
 
-    // Duplicate completion rejected
+    // Duplicate completion rejected 409
     const dupCompRes = await fetch('http://localhost:3000/api/bookings/complete', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ bookingId: testBookingId, hostId: testHost, endBatteryPct: 60, endMeterKWh: 1268 })
+      body: JSON.stringify({ bookingId: testBookingId, hostId: testHost, endBatteryPct: 60 })
     });
     assert.equal(dupCompRes.status, 409);
 
-    console.log('  ✓ [PASS] 15. Live MongoDB E2E: own-station hiding, accept+OTP+phone, 100m GPS gate, OTP lockout/start, meter billing & duplicate guard');
+    console.log('  ✓ [PASS] 15. Live MongoDB E2E: hashed OTP, driver-only OTP, 100m GPS gate, 2-step start, battery-based billing & duplicate guards');
     passed++;
   } finally {
     await fetch('http://localhost:3000/api/db/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'cs_chargers_registry_v2', data: prevChargers }) });
-    await fetch('http://localhost:3000/api/db/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'cs_bookings_v2', data: prevBookings }) });
+    await fetch('http://localhost:3000/api/db/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'cs_bookings_registry_v2', data: prevBookings }) });
     await fetch('http://localhost:3000/api/db/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'cs_transactions_v2', data: prevTx }) });
-    await fetch('http://localhost:3000/api/db/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'cs_vehicles_v2', data: prevVehs }) });
+    await fetch('http://localhost:3000/api/db/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'cs_vehicles_registry_v2', data: prevVehs }) });
   }
 } catch (err) {
   console.error(`  ✗ [FAIL] 15. Live MongoDB E2E lifecycle test: ${err.message}`);
@@ -639,6 +687,401 @@ try {
   }
 } catch (err) {
   console.error(`  ✗ [FAIL] 16. Multi-account booking ownership & sync test: ${err.message}`);
+  failed++;
+}
+
+// 17. Battery-Based Energy & AC/DC Pricing (59 kWh, 30% -> 60% = 17.7 kWh; AC ₹318.60, DC ₹442.50) + UI Verification
+try {
+  assert.match(evHtml, /I Have Reached/);
+  assert.match(hostHtml, /Starting Battery Percentage \(%\)/);
+  assert.match(hostHtml, /Current Battery Percentage \(%\)/);
+  assert.match(hostHtml, /Verify OTP/);
+  assert.match(hostHtml, /Verify &amp; Start Session/);
+  assert.match(hostHtml, /End Session/);
+  assert.doesNotMatch(hostHtml, /id="otp-start-meter"/);
+  assert.doesNotMatch(hostHtml, /id="complete-start-meter"/);
+
+  const prevState = await (await fetch('http://localhost:3000/api/db/state')).json();
+  const prevChargers = prevState.collections.cs_chargers_registry_v2 || [];
+  const prevBookings = prevState.collections.cs_bookings_registry_v2 || [];
+  const prevTx = prevState.collections.cs_transactions_v2 || [];
+
+  try {
+    await fetch('http://localhost:3000/api/db/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        key: 'cs_chargers_registry_v2',
+        data: [
+          ...prevChargers.filter(c => c.id !== 'chg-ac-59' && c.id !== 'chg-dc-59'),
+          { id: 'chg-ac-59', hostId: 'host-59', title: 'AC 59 Bay', acDcClassification: 'AC', approvalStatus: 'APPROVED', operationalStatus: 'online', status: 'available', tariffPerKWh: 18, lat: 12.971, lng: 77.594 },
+          { id: 'chg-dc-59', hostId: 'host-59', title: 'DC 59 Bay', acDcClassification: 'DC', approvalStatus: 'APPROVED', operationalStatus: 'online', status: 'available', tariffPerKWh: 25, lat: 12.971, lng: 77.594 }
+        ]
+      })
+    });
+
+    for (const cfg of [
+      { bkId: 'BK-59-AC', chgId: 'chg-ac-59', expectedType: 'AC', expectedRate: 18, expectedAmt: 318.60 },
+      { bkId: 'BK-59-DC', chgId: 'chg-dc-59', expectedType: 'DC', expectedRate: 25, expectedAmt: 442.50 }
+    ]) {
+      await fetch('http://localhost:3000/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: cfg.bkId, chargerId: cfg.chgId, userId: 'drv-59', driverId: 'drv-59',
+          driverVehicle: 'Mahindra XEV 9e', vehicleVariant: 'Pack Three 59 kWh', vehicleBatteryKWh: 59,
+          date: '2026-12-15', slot: '10:00 AM - 12:00 PM'
+        })
+      });
+      await fetch('http://localhost:3000/api/bookings/accept', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bookingId: cfg.bkId, hostId: 'host-59' })
+      });
+      const drvBks = await (await fetch('http://localhost:3000/api/bookings/driver?userId=drv-59')).json();
+      const otp = drvBks.bookings.find(b => b.id === cfg.bkId).otp;
+      await fetch('http://localhost:3000/api/bookings/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bookingId: cfg.bkId, hostId: 'host-59', otp, startBatteryPct: 30 })
+      });
+      const done = await (await fetch('http://localhost:3000/api/bookings/complete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bookingId: cfg.bkId, hostId: 'host-59', endBatteryPct: 60 })
+      })).json();
+      assert.equal(done.booking.energyConsumedKWh, 17.7);
+      assert.equal(done.booking.chargingType, cfg.expectedType);
+      assert.equal(done.booking.tariffPerKWh, cfg.expectedRate);
+      assert.equal(done.booking.finalAmount, cfg.expectedAmt);
+    }
+
+    console.log('  ✓ [PASS] 17. 59 kWh battery calculation (17.7 kWh): AC ₹318.60, DC ₹442.50 & Start Meter removed from UI');
+    passed++;
+  } finally {
+    await fetch('http://localhost:3000/api/db/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'cs_chargers_registry_v2', data: prevChargers }) });
+    await fetch('http://localhost:3000/api/db/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'cs_bookings_registry_v2', data: prevBookings }) });
+    await fetch('http://localhost:3000/api/db/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'cs_transactions_v2', data: prevTx }) });
+  }
+} catch (err) {
+  console.error(`  ✗ [FAIL] 17. 59 kWh AC/DC pricing & UI test: ${err.message}`);
+  failed++;
+}
+
+// 18. Pending->Confirmed Sync, OTP Final Confirmation, Duplicate Accept & Stale Sync Non-Regression
+try {
+  assert.match(evHtml, /Share this OTP with the Homeowner when you arrive to verify your booking and start charging\./);
+  const prevState = await (await fetch('http://localhost:3000/api/db/state')).json();
+  const prevChargers = prevState.collections.cs_chargers_registry_v2 || [];
+  const prevBookings = prevState.collections.cs_bookings_registry_v2 || [];
+
+  try {
+    await fetch('http://localhost:3000/api/db/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        key: 'cs_chargers_registry_v2',
+        data: [
+          ...prevChargers.filter(c => c.id !== 'chg-conf-18'),
+          { id: 'chg-conf-18', hostId: 'host-conf-18', title: 'Confirmed Sync Bay', acDcClassification: 'AC', approvalStatus: 'APPROVED', operationalStatus: 'online', status: 'available', tariffPerKWh: 18, lat: 12.971, lng: 77.594 }
+        ]
+      })
+    });
+
+    const cRes = await fetch('http://localhost:3000/api/bookings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: 'BK-CONF-18', chargerId: 'chg-conf-18', userId: 'drv-conf-18', driverId: 'drv-conf-18', vehicleBatteryKWh: 40, date: '2026-12-16', slot: '11:00 AM - 01:00 PM' })
+    });
+    assert.equal(cRes.status, 201);
+
+    let drvList = await (await fetch('http://localhost:3000/api/bookings/driver?userId=drv-conf-18')).json();
+    assert.equal(drvList.bookings.find(b => b.id === 'BK-CONF-18').status, 'pending');
+
+    // Accept once -> becomes confirmed immediately
+    const acc1 = await fetch('http://localhost:3000/api/bookings/accept', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookingId: 'BK-CONF-18', hostId: 'host-conf-18' })
+    });
+    const acc1Json = await acc1.json();
+    assert.equal(acc1.status, 200);
+    assert.equal(acc1Json.booking.status, 'confirmed');
+    assert.equal(acc1Json.booking.otp, undefined);
+
+    // Repeated Accept rejected 409
+    const acc2 = await fetch('http://localhost:3000/api/bookings/accept', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookingId: 'BK-CONF-18', hostId: 'host-conf-18' })
+    });
+    assert.equal(acc2.status, 409);
+
+    // Stale /api/db/sync with status='pending' MUST NOT regress confirmed -> pending or wipe otpHash
+    await fetch('http://localhost:3000/api/db/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        key: 'cs_bookings_registry_v2',
+        data: [...prevBookings, { id: 'BK-CONF-18', chargerId: 'chg-conf-18', hostId: 'host-conf-18', userId: 'drv-conf-18', status: 'pending' }]
+      })
+    });
+
+    drvList = await (await fetch('http://localhost:3000/api/bookings/driver?userId=drv-conf-18')).json();
+    const drvBk = drvList.bookings.find(b => b.id === 'BK-CONF-18');
+    assert.equal(drvBk.status, 'confirmed', 'Status must remain confirmed even after stale sync');
+    assert(/^\d{6}$/.test(drvBk.otp || ''), 'Driver must receive 6-digit OTP');
+
+    // Other driver cannot see booking or OTP
+    const otherDrv = await (await fetch('http://localhost:3000/api/bookings/driver?userId=drv-other-99')).json();
+    assert(!otherDrv.bookings.some(b => b.id === 'BK-CONF-18'));
+
+    // OTP still verifies cleanly after stale sync (otpHash preserved!)
+    const vRes = await fetch('http://localhost:3000/api/bookings/verify-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookingId: 'BK-CONF-18', hostId: 'host-conf-18', otp: drvBk.otp })
+    });
+    assert.equal(vRes.status, 200);
+
+    console.log('  ✓ [PASS] 18. Pending->Confirmed sync, duplicate Accept 409, stale sync non-regression & OTP verification');
+    passed++;
+  } finally {
+    await fetch('http://localhost:3000/api/db/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'cs_chargers_registry_v2', data: prevChargers }) });
+    await fetch('http://localhost:3000/api/db/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'cs_bookings_registry_v2', data: prevBookings }) });
+  }
+} catch (err) {
+  console.error(`  ✗ [FAIL] 18. Pending->Confirmed & OTP confirmation test: ${err.message}`);
+  failed++;
+}
+
+// 19. Cash Payment Confirmation, Idempotency & Homeowner Real-Time Earnings
+try {
+  const prevState = await (await fetch('http://localhost:3000/api/db/state')).json();
+  const prevChargers = prevState.collections.cs_chargers_registry_v2 || [];
+  const prevBookings = prevState.collections.cs_bookings_registry_v2 || [];
+  const prevTx = prevState.collections.cs_transactions_v2 || [];
+
+  try {
+    await fetch('http://localhost:3000/api/db/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        key: 'cs_chargers_registry_v2',
+        data: [
+          ...prevChargers.filter(c => c.id !== 'chg-earn-19'),
+          { id: 'chg-earn-19', hostId: 'host-earn-19', title: 'Earnings Test Bay', acDcClassification: 'AC', approvalStatus: 'APPROVED', operationalStatus: 'online', status: 'available', tariffPerKWh: 18, lat: 12.971, lng: 77.594 }
+        ]
+      })
+    });
+
+    await fetch('http://localhost:3000/api/bookings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: 'BK-EARN-19', chargerId: 'chg-earn-19', userId: 'drv-earn-19', driverId: 'drv-earn-19', driverName: 'Earn Driver', driverVehicle: 'Mahindra XEV 9e', vehicleBatteryKWh: 59, date: '2026-12-18', slot: '10:00 AM - 12:00 PM' })
+    });
+    await fetch('http://localhost:3000/api/bookings/accept', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookingId: 'BK-EARN-19', hostId: 'host-earn-19' })
+    });
+    const drvBks = await (await fetch('http://localhost:3000/api/bookings/driver?userId=drv-earn-19')).json();
+    const otp = drvBks.bookings.find(b => b.id === 'BK-EARN-19').otp;
+    await fetch('http://localhost:3000/api/bookings/verify-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookingId: 'BK-EARN-19', hostId: 'host-earn-19', otp, startBatteryPct: 30 })
+    });
+    const comp = await (await fetch('http://localhost:3000/api/bookings/complete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookingId: 'BK-EARN-19', hostId: 'host-earn-19', endBatteryPct: 60 })
+    })).json();
+    assert.equal(comp.booking.paymentStatus, 'UNPAID');
+    assert.equal(comp.booking.earningStatus, 'PENDING_PAYMENT');
+
+    // Before cash confirmation -> earnings must still be 0
+    const preEarn = await (await fetch('http://localhost:3000/api/earnings/host?hostId=host-earn-19')).json();
+    assert.equal(preEarn.summary.totalEarnings, 0);
+
+    // Confirm cash payment -> credits ₹318.60 to host-earn-19
+    const payRes = await fetch('http://localhost:3000/api/bookings/confirm-cash-payment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookingId: 'BK-EARN-19', actorId: 'host-earn-19', paymentMethod: 'CASH' })
+    });
+    const payJson = await payRes.json();
+    assert.equal(payRes.status, 200);
+    assert.equal(payJson.booking.paymentStatus, 'PAID');
+    assert.equal(payJson.booking.paymentMethod, 'CASH');
+    assert.equal(payJson.booking.earningStatus, 'CREDITED');
+
+    // Duplicate confirmation rejected 409 (zero duplicate earnings)
+    const dupPayRes = await fetch('http://localhost:3000/api/bookings/confirm-cash-payment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookingId: 'BK-EARN-19', actorId: 'host-earn-19', paymentMethod: 'CASH' })
+    });
+    assert.equal(dupPayRes.status, 409);
+
+    // Homeowner earnings reflect ₹318.60 in total, today, and month; other host sees 0
+    const postEarn = await (await fetch('http://localhost:3000/api/earnings/host?hostId=host-earn-19')).json();
+    assert.equal(postEarn.summary.totalEarnings, 318.6);
+    assert.equal(postEarn.summary.todayEarnings, 318.6);
+    assert.equal(postEarn.summary.monthEarnings, 318.6);
+    assert.equal(postEarn.summary.completedSessionsCount, 1);
+
+    const otherEarn = await (await fetch('http://localhost:3000/api/earnings/host?hostId=host-other-99')).json();
+    assert.equal(otherEarn.summary.totalEarnings, 0);
+
+    console.log('  ✓ [PASS] 19. Cash payment (PAID/CASH), duplicate guard (409) & Homeowner MongoDB Earnings (total/today/month/isolation)');
+    passed++;
+  } finally {
+    await fetch('http://localhost:3000/api/db/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'cs_chargers_registry_v2', data: prevChargers }) });
+    await fetch('http://localhost:3000/api/db/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'cs_bookings_registry_v2', data: prevBookings }) });
+    await fetch('http://localhost:3000/api/db/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'cs_transactions_v2', data: prevTx }) });
+  }
+} catch (err) {
+  console.error(`  ✗ [FAIL] 19. Cash payment & earnings test: ${err.message}`);
+  failed++;
+}
+
+// 20. Pending Booking Cancellation Persistence, Slot Release & Accept Prevention
+try {
+  const prevState = await (await fetch('http://localhost:3000/api/db/state')).json();
+  const prevChargers = prevState.collections.cs_chargers_registry_v2 || [];
+  const prevBookings = prevState.collections.cs_bookings_registry_v2 || [];
+
+  try {
+    await fetch('http://localhost:3000/api/db/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        key: 'cs_chargers_registry_v2',
+        data: [
+          ...prevChargers.filter(c => c.id !== 'chg-can-20'),
+          { id: 'chg-can-20', hostId: 'host-can-20', title: 'Cancel Test Bay', acDcClassification: 'AC', approvalStatus: 'APPROVED', operationalStatus: 'online', status: 'available', tariffPerKWh: 18, lat: 12.971, lng: 77.594 }
+        ]
+      })
+    });
+
+    await fetch('http://localhost:3000/api/bookings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: 'BK-CAN-20', chargerId: 'chg-can-20', userId: 'drv-can-20', driverId: 'drv-can-20', date: '2026-12-19', slot: '02:00 PM - 04:00 PM' })
+    });
+
+    // Unauthorized user cannot cancel
+    const unauthCan = await fetch('http://localhost:3000/api/bookings/cancel', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookingId: 'BK-CAN-20', userId: 'drv-intruder' })
+    });
+    assert.equal(unauthCan.status, 403);
+
+    // Owner cancels pending booking -> status='cancelled' in MongoDB
+    const canRes = await fetch('http://localhost:3000/api/bookings/cancel', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookingId: 'BK-CAN-20', userId: 'drv-can-20' })
+    });
+    assert.equal(canRes.status, 200);
+    assert.equal((await canRes.json()).booking.status, 'cancelled');
+
+    // Duplicate cancel rejected 409
+    const dupCan = await fetch('http://localhost:3000/api/bookings/cancel', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookingId: 'BK-CAN-20', userId: 'drv-can-20' })
+    });
+    assert.equal(dupCan.status, 409);
+
+    // Homeowner cannot accept cancelled booking (409)
+    const accCan = await fetch('http://localhost:3000/api/bookings/accept', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookingId: 'BK-CAN-20', hostId: 'host-can-20' })
+    });
+    assert.equal(accCan.status, 409);
+
+    // Slot is released -> driver can re-book the same date & slot (201)
+    const rebookRes = await fetch('http://localhost:3000/api/bookings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: 'BK-CAN-20-REBOOK', chargerId: 'chg-can-20', userId: 'drv-can-20', driverId: 'drv-can-20', date: '2026-12-19', slot: '02:00 PM - 04:00 PM' })
+    });
+    assert.equal(rebookRes.status, 201);
+
+    console.log('  ✓ [PASS] 20. Booking cancellation in MongoDB, accept block (409), slot release & duplicate cancel guard');
+    passed++;
+  } finally {
+    await fetch('http://localhost:3000/api/db/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'cs_chargers_registry_v2', data: prevChargers }) });
+    await fetch('http://localhost:3000/api/db/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'cs_bookings_registry_v2', data: prevBookings }) });
+  }
+} catch (err) {
+  console.error(`  ✗ [FAIL] 20. Booking cancellation test: ${err.message}`);
+  failed++;
+}
+
+// 21. Cross-Device MongoDB Registration, Duplicate Email Prevention & Login
+try {
+  const prevState = await (await fetch('http://localhost:3000/api/db/state')).json();
+  const prevUsers = prevState.collections.cs_registered_users || {};
+  const testEmail = `qa.unique.${Date.now()}@chargeshare.in`;
+
+  try {
+    // Reject admin role self-registration
+    const adminAttempt = await fetch('http://localhost:3000/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: testEmail, password: 'Password@123', role: 'super_admin', fullName: 'Hacker' })
+    });
+    assert.equal(adminAttempt.status, 403);
+
+    // Register new EV Owner -> 201, passwordHash stored, no plaintext password returned
+    const reg1 = await fetch('http://localhost:3000/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: testEmail, password: 'Password@123', role: 'ev_owner', fullName: 'Unique User' })
+    });
+    const reg1Json = await reg1.json();
+    assert.equal(reg1.status, 201);
+    assert.equal(reg1Json.profile.password, undefined);
+    assert.equal(reg1Json.profile.passwordHash, undefined);
+
+    // Duplicate registration with same email (mixed case) -> 409 Conflict
+    const regDup = await fetch('http://localhost:3000/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: testEmail.toUpperCase(), password: 'OtherPassword@123', role: 'ev_owner', fullName: 'Dup User' })
+    });
+    assert.equal(regDup.status, 409);
+
+    // Login with wrong password -> 401
+    const badLogin = await fetch('http://localhost:3000/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: testEmail, password: 'WrongPassword!' })
+    });
+    assert.equal(badLogin.status, 401);
+
+    // Login with correct credentials (mixed case email) -> 200
+    const goodLogin = await fetch('http://localhost:3000/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: testEmail.toUpperCase(), password: 'Password@123' })
+    });
+    const goodLoginJson = await goodLogin.json();
+    assert.equal(goodLogin.status, 200);
+    assert.equal(goodLoginJson.profile.email, testEmail);
+
+    console.log('  ✓ [PASS] 21. MongoDB cross-device login, scrypt password hash, & duplicate email rejection (409)');
+    passed++;
+  } finally {
+    await fetch('http://localhost:3000/api/db/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'cs_registered_users', data: prevUsers }) });
+  }
+} catch (err) {
+  console.error(`  ✗ [FAIL] 21. Cross-device auth & duplicate email test: ${err.message}`);
   failed++;
 }
 

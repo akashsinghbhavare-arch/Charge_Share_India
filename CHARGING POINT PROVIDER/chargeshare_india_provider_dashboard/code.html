@@ -1108,64 +1108,48 @@
             <p class="text-on-surface">Booking: <strong id="otp-start-booking-label" class="text-primary font-mono"></strong></p>
             <p class="text-on-surface-variant">Driver: <span id="otp-start-driver-name" class="font-semibold text-on-surface"></span></p>
           </div>
-          <div>
-            <label class="block text-xs text-on-surface-variant font-medium mb-1">6-Digit Driver OTP *</label>
-            <input type="text" id="otp-start-code" maxlength="6" placeholder="e.g. 492815" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface font-mono text-sm tracking-widest focus:border-primary focus:outline-none"/>
+          <div id="otp-step-code-wrap" class="space-y-2">
+            <label for="otp-start-code" class="block text-xs text-on-surface-variant font-medium">6-Digit Driver OTP *</label>
+            <div class="flex items-center gap-2">
+              <input type="text" id="otp-start-code" maxlength="6" placeholder="e.g. 492815" class="flex-1 px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface font-mono text-sm tracking-widest focus:border-primary focus:outline-none"/>
+              <button id="btn-verify-otp-step" type="button" class="px-3.5 py-2 rounded-lg bg-[#171717] hover:bg-[#333333] text-[#FFFFFF] font-semibold text-xs transition-colors shrink-0">Verify OTP</button>
+            </div>
+            <p id="otp-verify-status-msg" class="text-[11px] font-mono text-on-surface-variant hidden"></p>
           </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-on-surface-variant font-medium mb-1">Start Battery SOC (%) *</label>
-              <input type="number" id="otp-start-battery" min="0" max="100" step="1" placeholder="30" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface font-mono text-sm focus:border-primary focus:outline-none"/>
-            </div>
-            <div>
-              <label class="block text-xs text-on-surface-variant font-medium mb-1">Start Meter (kWh) *</label>
-              <input type="number" id="otp-start-meter" min="0" step="0.1" placeholder="1250.0" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface font-mono text-sm focus:border-primary focus:outline-none"/>
-            </div>
+          <div id="otp-step-battery-wrap" class="space-y-2 pt-2 border-t border-outline-variant/30 hidden">
+            <label for="otp-start-battery" class="block text-xs text-on-surface-variant font-medium">Starting Battery Percentage (%) *</label>
+            <input type="number" id="otp-start-battery" min="0" max="100" step="1" placeholder="e.g. 30" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface font-mono text-sm focus:border-primary focus:outline-none"/>
           </div>
           <div class="flex items-center justify-end gap-2 pt-2 border-t border-outline-variant/30 text-xs">
             <button id="btn-cancel-otp-start" type="button" class="px-3.5 py-1.5 rounded bg-surface-container text-on-surface hover:bg-surface-container-highest transition-colors">Cancel</button>
-            <button id="btn-confirm-otp-start" type="button" class="px-4 py-1.5 rounded bg-primary text-on-primary font-bold hover:bg-primary/90 transition-colors">Verify &amp; Start Session</button>
+            <button id="btn-confirm-otp-start" type="button" disabled class="px-4 py-1.5 rounded bg-primary text-on-primary font-bold hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">Verify &amp; Start Session</button>
           </div>
         </div>
       </div>
 
-      <!-- Modal: Complete Charging Session -->
+      <!-- Modal: End Charging Session -->
       <div id="modal-session-complete" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
         <div class="bg-surface-container-high border border-primary/50 rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto my-auto p-6 space-y-4 shadow-2xl">
           <div class="flex items-center gap-2 text-primary border-b border-outline-variant/30 pb-3">
             <span class="material-symbols-outlined">ev_station</span>
-            <h3 class="font-headline font-bold text-base">Complete Charging Session</h3>
+            <h3 class="font-headline font-bold text-base">End Charging Session</h3>
           </div>
           <div class="space-y-1 text-xs">
             <p class="text-on-surface">Booking ID: <strong id="complete-booking-id" class="text-primary font-mono"></strong></p>
-            <p class="text-on-surface-variant">Driver: <span id="complete-driver-name" class="font-semibold text-on-surface"></span></p>
+            <p class="text-on-surface-variant">Driver: <span id="complete-driver-name" class="font-semibold text-on-surface"></span> &bull; Start Battery: <strong id="complete-start-battery-label" class="font-mono text-on-surface">0%</strong></p>
+            <p class="text-on-surface-variant">Battery Capacity: <strong id="complete-battery-cap-label" class="font-mono text-on-surface">— kWh</strong> &bull; Rate: <strong id="complete-rate-label" class="font-mono text-on-surface">₹18/kWh</strong></p>
           </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-on-surface-variant font-medium mb-1">Start Battery (%) *</label>
-              <input type="number" id="complete-start-battery" min="0" max="100" step="1" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface font-mono text-sm focus:border-primary focus:outline-none"/>
-            </div>
-            <div>
-              <label class="block text-xs text-on-surface-variant font-medium mb-1">End Battery (%) *</label>
-              <input type="number" id="complete-end-battery" min="0" max="100" step="1" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface font-mono text-sm focus:border-primary focus:outline-none"/>
-            </div>
-            <div>
-              <label class="block text-xs text-on-surface-variant font-medium mb-1">Start Meter (kWh) *</label>
-              <input type="number" id="complete-start-meter" min="0" step="0.1" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface font-mono text-sm focus:border-primary focus:outline-none"/>
-            </div>
-            <div>
-              <label class="block text-xs text-on-surface-variant font-medium mb-1">End Meter (kWh) *</label>
-              <input type="number" id="complete-end-meter" min="0" step="0.1" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface font-mono text-sm focus:border-primary focus:outline-none"/>
-            </div>
+          <div>
+            <label for="complete-end-battery" class="block text-xs text-on-surface-variant font-medium mb-1">Current Battery Percentage (%) *</label>
+            <input type="number" id="complete-end-battery" min="0" max="100" step="1" placeholder="e.g. 60" class="w-full px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface font-mono text-sm focus:border-primary focus:outline-none"/>
           </div>
-          <input type="hidden" id="complete-actual-kwh" />
           <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-1.5 text-xs font-mono">
             <div class="flex items-center justify-between text-outline">
-              <span>Metered Consumption:</span>
+              <span>Estimated Energy Consumed:</span>
               <span id="preview-metered-kwh" class="text-on-surface font-semibold">0.00 kWh</span>
             </div>
             <div class="flex items-center justify-between text-outline">
-              <span>Gross Session Amount:</span>
+              <span>Final Charging Amount:</span>
               <span id="preview-gross-amount" class="text-on-surface font-semibold">&#8377;0.00</span>
             </div>
             <div class="flex items-center justify-between text-outline">
@@ -1177,9 +1161,10 @@
               <span id="preview-net-amount" class="text-primary text-sm">&#8377;0.00</span>
             </div>
           </div>
+          <p class="text-[10px] text-on-surface-variant">Note: Calculated from battery percentage change and nominal battery capacity (estimate only; not a certified meter reading).</p>
           <div class="flex items-center justify-end gap-2 pt-2 border-t border-outline-variant/30 text-xs">
             <button id="btn-cancel-complete-session" type="button" class="px-3.5 py-1.5 rounded bg-surface-container text-on-surface hover:bg-surface-container-highest transition-colors">Cancel</button>
-            <button id="btn-confirm-complete-session" type="button" class="px-4 py-1.5 rounded bg-primary text-on-primary font-bold hover:bg-primary/90 transition-colors">Complete &amp; Generate Invoice</button>
+            <button id="btn-confirm-complete-session" type="button" class="px-4 py-1.5 rounded bg-primary text-on-primary font-bold hover:bg-primary/90 transition-colors">Confirm &amp; End Session</button>
           </div>
         </div>
       </div>
@@ -1668,17 +1653,55 @@
       }
 
       getStatsForHost(hostId) {
+        if (window._serverHostEarnings && window._serverHostEarnings.summary && String(window._serverHostEarningsHostId) === String(hostId)) {
+          const s = window._serverHostEarnings.summary;
+          return {
+            completedSessionsCount: Number(s.completedSessionsCount || 0),
+            grossEarnings: Number(s.totalEarnings || 0),
+            netEarnings: Number(s.totalNetEarnings || 0),
+            totalFees: Number(s.totalPlatformFees || 0),
+            todayEarnings: Number(s.todayEarnings || 0),
+            monthEarnings: Number(s.monthEarnings || 0),
+            totalEnergyDispensed: Number(s.totalEnergyKWh || 0)
+          };
+        }
         const bookings = this.getBookingsByHost(hostId);
-        const completed = bookings.filter(b => b.status === 'completed');
-        const grossEarnings = completed.reduce((sum, b) => sum + (Number(b.totalAmount) || 0), 0);
-        const netEarnings = grossEarnings * 0.90;
-        const totalEnergy = completed.reduce((sum, b) => sum + (Number(b.estimatedUnits) || 0), 0);
+        const paidCompleted = bookings.filter(b =>
+          b.status === 'completed' && ['PAID', 'CREDITED'].includes(String(b.paymentStatus || '').toUpperCase())
+        );
+        const grossEarnings = paidCompleted.reduce((sum, b) => sum + (Number(b.finalAmount ?? b.amount ?? b.totalAmount) || 0), 0);
+        const netEarnings = paidCompleted.reduce((sum, b) => sum + (Number(b.netEarnings ?? ((Number(b.finalAmount ?? b.totalAmount) || 0) * 0.90))), 0);
+        const totalFees = Math.max(0, grossEarnings - netEarnings);
+        const totalEnergy = paidCompleted.reduce((sum, b) => sum + (Number(b.energyConsumedKWh ?? b.actualUnits ?? b.estimatedUnits) || 0), 0);
 
         return {
-          completedSessionsCount: completed.length,
+          completedSessionsCount: paidCompleted.length,
+          grossEarnings: Number(grossEarnings.toFixed(2)),
           netEarnings: Number(netEarnings.toFixed(2)),
-          totalEnergyDispensed: Number(totalEnergy.toFixed(1))
+          totalFees: Number(totalFees.toFixed(2)),
+          todayEarnings: 0,
+          monthEarnings: 0,
+          totalEnergyDispensed: Number(totalEnergy.toFixed(2))
         };
+      }
+
+      async syncHostEarningsFromServer(hostId) {
+        try {
+          const cleanHostId = String(hostId || '').trim();
+          if (!cleanHostId || typeof window === 'undefined' || typeof fetch !== 'function' || !window.location.protocol.startsWith('http')) {
+            return false;
+          }
+          const res = await fetch(`/api/earnings/host?hostId=${encodeURIComponent(cleanHostId)}`, { cache: 'no-store' });
+          if (!res.ok) return false;
+          const payload = await res.json();
+          if (!payload || !payload.ok || payload.connected === false) return false;
+          window._serverHostEarnings = payload;
+          window._serverHostEarningsHostId = cleanHostId;
+          this.notify(false, { action: 'host_earnings_synced' });
+          return true;
+        } catch (e) {
+          return false;
+        }
       }
 
       getHostSettings(hostId) {
@@ -3257,6 +3280,27 @@
                       </span>
                     </div>
                   </div>
+                  ${b.status === 'active' ? `
+                    <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 grid grid-cols-2 gap-x-4 gap-y-1">
+                      <span>Battery Capacity: <strong class="font-mono">${b.vehicleBatteryKWh || '—'} kWh</strong></span>
+                      <span>Starting Battery: <strong class="font-mono">${b.startBatteryPct ?? '—'}%</strong></span>
+                      <span>Started At: <strong class="font-mono">${b.startedAt ? new Date(b.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'}</strong></span>
+                      <span>Rate: <strong class="font-mono">${b.chargingType || 'AC'} @ ₹${Number(b.tariffPerKWh || 18).toFixed(2)}/kWh</strong></span>
+                    </div>
+                  ` : ''}
+
+                  ${b.status === 'completed' ? `
+                    <div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/30 text-xs space-y-1">
+                      <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 text-[11px]">
+                        <span>Battery: <strong class="font-mono">${b.vehicleBatteryKWh ?? '—'} kWh</strong></span>
+                        <span>SOC: <strong class="font-mono">${b.startBatteryPct ?? '—'}% &rarr; ${b.endBatteryPct ?? '—'}% (+${b.batteryPercentageIncreased ?? (b.endBatteryPct !== undefined && b.startBatteryPct !== undefined ? Number((b.endBatteryPct - b.startBatteryPct).toFixed(2)) : '—')}%)</strong></span>
+                        <span>Est. Energy: <strong class="font-mono">${b.energyConsumedKWh ?? b.actualUnits ?? 0} kWh</strong></span>
+                        <span>Type/Rate: <strong class="font-mono">${b.chargingType || 'AC'} @ ₹${Number(b.tariffPerKWh || 18).toFixed(2)}/kWh</strong></span>
+                        <span>Final Bill: <strong class="font-mono text-primary">₹${Number(b.finalAmount || b.totalAmount || 0).toFixed(2)}</strong></span>
+                        <span>Status: <strong class="font-mono text-emerald-700">Completed</strong></span>
+                      </div>
+                    </div>
+                  ` : ''}
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -3272,24 +3316,66 @@
                   ` : b.status === 'confirmed' ? `
                     <button data-verify-otp="${b.id}" class="px-3.5 py-2 rounded-lg bg-primary text-on-primary font-semibold text-xs flex items-center gap-1.5 hover:bg-primary/90 transition-all shadow-sm">
                       <span class="material-symbols-outlined text-sm">pin</span>
-                      <span>Verify Driver OTP &amp; Start</span>
+                      <span>${b.otpVerified ? 'Start Session' : 'Verify Driver OTP & Start'}</span>
                     </button>
                   ` : b.status === 'active' ? `
                     <button data-complete="${b.id}" class="px-3.5 py-2 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] font-semibold text-xs flex items-center gap-1.5 transition-all shadow-sm">
                       <span class="material-symbols-outlined text-sm">power_off</span>
-                      <span>Complete Session &amp; Bill</span>
+                      <span>End Session</span>
                     </button>
+                  ` : b.status === 'completed' && String(b.paymentStatus || '').toUpperCase() !== 'PAID' ? `
+                    <button data-confirm-cash="${b.id}" class="px-3.5 py-2 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] font-semibold text-xs flex items-center gap-1.5 transition-all shadow-sm">
+                      <span class="material-symbols-outlined text-sm">payments</span>
+                      <span>Confirm Cash Payment</span>
+                    </button>
+                  ` : b.status === 'completed' ? `
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-[11px] font-bold">PAID (${b.paymentMethod || 'CASH'}) &bull; Credited</span>
                   ` : `
-                    <span class="text-xs text-outline font-mono">Session Finalized</span>
+                    <span class="text-xs text-outline font-mono capitalize">${b.status}</span>
                   `}
                 </div>
               </div>
             </div>
           `).join('');
 
+          reqContainer.querySelectorAll('[data-confirm-cash]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const id = btn.getAttribute('data-confirm-cash');
+              btn.disabled = true;
+              const prevHtml = btn.innerHTML;
+              btn.textContent = 'Confirming...';
+              try {
+                const res = await fetch('/api/bookings/confirm-cash-payment', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ bookingId: id, actorId: profile.uid, paymentMethod: 'CASH' })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) throw new Error(data.error || 'Could not confirm cash payment.');
+                const list = dataStore.getBookings();
+                const i = list.findIndex(x => x.id === id);
+                if (i !== -1 && data.booking) {
+                  list[i] = { ...list[i], ...data.booking };
+                  localStorage.setItem('cs_bookings_registry_v2', JSON.stringify(list));
+                }
+                await dataStore.syncHostEarningsFromServer(profile.uid);
+                dataStore.notify(true, { action: 'cash_payment_confirmed', bookingId: id });
+                showToast(`Cash payment confirmed for ${id}! ₹${Number(data.booking.finalAmount || 0).toFixed(2)} credited to Earnings.`, 'success');
+                renderAll();
+              } catch (err) {
+                btn.disabled = false;
+                btn.innerHTML = prevHtml;
+                showToast(err.message || 'Could not confirm cash payment.', 'error');
+              }
+            });
+          });
+
           reqContainer.querySelectorAll('[data-accept]').forEach(btn => {
             btn.addEventListener('click', async () => {
               const id = btn.getAttribute('data-accept');
+              btn.disabled = true;
+              const prevHtml = btn.innerHTML;
+              btn.textContent = 'Accepting...';
               try {
                 const res = await fetch('/api/bookings/accept', {
                   method: 'POST',
@@ -3297,19 +3383,21 @@
                   body: JSON.stringify({ bookingId: id, hostId: profile.uid })
                 });
                 const data = await res.json();
-                if (!res.ok) throw new Error(data.error || 'Could not accept booking.');
+                if (!res.ok || !data.ok) throw new Error(data.error || 'Could not accept booking.');
                 const list = dataStore.getBookings();
                 const i = list.findIndex(x => x.id === id);
                 if (i !== -1 && data.booking) {
                   list[i] = { ...list[i], ...data.booking };
-                  dataStore.saveItem('cs_bookings_registry_v2', list);
+                  localStorage.setItem('cs_bookings_registry_v2', JSON.stringify(list));
                 }
-                showToast(`Booking ${id} Accepted! OTP generated & driver notified.`, 'success');
+                dataStore.notify(true, { action: 'booking_accepted', bookingId: id });
+                showToast(`Booking ${id} Confirmed! 6-digit OTP generated for EV Owner.`, 'success');
+                renderAll();
               } catch (err) {
-                dataStore.updateBookingStatus(id, 'confirmed');
-                showToast(`Booking ${id} Accepted! Confirmed to EV driver.`, 'success');
+                btn.disabled = false;
+                btn.innerHTML = prevHtml;
+                showToast(err.message || 'Could not accept booking.', 'error');
               }
-              renderAll();
             });
           });
 
@@ -3320,16 +3408,28 @@
               const reason = prompt(`Provide rejection reason for driver ${b?.driverName || ''}:`, 'Requested time slot is occupied by homeowner maintenance.');
               if (reason === null) return;
               const cleanReason = reason.trim() || 'Host unavailable during requested slot';
+              btn.disabled = true;
               try {
-                await fetch('/api/bookings/reject', {
+                const res = await fetch('/api/bookings/reject', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ bookingId: id, hostId: profile.uid, reason: cleanReason })
                 });
-              } catch (_) {}
-              dataStore.updateBookingStatus(id, 'rejected', cleanReason);
-              showToast(`Booking ${id} Declined with notification sent to driver.`, 'info');
-              renderAll();
+                const data = await res.json();
+                if (!res.ok || !data.ok) throw new Error(data.error || 'Could not reject booking.');
+                const list = dataStore.getBookings();
+                const i = list.findIndex(x => x.id === id);
+                if (i !== -1 && data.booking) {
+                  list[i] = { ...list[i], ...data.booking };
+                  localStorage.setItem('cs_bookings_registry_v2', JSON.stringify(list));
+                }
+                dataStore.notify(true, { action: 'booking_rejected', bookingId: id });
+                showToast(`Booking ${id} Declined with notification sent to driver.`, 'info');
+                renderAll();
+              } catch (err) {
+                btn.disabled = false;
+                showToast(err.message || 'Could not decline booking.', 'error');
+              }
             });
           });
 
@@ -3342,9 +3442,28 @@
               document.getElementById('otp-start-booking-id').value = id;
               document.getElementById('otp-start-booking-label').textContent = id;
               document.getElementById('otp-start-driver-name').textContent = b?.driverName || 'EV Driver';
-              document.getElementById('otp-start-code').value = '';
-              document.getElementById('otp-start-battery').value = b?.startBatteryPct ?? 30;
-              document.getElementById('otp-start-meter').value = b?.startMeterKWh ?? 0;
+              const codeInput = document.getElementById('otp-start-code');
+              const verifyBtn = document.getElementById('btn-verify-otp-step');
+              const statusMsg = document.getElementById('otp-verify-status-msg');
+              const batteryWrap = document.getElementById('otp-step-battery-wrap');
+              const startBtn = document.getElementById('btn-confirm-otp-start');
+              codeInput.value = '';
+              document.getElementById('otp-start-battery').value = '';
+              if (b?.otpVerified) {
+                codeInput.disabled = true;
+                verifyBtn.disabled = true;
+                statusMsg.textContent = 'OTP verified. Enter Starting Battery Percentage (%) to start.';
+                statusMsg.className = 'text-[11px] font-mono text-emerald-700';
+                statusMsg.classList.remove('hidden');
+                batteryWrap.classList.remove('hidden');
+                startBtn.disabled = false;
+              } else {
+                codeInput.disabled = false;
+                verifyBtn.disabled = false;
+                statusMsg.classList.add('hidden');
+                batteryWrap.classList.add('hidden');
+                startBtn.disabled = true;
+              }
               modal.classList.remove('hidden');
               modal.classList.add('flex');
             });
@@ -3356,31 +3475,33 @@
               const b = bookings.find(item => item.id === id);
               const modal = document.getElementById('modal-session-complete');
               if (!modal) return;
+              const startPct = Number(b?.startBatteryPct ?? 0);
+              const capKwh = Number(b?.vehicleBatteryKWh || 0);
+              const ratePerKwh = Number(b?.tariffPerKWh || (String(b?.chargingType || '').toUpperCase() === 'DC' ? 25 : 18));
               document.getElementById('complete-booking-id').textContent = id;
               document.getElementById('complete-driver-name').textContent = b?.driverName || 'EV Driver';
-              document.getElementById('complete-start-battery').value = b?.startBatteryPct ?? 30;
-              document.getElementById('complete-end-battery').value = b?.endBatteryPct ?? 60;
-              document.getElementById('complete-start-meter').value = b?.startMeterKWh ?? 0;
-              document.getElementById('complete-end-meter').value = b?.endMeterKWh ?? (Number(b?.startMeterKWh || 0) + Number(b?.estimatedUnits || 10));
+              document.getElementById('complete-start-battery-label').textContent = `${startPct}%`;
+              document.getElementById('complete-battery-cap-label').textContent = capKwh > 0 ? `${capKwh} kWh` : 'Unavailable';
+              document.getElementById('complete-rate-label').textContent = `${b?.chargingType || (ratePerKwh === 25 ? 'DC' : 'AC')} ₹${ratePerKwh}/kWh`;
+              const endInput = document.getElementById('complete-end-battery');
+              endInput.value = '';
               modal.dataset.bookingId = id;
-              modal.dataset.ratePerKwh = Number(b?.tariffPerKWh || 18);
+              modal.dataset.startPct = String(startPct);
+              modal.dataset.capKwh = String(capKwh);
+              modal.dataset.ratePerKwh = String(ratePerKwh);
               const updatePreview = () => {
-                const sM = parseFloat(document.getElementById('complete-start-meter').value) || 0;
-                const eM = parseFloat(document.getElementById('complete-end-meter').value) || 0;
-                const units = Math.max(0, eM - sM);
-                const rate = Number(modal.dataset.ratePerKwh || 18);
-                const gross = Math.round(units * rate);
-                const fee = Math.round(gross * 0.10);
-                const net = gross - fee;
-                document.getElementById('preview-metered-kwh').textContent = `${units.toFixed(2)} kWh`;
+                const ePct = parseFloat(endInput.value);
+                const validDiff = !isNaN(ePct) && ePct >= startPct && ePct <= 100 && capKwh > 0;
+                const estKwh = validDiff ? Number(((capKwh * (ePct - startPct)) / 100).toFixed(2)) : 0;
+                const gross = Number((estKwh * ratePerKwh).toFixed(2));
+                const fee = Number((gross * 0.10).toFixed(2));
+                const net = Number((gross - fee).toFixed(2));
+                document.getElementById('preview-metered-kwh').textContent = `${estKwh.toFixed(2)} kWh`;
                 document.getElementById('preview-gross-amount').textContent = `₹${gross.toFixed(2)}`;
                 document.getElementById('preview-fee-amount').textContent = `-₹${fee.toFixed(2)}`;
                 document.getElementById('preview-net-amount').textContent = `₹${net.toFixed(2)}`;
               };
-              ['complete-start-meter', 'complete-end-meter'].forEach(eid => {
-                const el = document.getElementById(eid);
-                if (el) el.oninput = updatePreview;
-              });
+              endInput.oninput = updatePreview;
               updatePreview();
               modal.classList.remove('hidden');
               modal.classList.add('flex');
@@ -3394,19 +3515,24 @@
               m?.classList.add('hidden');
               m?.classList.remove('flex');
             });
-            document.getElementById('btn-confirm-otp-start')?.addEventListener('click', async () => {
+            document.getElementById('btn-verify-otp-step')?.addEventListener('click', async () => {
               const id = document.getElementById('otp-start-booking-id').value;
               const otp = document.getElementById('otp-start-code').value.trim();
-              const startBatteryPct = parseFloat(document.getElementById('otp-start-battery').value);
-              const startMeterKWh = parseFloat(document.getElementById('otp-start-meter').value);
-              if (!otp || otp.length < 4) { showToast('Enter the 6-digit OTP from the driver.', 'error'); return; }
-              if (isNaN(startBatteryPct) || startBatteryPct < 0 || startBatteryPct > 100) { showToast('Enter valid start battery % (0-100).', 'error'); return; }
-              if (isNaN(startMeterKWh) || startMeterKWh < 0) { showToast('Enter valid start meter reading (kWh >= 0).', 'error'); return; }
+              const verifyBtn = document.getElementById('btn-verify-otp-step');
+              const statusMsg = document.getElementById('otp-verify-status-msg');
+              const batteryWrap = document.getElementById('otp-step-battery-wrap');
+              const startBtn = document.getElementById('btn-confirm-otp-start');
+              if (!/^\d{6}$/.test(otp)) {
+                showToast('Enter a valid 6-digit OTP from the EV Owner.', 'error');
+                return;
+              }
+              verifyBtn.disabled = true;
+              verifyBtn.textContent = 'Verifying...';
               try {
                 const res = await fetch('/api/bookings/verify-otp', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ bookingId: id, hostId: profile.uid, otp, startBatteryPct, startMeterKWh })
+                  body: JSON.stringify({ bookingId: id, hostId: profile.uid, otp })
                 });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'OTP verification failed.');
@@ -3416,12 +3542,56 @@
                   list[i] = { ...list[i], ...data.booking };
                   dataStore.saveItem('cs_bookings_registry_v2', list);
                 }
+                document.getElementById('otp-start-code').disabled = true;
+                statusMsg.textContent = 'OTP verified! Now enter Starting Battery Percentage (%).';
+                statusMsg.className = 'text-[11px] font-mono text-emerald-700';
+                statusMsg.classList.remove('hidden');
+                batteryWrap.classList.remove('hidden');
+                startBtn.disabled = false;
+                showToast('OTP verified! Enter Starting Battery Percentage (%) to start.', 'success');
+              } catch (err) {
+                verifyBtn.disabled = false;
+                statusMsg.textContent = err.message || 'Incorrect OTP.';
+                statusMsg.className = 'text-[11px] font-mono text-error';
+                statusMsg.classList.remove('hidden');
+                showToast(err.message || 'OTP verification failed.', 'error');
+              } finally {
+                verifyBtn.textContent = 'Verify OTP';
+              }
+            });
+            document.getElementById('btn-confirm-otp-start')?.addEventListener('click', async () => {
+              const id = document.getElementById('otp-start-booking-id').value;
+              const startBatteryPct = parseFloat(document.getElementById('otp-start-battery').value);
+              const startBtn = document.getElementById('btn-confirm-otp-start');
+              if (isNaN(startBatteryPct) || startBatteryPct < 0 || startBatteryPct > 100) {
+                showToast('Enter valid Starting Battery Percentage (0-100%).', 'error');
+                return;
+              }
+              startBtn.disabled = true;
+              startBtn.textContent = 'Starting...';
+              try {
+                const res = await fetch('/api/bookings/start-session', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ bookingId: id, hostId: profile.uid, startBatteryPct })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Could not start session.');
+                const list = dataStore.getBookings();
+                const i = list.findIndex(x => x.id === id);
+                if (i !== -1 && data.booking) {
+                  list[i] = { ...list[i], ...data.booking };
+                  dataStore.saveItem('cs_bookings_registry_v2', list);
+                }
                 document.getElementById('modal-otp-start')?.classList.add('hidden');
                 document.getElementById('modal-otp-start')?.classList.remove('flex');
-                showToast(`OTP Verified! Session ${id} started.`, 'success');
+                showToast(`Charging session ${id} is now Active!`, 'success');
                 renderAll();
               } catch (err) {
-                showToast(err.message || 'OTP verification failed.', 'error');
+                showToast(err.message || 'Could not start session.', 'error');
+                startBtn.disabled = false;
+              } finally {
+                startBtn.textContent = 'Verify & Start Session';
               }
             });
             document.getElementById('btn-cancel-complete-session')?.addEventListener('click', () => {
@@ -3432,23 +3602,24 @@
             document.getElementById('btn-confirm-complete-session')?.addEventListener('click', async () => {
               const modal = document.getElementById('modal-session-complete');
               const id = modal?.dataset.bookingId;
-              const startBatteryPct = parseFloat(document.getElementById('complete-start-battery').value);
+              const startPct = Number(modal?.dataset.startPct || 0);
               const endBatteryPct = parseFloat(document.getElementById('complete-end-battery').value);
-              const startMeterKWh = parseFloat(document.getElementById('complete-start-meter').value);
-              const endMeterKWh = parseFloat(document.getElementById('complete-end-meter').value);
-              if (isNaN(startBatteryPct) || isNaN(endBatteryPct) || endBatteryPct < startBatteryPct || endBatteryPct > 100 || startBatteryPct < 0) {
-                showToast('Battery % must satisfy 0 <= Start <= End <= 100.', 'error');
+              const confirmBtn = document.getElementById('btn-confirm-complete-session');
+              if (isNaN(endBatteryPct) || endBatteryPct < 0 || endBatteryPct > 100) {
+                showToast('Current Battery Percentage must be between 0 and 100%.', 'error');
                 return;
               }
-              if (isNaN(startMeterKWh) || isNaN(endMeterKWh) || startMeterKWh < 0 || endMeterKWh < startMeterKWh) {
-                showToast('End meter reading must be >= start meter reading.', 'error');
+              if (endBatteryPct < startPct) {
+                showToast(`Current Battery Percentage (${endBatteryPct}%) cannot be lower than Starting Battery (${startPct}%).`, 'error');
                 return;
               }
+              confirmBtn.disabled = true;
+              confirmBtn.textContent = 'Calculating...';
               try {
                 const res = await fetch('/api/bookings/complete', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ bookingId: id, hostId: profile.uid, startBatteryPct, endBatteryPct, startMeterKWh, endMeterKWh })
+                  body: JSON.stringify({ bookingId: id, hostId: profile.uid, endBatteryPct })
                 });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'Could not complete session.');
@@ -3460,18 +3631,13 @@
                 }
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
-                showToast(`Invoice ${data.booking.invoiceId} generated: ${data.booking.actualUnits} kWh = ₹${data.booking.finalAmount}`, 'success');
+                showToast(`Session completed! ${data.booking.energyConsumedKWh} kWh = ₹${Number(data.booking.finalAmount).toFixed(2)}`, 'success');
                 renderAll();
               } catch (err) {
-                try {
-                  const localRes = dataStore.completeChargingSession(id, { startBatteryPct, endBatteryPct, startMeterKWh, endMeterKWh }, profile.uid);
-                  modal.classList.add('hidden');
-                  modal.classList.remove('flex');
-                  showToast(`Invoice ${localRes.booking.invoiceId}: ${localRes.booking.actualUnits} kWh = ₹${localRes.booking.finalAmount}`, 'success');
-                  renderAll();
-                } catch (localErr) {
-                  showToast(localErr.message || err.message || 'Could not complete session.', 'error');
-                }
+                showToast(err.message || 'Could not complete session.', 'error');
+              } finally {
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = 'Confirm & End Session';
               }
             });
           }
@@ -3480,6 +3646,9 @@
 
       // Render Earning Section
       const stats = dataStore.getStatsForHost(profile.uid);
+      const txs = (window._serverHostEarnings && Array.isArray(window._serverHostEarnings.transactions))
+        ? window._serverHostEarnings.transactions
+        : [];
       const settlementEl = document.getElementById('host-settlement-amount');
       const sessionsEl = document.getElementById('host-settlement-sessions');
       const emptyNotice = document.getElementById('earnings-empty-notice');
@@ -3488,13 +3657,49 @@
         settlementEl.textContent = `₹${stats.netEarnings.toFixed(2)}`;
       }
       if (sessionsEl) {
-        sessionsEl.textContent = `From ${stats.completedSessionsCount} completed charging session${stats.completedSessionsCount === 1 ? '' : 's'} (${stats.totalEnergyDispensed.toFixed(1)} kWh dispensed)`;
+        sessionsEl.textContent = `From ${stats.completedSessionsCount} paid charging session${stats.completedSessionsCount === 1 ? '' : 's'} (${stats.totalEnergyDispensed.toFixed(2)} kWh) • Today: ₹${Number(stats.todayEarnings || 0).toFixed(2)} • This Month: ₹${Number(stats.monthEarnings || 0).toFixed(2)}`;
       }
       if (emptyNotice) {
         if (stats.completedSessionsCount === 0) {
           emptyNotice.classList.remove('hidden');
         } else {
           emptyNotice.classList.add('hidden');
+        }
+      }
+
+      const statTotalEl = document.getElementById('stat-total-earnings');
+      const statAvailEl = document.getElementById('stat-available-balance');
+      const statFeesEl = document.getElementById('stat-total-fees');
+      const periodGrossEl = document.getElementById('period-gross');
+      const periodFeesEl = document.getElementById('period-fees');
+      const periodNetEl = document.getElementById('period-net');
+      const periodSessEl = document.getElementById('period-sessions');
+      if (statTotalEl) statTotalEl.textContent = `₹${Number(stats.grossEarnings || stats.netEarnings || 0).toFixed(2)}`;
+      if (statAvailEl) statAvailEl.textContent = `₹${Number(stats.netEarnings || 0).toFixed(2)}`;
+      if (statFeesEl) statFeesEl.textContent = `₹${Number(stats.totalFees || 0).toFixed(2)}`;
+      if (periodGrossEl) periodGrossEl.textContent = `₹${Number(stats.grossEarnings || 0).toFixed(2)}`;
+      if (periodFeesEl) periodFeesEl.textContent = `₹${Number(stats.totalFees || 0).toFixed(2)}`;
+      if (periodNetEl) periodNetEl.textContent = `₹${Number(stats.netEarnings || 0).toFixed(2)}`;
+      if (periodSessEl) periodSessEl.textContent = String(stats.completedSessionsCount || 0);
+
+      const ledgerBody = document.getElementById('earnings-ledger-tbody');
+      if (ledgerBody) {
+        if (txs.length === 0) {
+          ledgerBody.innerHTML = `<tr><td colspan="9" class="py-6 px-3 text-center text-outline">No credited earning transactions yet. Complete a session and confirm cash payment to credit earnings.</td></tr>`;
+        } else {
+          ledgerBody.innerHTML = txs.map(tx => `
+            <tr class="hover:bg-[#F5F7FA] transition-colors">
+              <td class="py-2.5 px-3 font-semibold text-on-surface">${tx.id || '—'}</td>
+              <td class="py-2.5 px-3 text-primary">${tx.bookingId || '—'}</td>
+              <td class="py-2.5 px-3 text-on-surface-variant">${tx.createdAt ? new Date(tx.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—'}</td>
+              <td class="py-2.5 px-3 text-on-surface">${tx.driverName || 'EV Owner'} <span class="text-[10px] text-outline block">${tx.driverVehicle || ''}</span></td>
+              <td class="py-2.5 px-3">${Number(tx.unitsKWh || 0).toFixed(2)} kWh</td>
+              <td class="py-2.5 px-3 font-semibold">₹${Number(tx.amount || 0).toFixed(2)}</td>
+              <td class="py-2.5 px-3 text-outline">₹${Number(tx.platformFee || 0).toFixed(2)}</td>
+              <td class="py-2.5 px-3 text-primary font-bold">₹${Number(tx.netEarnings || 0).toFixed(2)}</td>
+              <td class="py-2.5 px-3 text-right"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">${tx.paymentStatus || 'PAID'} • ${tx.paymentMethod || 'CASH'}</span></td>
+            </tr>
+          `).join('');
         }
       }
 
@@ -3726,19 +3931,22 @@
       handleHashNav();
       if (profile && profile.uid) {
         dataStore.syncHostBookingsFromServer(profile.uid);
+        dataStore.syncHostEarningsFromServer(profile.uid);
       }
     });
 
-    // Live polling + tab focus sync so incoming EV Owner bookings appear immediately
+    // Live polling + tab focus sync so incoming EV Owner bookings & earnings appear immediately
     const hostSyncPollId = setInterval(() => {
       if (profile && profile.uid) {
         dataStore.syncHostBookingsFromServer(profile.uid);
+        dataStore.syncHostEarningsFromServer(profile.uid);
       }
-    }, 8000);
+    }, 4000);
     window.addEventListener('beforeunload', () => clearInterval(hostSyncPollId));
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && profile && profile.uid) {
         dataStore.syncHostBookingsFromServer(profile.uid);
+        dataStore.syncHostEarningsFromServer(profile.uid);
       }
     });
     if (typeof BroadcastChannel !== 'undefined') {
@@ -3747,6 +3955,7 @@
         hostBc.onmessage = (ev) => {
           if (profile && profile.uid) {
             dataStore.syncHostBookingsFromServer(profile.uid);
+            dataStore.syncHostEarningsFromServer(profile.uid);
           }
         };
       } catch (e) {}

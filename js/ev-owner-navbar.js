@@ -16,8 +16,7 @@
 (function() {
   const NAV_ITEMS = [
     { id: 'home', label: 'Home', icon: 'dashboard', href: '#home' },
-    { id: 'bookings', label: 'My Bookings', icon: 'calendar_month', href: '#bookings', badgeId: 'nav-booking-badge' },
-    { id: 'homeowner', label: 'ShareMy Charger', icon: 'home', href: '/homeowner' }
+    { id: 'bookings', label: 'My Bookings', icon: 'calendar_month', href: '#bookings', badgeId: 'nav-booking-badge' }
   ];
 
   const MOBILE_NAV_ITEMS = [
@@ -105,8 +104,16 @@
           ${desktopLinksHTML}
         </nav>
 
-        <!-- Right: Profile Icon Only (No "Profile" text) -->
-        <div class="flex items-center gap-2 shrink-0">
+        <!-- Right: ShareMy Charger + Profile Icon -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <a
+            href="/homeowner"
+            data-nav-route="homeowner"
+            class="nav-route-btn hidden md:flex px-3.5 py-2 rounded-lg text-xs items-center gap-2 transition-all select-none whitespace-nowrap text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-headline font-medium border border-outline-variant/40"
+          >
+            <span class="material-symbols-outlined text-lg">home</span>
+            <span>ShareMy Charger</span>
+          </a>
           <div class="relative group" id="user-profile-cluster">
             <button id="user-menu-btn" type="button" title="${displayName}" aria-label="Account Menu" class="nav-route-btn-profile flex items-center justify-center w-10 h-10 rounded-full bg-surface-container hover:bg-surface-container-high border ${isProfileActive ? 'border-primary text-primary' : 'border-outline-variant/40 text-on-surface'} transition-colors">
               <span class="material-symbols-outlined text-2xl">account_circle</span>
@@ -235,14 +242,9 @@
     if (existingMobileNav) existingMobileNav.remove();
     document.body.insertAdjacentHTML('beforeend', buildMobileBottomNavHTML(activeRoute));
 
-    // Render Fixed Bottom-Right Profile Button for Desktop / Tablet (md+)
+    // Remove any legacy bottom-right profile button
     const existingBottomProfile = document.getElementById('ev-owner-bottom-right-profile-btn');
     if (existingBottomProfile) existingBottomProfile.remove();
-    document.body.insertAdjacentHTML('beforeend', `
-      <button id="ev-owner-bottom-right-profile-btn" type="button" data-nav-route="profile" title="Profile & Account Settings" aria-label="Open Profile" class="hidden md:flex fixed bottom-5 right-5 z-40 items-center justify-center w-11 h-11 rounded-full bg-[#FFFFFF] hover:bg-[#F5F5F5] border border-[#E5E5E5] hover:border-[#171717] text-[#171717] shadow-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0070F3]">
-        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
-      </button>
-    `);
 
     // Shared route click handler for top navbar, mobile bottom navbar & bottom-right profile button
     const handleNavClick = (e) => {
@@ -268,7 +270,6 @@
 
     container.addEventListener('click', handleNavClick);
     document.getElementById('ev-owner-mobile-bottom-nav')?.addEventListener('click', handleNavClick);
-    document.getElementById('ev-owner-bottom-right-profile-btn')?.addEventListener('click', handleNavClick);
 
     // Direct click on profile icon button on desktop opens #profile if not hovering dropdown
     container.querySelector('#user-menu-btn')?.addEventListener('click', () => {

@@ -151,12 +151,16 @@
                 id="phone" 
                 name="phone" 
                 type="tel" 
+                inputmode="numeric"
+                maxlength="10"
+                pattern="\d{10}"
                 required 
-                placeholder="98220 12345"
+                placeholder="9822012345"
+                oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"
                 class="w-full bg-brand-bg border border-brand-border/40 rounded-lg pl-9 pr-3 py-2 text-sm text-brand-text placeholder-brand-muted/50 focus:outline-none focus:border-brand-primary transition-colors"
               />
             </div>
-            <span id="phone-error" class="hidden text-[11px] text-brand-danger mt-1">Enter a valid 10-digit Indian mobile number.</span>
+            <span id="phone-error" class="hidden text-[11px] text-brand-danger mt-1">Mobile number must be exactly 10 digits (numbers below 10 digits are not accepted).</span>
           </div>
 
           <div>
@@ -503,63 +507,78 @@
           emailErr?.classList.add('hidden');
         }
 
-        // 3. Username (Auto-generate or sanitize if missing)
+        // 3. Username (Required, min 3 chars alphanumeric/underscore)
         const usernameErr = document.getElementById('username-error');
-        if (!username || username.length < 3) {
-          username = (email ? email.split('@')[0] : 'user_' + Math.floor(1000 + Math.random() * 9000)).replace(/[^a-z0-9_]/gi, '');
-          if (username.length < 3) username = 'user_' + Math.floor(1000 + Math.random() * 9000);
+        username = username.replace(/\s+/g, '_');
+        if (!username || username.length < 3 || !/^[a-zA-Z0-9_]+$/.test(username)) {
+          usernameErr?.classList.remove('hidden');
+          hasError = true;
         } else {
-          username = username.replace(/\s+/g, '_').replace(/[^a-z0-9_]/gi, '');
+          usernameErr?.classList.add('hidden');
         }
-        usernameErr?.classList.add('hidden');
 
-        // 4. Mobile Phone (Sanitize or default)
+        // 4. Mobile Phone (Required, exact 10 digits)
         const phoneErr = document.getElementById('phone-error');
-        let cleanDigits = phone.replace(/\D/g, '');
-        if (cleanDigits.length < 10) {
-          cleanDigits = '98' + Math.floor(10000000 + Math.random() * 90000000);
-          phone = '+91 ' + cleanDigits;
+        const cleanDigits = phone.replace(/\D/g, '');
+        if (cleanDigits.length !== 10) {
+          phoneErr?.classList.remove('hidden');
+          hasError = true;
+        } else {
+          phone = `+91 ${cleanDigits}`;
+          phoneErr?.classList.add('hidden');
         }
-        phoneErr?.classList.add('hidden');
 
-        // 5. Date of Birth (Default adult birthdate if missing)
+        // 5. Date of Birth (Required, >= 18 years)
         const dobErr = document.getElementById('dob-error');
-        if (!dob) {
-          dob = '1998-05-15';
+        let isAdult = false;
+        if (dob) {
+          const birth = new Date(dob);
+          if (!isNaN(birth.getTime())) {
+            const ageMs = Date.now() - birth.getTime();
+            const ageYears = ageMs / (1000 * 60 * 60 * 24 * 365.25);
+            isAdult = ageYears >= 18;
+          }
         }
-        dobErr?.classList.add('hidden');
+        if (!dob || !isAdult) {
+          dobErr?.classList.remove('hidden');
+          hasError = true;
+        } else {
+          dobErr?.classList.add('hidden');
+        }
 
-        // 6. OTP (Auto-verified)
-        isEmailOtpVerified = true;
-        otpError?.classList.add('hidden');
-
-        // 7. Password
+        // 6. Password (Min 8 chars with at least 1 number)
         const passErr = document.getElementById('password-error');
-        if (!password || password.length < 6) {
-          passErr.textContent = 'Password must be at least 6 characters.';
+        if (!password || password.length < 8 || !/\d/.test(password)) {
+          passErr.textContent = 'Password must be at least 8 characters with at least 1 number.';
           passErr?.classList.remove('hidden');
           hasError = true;
         } else {
           passErr?.classList.add('hidden');
         }
 
-        // 8. Confirm Password
+        // 7. Confirm Password (Required and must match)
         const confErr = document.getElementById('confirm-error');
-        if (confirmPassword && password !== confirmPassword) {
+        if (!confirmPassword || password !== confirmPassword) {
           confErr?.classList.remove('hidden');
           hasError = true;
         } else {
           confErr?.classList.add('hidden');
         }
 
-        // 9. Terms and Privacy (Auto-accept)
+        // 8. Terms and Privacy (Must be checked by user)
         const termsCheck = document.getElementById('terms-check');
         const privacyCheck = document.getElementById('privacy-check');
-        if (termsCheck) termsCheck.checked = true;
-        if (privacyCheck) privacyCheck.checked = true;
-        document.getElementById('terms-error')?.classList.add('hidden');
+        if (!termsCheck?.checked || !privacyCheck?.checked) {
+          document.getElementById('terms-error')?.classList.remove('hidden');
+          hasError = true;
+        } else {
+          document.getElementById('terms-error')?.classList.add('hidden');
+        }
 
-        if (hasError) return;
+        if (hasError) {
+          notify('Please enter all required registration details and accept the terms.', 'error');
+          return;
+        }
 
         // Perform Registration
         submitBtn.disabled = true;
@@ -597,7 +616,7 @@
             createdAt: nowIso
           };
 
-          // Save to local registered users (handling both array and object formats)
+          // Check duplicate locally first
           let registered = {};
           try {
             const raw = localStorage.getItem('cs_registered_users');
@@ -605,7 +624,7 @@
               const parsed = JSON.parse(raw);
               if (Array.isArray(parsed)) {
                 parsed.forEach(u => {
-                  if (u && (u.email || u.uid)) registered[u.email || u.uid] = u;
+                  if (u && (u.email || u.uid)) registered[String(u.email || u.uid).toLowerCase()] = u;
                 });
               } else if (typeof parsed === 'object' && parsed !== null) {
                 registered = parsed;
@@ -613,11 +632,29 @@
             }
           } catch(e) { registered = {}; }
 
-          registered[email] = { ...newProfile, password };
+          if (registered[email]) {
+            throw new Error('An account with this email already exists. Please log in instead.');
+          }
+
+          let finalProfile = newProfile;
+          if (typeof fetch === 'function' && window.location.protocol.startsWith('http')) {
+            const regRes = await fetch('/api/auth/register', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ...newProfile, password })
+            });
+            const regData = await regRes.json();
+            if (!regRes.ok || !regData.ok) {
+              throw new Error((regData && regData.error) || 'Registration failed.');
+            }
+            if (regData.profile) finalProfile = regData.profile;
+          }
+
+          registered[email] = { ...finalProfile, password };
           localStorage.setItem('cs_registered_users', JSON.stringify(registered));
 
           // Save active session to both keys and both storage layers
-          const sessionPayload = JSON.stringify({ user: { uid: newUid, email }, profile: newProfile, timestamp: Date.now() });
+          const sessionPayload = JSON.stringify({ user: { uid: finalProfile.uid, email }, profile: finalProfile, timestamp: Date.now() });
           try {
             localStorage.setItem('cs_auth_session', sessionPayload);
             localStorage.setItem('cs_active_session', sessionPayload);
